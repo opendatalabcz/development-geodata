@@ -11,6 +11,12 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 `completion_date`, `elevator_code`, `heating_type_code`, kódy přípojek vody/kanalizace/plynu,
 `municipality_*`, `district_code`, `parcel_ids`, `house_numbers`.
 
+U každého scénáře je drátěný model obrazovky ([wireframes/](wireframes/)). Slouží k diskusi o rozložení
+a prvcích, ne jako grafický návrh. Mapy a hodnoty vycházejí z dat obce Kuřim
+(skript [`make_wireframes.py`](prototype/make_wireframes.py)); ovládací prvky, text upozornění a odkaz
+pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
+[`map_prototype.ipynb`](prototype/map_prototype.ipynb).
+
 ## Persony
 
 | Persona | Typická otázka |
@@ -53,6 +59,8 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 - Upozornění k datům: známá díra Brno 2016-05; hromadné aktualizace RÚIAN vytvářejí umělé skoky
   (při přechodu posuvníku přes ně zobrazit nápovědu).
 
+![Drátěný model S1](wireframes/s1_mapa_posuvnik.svg)
+
 ### S2 — Obarvení a filtrování budov podle atributů [jádro]
 *„Obarvi budovy podle počtu podlaží.“ / „Ukaž jen administrativní budovy.“*
 
@@ -83,6 +91,8 @@ Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
 - Barvy i filtry se přepočítají s posuvníkem času.
 - Pokryje i otázky na infrastrukturu, např. mapu budov *bez* přípojky kanalizace
   (potenciální mezery v infrastruktuře).
+
+![Drátěný model S2](wireframes/s2_barvy_filtry.svg)
 
 ### S3 — Analýza vybrané oblasti: souhrn, grafy a porovnání [jádro]
 *„Jak vypadá rozdělení typů budov v této části města? Jak rychle se zastavuje?“*
@@ -121,6 +131,8 @@ Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
 - *(návrh)* Žebříček obcí podle zvoleného ukazatele (růst za posledních 5 let, průměrný počet
   podlaží, …) s malou kartogramovou mapou a úplností použitého atributu u každé obce.
 
+![Drátěný model S3](wireframes/s3_analyza_oblasti.svg)
+
 ### S4 — Vztahy mezi atributy [jádro]
 *„Mají vyšší budovy výtah? Která konstrukce se pojí s jakým využitím?“*
 
@@ -138,6 +150,8 @@ Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace z
 - Volitelně míra asociace vedle grafu (Cramérovo V pro kategoriální dvojice,
   Spearman pro číselné) s popiskem v běžném jazyce, bez žargonu o p-hodnotách.
 
+![Drátěný model S4](wireframes/s4_vztahy.svg)
+
 ### S5 — Vyhledání budovy, detail a historie [jádro]
 *„Co se s touto budovou dělo?“*
 
@@ -152,6 +166,8 @@ Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace z
 - Minigraf (sparkline) měnících se číselných atributů (podlaží, plocha), pokud se změnily.
 - Upozornění: vidět jsou jen změny v období 2015-09 … 2026-08; budova zapsaná v roce 2015
   mohla existovat dávno předtím (`completion_date` říká kdy).
+
+![Drátěný model S5](wireframes/s5_detail_budovy.svg)
 
 ## Navrhované další scénáře
 
@@ -177,6 +193,8 @@ i počet budov, kde není známý.
 - **Změny využití**: tokový diagram (Sankey) — kolik „jiných staveb“ se stalo rodinnými domy,
   kolik průmyslových staveb administrativními apod.
 
+![Drátěný model S6](wireframes/s6_zmeny.svg)
+
 ### S7 — Předvolby, sdílení a export [návrh]
 *„Chci tento pohled poslat kolegovi nebo ukázat při prezentaci.“*
 
@@ -186,6 +204,8 @@ i počet budov, kde není známý.
 - **Trvalý odkaz** obsahující datum, oblast, filtry a barevný atribut (stav v URL).
 - **Export**: PNG mapy/grafu, CSV vyfiltrovaných budov nebo agregované tabulky. Exportované grafy
   a tabulky obsahují i počet vstupních a chybějících hodnot.
+
+![Drátěný model S7](wireframes/s7_sdileni.svg)
 
 ## Průřezové požadavky
 

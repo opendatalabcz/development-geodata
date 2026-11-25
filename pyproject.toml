@@ -20,8 +20,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# plotting in the analysis notebooks (analysis/)
-analysis = ["matplotlib>=3.10"]
+# plotting in the analysis notebooks and the interactive map prototype (ui_design/)
+analysis = ["matplotlib>=3.10", "lonboard>=0.17", "ipywidgets>=8.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif"><title>S3</title><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa5b1" stroke-width="2"/></pattern></defs><rect width="1200" height="760" fill="#f7f8fa"/><rect x="0" y="0" width="1200" height="48" rx="0" fill="#1f2933" stroke="#1f2933" />
+<text x="16" y="30" font-size="16" fill="#fff" text-anchor="start" font-weight="bold" >Historie budov – Brno a okolí</text>
+<text x="366" y="29" font-size="13" fill="#fff" text-anchor="middle" >Mapa</text>
+<rect x="430" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
+<text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>
+<text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Vztahy</text>
+<text x="726" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
+<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#fff" />
+<text x="860" y="29" font-size="12" fill="#66727f" text-anchor="start" >Hledat adresu, číslo, kód…</text>
+<rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="1134.0" y="28.0" font-size="12" fill="#1f2933" text-anchor="middle" >Sdílet / export</text>
+<text x="1188" y="754" font-size="11" fill="#66727f" text-anchor="end" >S3 – Analýza vybrané oblasti · drátěný model · data RÚIAN, obec Kuřim</text>
+<text x="16" y="78" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Oblast</text>
+<rect x="70" y="60" width="120" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
+<text x="130.0" y="78.0" font-size="12" fill="#fff" text-anchor="middle" >Obec / část</text>
+<rect x="194" y="60" width="116" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="252.0" y="78.0" font-size="12" fill="#1f2933" text-anchor="middle" >Celá sada</text>
+<rect x="314" y="60" width="130" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="379.0" y="78.0" font-size="12" fill="#1f2933" text-anchor="middle" >Výřez (návrh)</text>
+<rect x="454" y="60" width="190" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="464" y="78" font-size="12" fill="#1f2933" text-anchor="start" >Kuřim</text>
+<text x="634" y="78" font-size="12" fill="#66727f" text-anchor="end" >▾</text>
+<text x="664" y="78" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Porovnat s</text>
+<rect x="750" y="60" width="190" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="760" y="78" font-size="12" fill="#1f2933" text-anchor="start" >Brno</text>
+<text x="930" y="78" font-size="12" fill="#66727f" text-anchor="end" >▾</text>
+<text x="1184" y="78" font-size="12" fill="#66727f" text-anchor="end" >k datu 03/2019</text>
+<rect x="16" y="100" width="224" height="106" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="28" y="122" font-size="12" fill="#66727f" text-anchor="start" >Počet budov</text>
+<text x="28" y="154" font-size="24" fill="#1f2933" text-anchor="start" font-weight="bold" >3 573</text>
+<text x="28" y="175" font-size="12" fill="#1f2933" text-anchor="start" >▲ 13 za rok</text>
+<text x="28" y="195" font-size="11" fill="#66727f" text-anchor="start" >ze všech 3 573</text>
+<rect x="252" y="100" width="224" height="106" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="264" y="122" font-size="12" fill="#66727f" text-anchor="start" >Ø zastavěná plocha</text>
+<text x="264" y="154" font-size="24" fill="#1f2933" text-anchor="start" font-weight="bold" >334 m²</text>
+<text x="264" y="175" font-size="12" fill="#1f2933" text-anchor="start" >▲ 40 m² za rok</text>
+<text x="264" y="195" font-size="11" fill="#66727f" text-anchor="start" >z 795 z 3 573</text>
+<rect x="488" y="100" width="224" height="106" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="500" y="122" font-size="12" fill="#66727f" text-anchor="start" >Medián podlaží</text>
+<text x="500" y="154" font-size="24" fill="#1f2933" text-anchor="start" font-weight="bold" >1</text>
+<text x="500" y="175" font-size="12" fill="#1f2933" text-anchor="start" >beze změny</text>
+<text x="500" y="195" font-size="11" fill="#66727f" text-anchor="start" >z 1 879 z 3 573</text>
+<rect x="724" y="100" width="224" height="106" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="736" y="122" font-size="12" fill="#66727f" text-anchor="start" >Bytů celkem</text>
+<text x="736" y="154" font-size="24" fill="#1f2933" text-anchor="start" font-weight="bold" >4 786</text>
+<text x="736" y="175" font-size="12" fill="#1f2933" text-anchor="start" >▲ 13 za rok</text>
+<text x="736" y="195" font-size="11" fill="#66727f" text-anchor="start" >z 3 198 z 3 573</text>
+<rect x="960" y="100" width="224" height="106" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="972" y="122" font-size="12" fill="#66727f" text-anchor="start" >Nové / zaniklé</text>
+<text x="972" y="154" font-size="24" fill="#1f2933" text-anchor="start" font-weight="bold" >21 / 8</text>
+<text x="972" y="175" font-size="12" fill="#1f2933" text-anchor="start" >čistě +13</text>
+<text x="972" y="195" font-size="11" fill="#66727f" text-anchor="start" >za posledních 12 měsíců</text>
+<rect x="16" y="220" width="580" height="262" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="30" y="244" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Rychlost výstavby – nové budovy za rok</text>
+<rect x="360" y="228" width="110" height="24" rx="4" fill="#2563eb" stroke="#2563eb" />
+<text x="415.0" y="244.0" font-size="12" fill="#fff" text-anchor="middle" >Dokončeno</text>
+<rect x="474" y="228" width="108" height="24" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="528.0" y="244.0" font-size="12" fill="#1f2933" text-anchor="middle" >Zapsáno</text>
+<rect x="46" y="304.6666666666667" width="32" height="139.33333333333331" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="62" y="298.6666666666667" font-size="10" fill="#1f2933" text-anchor="middle" >38</text>
+<text x="62" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2009</text>
+<rect x="100" y="279.0" width="32" height="165.0" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="116" y="273.0" font-size="10" fill="#1f2933" text-anchor="middle" >45</text>
+<text x="116" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2010</text>
+<rect x="154" y="352.33333333333337" width="32" height="91.66666666666666" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="170" y="346.33333333333337" font-size="10" fill="#1f2933" text-anchor="middle" >25</text>
+<text x="170" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2011</text>
+<rect x="208" y="356.0" width="32" height="88.0" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="224" y="350.0" font-size="10" fill="#1f2933" text-anchor="middle" >24</text>
+<text x="224" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2012</text>
+<rect x="262" y="359.6666666666667" width="32" height="84.33333333333333" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="278" y="353.6666666666667" font-size="10" fill="#1f2933" text-anchor="middle" >23</text>
+<text x="278" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2013</text>
+<rect x="316" y="359.6666666666667" width="32" height="84.33333333333333" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="332" y="353.6666666666667" font-size="10" fill="#1f2933" text-anchor="middle" >23</text>
+<text x="332" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2014</text>
+<rect x="370" y="330.33333333333337" width="32" height="113.66666666666666" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="386" y="324.33333333333337" font-size="10" fill="#1f2933" text-anchor="middle" >31</text>
+<text x="386" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2015</text>
+<rect x="424" y="337.6666666666667" width="32" height="106.33333333333333" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="440" y="331.6666666666667" font-size="10" fill="#1f2933" text-anchor="middle" >29</text>
+<text x="440" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2016</text>
+<rect x="478" y="352.33333333333337" width="32" height="91.66666666666666" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="494" y="346.33333333333337" font-size="10" fill="#1f2933" text-anchor="middle" >25</text>
+<text x="494" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2017</text>
+<rect x="532" y="334.0" width="32" height="110.0" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="548" y="328.0" font-size="10" fill="#1f2933" text-anchor="middle" >30</text>
+<text x="548" y="462" font-size="10" fill="#66727f" text-anchor="middle" >2018</text>
+<line x1="62" y1="319.46666666666675" x2="548" y2="353.66666666666674" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="608" y="220" width="576" height="262" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="622" y="244" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Graf atributu</text>
+<rect x="730" y="228" width="200" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="740" y="246" font-size="12" fill="#1f2933" text-anchor="start" >Způsob využití</text>
+<text x="920" y="246" font-size="12" fill="#66727f" text-anchor="end" >▾</text>
+<rect x="946" y="233" width="10" height="10" rx="1" fill="#2563eb" stroke="#2563eb" />
+<text x="961" y="243" font-size="11" fill="#1f2933" text-anchor="start" >Kuřim</text>
+<rect x="1016" y="233" width="10" height="10" rx="1" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1031" y="243" font-size="11" fill="#1f2933" text-anchor="start" >Brno</text>
+<text x="734" y="282" font-size="12" fill="#1f2933" text-anchor="end" >rodinný dům</text>
+<rect x="742" y="270" width="151.78571428571428" height="10" rx="2" fill="#2563eb" stroke="#2563eb" />
+<rect x="742" y="281" width="258.92857142857144" height="7" rx="2" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1162" y="282" font-size="11" fill="#66727f" text-anchor="end" >17 %</text>
+<text x="734" y="311" font-size="12" fill="#1f2933" text-anchor="end" >garáž</text>
+<rect x="742" y="299" width="312.5" height="10" rx="2" fill="#2563eb" stroke="#2563eb" />
+<rect x="742" y="310" width="178.57142857142858" height="7" rx="2" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1162" y="311" font-size="11" fill="#66727f" text-anchor="end" >35 %</text>
+<text x="734" y="340" font-size="12" fill="#1f2933" text-anchor="end" >bytový dům</text>
+<rect x="742" y="328" width="35.714285714285715" height="10" rx="2" fill="#2563eb" stroke="#2563eb" />
+<rect x="742" y="339" width="62.5" height="7" rx="2" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1162" y="340" font-size="11" fill="#66727f" text-anchor="end" >4 %</text>
+<text x="734" y="369" font-size="12" fill="#1f2933" text-anchor="end" >výroba a sklad</text>
+<rect x="742" y="357" width="17.857142857142858" height="10" rx="2" fill="#2563eb" stroke="#2563eb" />
+<rect x="742" y="368" width="17.857142857142858" height="7" rx="2" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1162" y="369" font-size="11" fill="#66727f" text-anchor="end" >2 %</text>
+<text x="734" y="398" font-size="12" fill="#1f2933" text-anchor="end" >administrativa</text>
+<rect x="742" y="386" width="0.0" height="10" rx="2" fill="#2563eb" stroke="#2563eb" />
+<rect x="742" y="397" width="8.928571428571429" height="7" rx="2" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1162" y="398" font-size="11" fill="#66727f" text-anchor="end" >0 %</text>
+<text x="734" y="427" font-size="12" fill="#1f2933" text-anchor="end" >ostatní</text>
+<rect x="742" y="415" width="375.0" height="10" rx="2" fill="#2563eb" stroke="#2563eb" />
+<rect x="742" y="426" width="366.07142857142856" height="7" rx="2" fill="#f59e0b" stroke="#f59e0b" />
+<text x="1162" y="427" font-size="11" fill="#66727f" text-anchor="end" >42 %</text>
+<text x="622" y="468" font-size="11" fill="#66727f" text-anchor="start" >Vstupuje 3 491 z 3 573 budov, 82 nevyplněno (Brno: úplnost 91 %). Čísla vpravo = Kuřim.</text>
+<rect x="16" y="496" width="384" height="240" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="30" y="520" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Věková struktura (dekáda dokončení)</text>
+<rect x="36" y="689.8211920529801" width="30" height="0.17880794701986755" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="51" y="683.8211920529801" font-size="10" fill="#1f2933" text-anchor="middle" >1</text>
+<text x="51" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1930</text>
+<rect x="75" y="649.9470198675497" width="30" height="40.05298013245033" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="90" y="643.9470198675497" font-size="10" fill="#1f2933" text-anchor="middle" >224</text>
+<text x="90" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1940</text>
+<rect x="114" y="689.6423841059602" width="30" height="0.3576158940397351" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="129" y="683.6423841059602" font-size="10" fill="#1f2933" text-anchor="middle" >2</text>
+<text x="129" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1950</text>
+<rect x="153" y="659.4238410596026" width="30" height="30.576158940397352" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="168" y="653.4238410596026" font-size="10" fill="#1f2933" text-anchor="middle" >171</text>
+<text x="168" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1960</text>
+<rect x="192" y="669.794701986755" width="30" height="20.205298013245034" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="207" y="663.794701986755" font-size="10" fill="#1f2933" text-anchor="middle" >113</text>
+<text x="207" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1970</text>
+<rect x="231" y="661.3907284768212" width="30" height="28.60927152317881" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="246" y="655.3907284768212" font-size="10" fill="#1f2933" text-anchor="middle" >160</text>
+<text x="246" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1980</text>
+<rect x="270" y="666.2185430463576" width="30" height="23.781456953642383" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="285" y="660.2185430463576" font-size="10" fill="#1f2933" text-anchor="middle" >133</text>
+<text x="285" y="706" font-size="10" fill="#66727f" text-anchor="middle" >1990</text>
+<rect x="309" y="555.0" width="30" height="135.0" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="324" y="549.0" font-size="10" fill="#1f2933" text-anchor="middle" >755</text>
+<text x="324" y="706" font-size="10" fill="#66727f" text-anchor="middle" >2000</text>
+<rect x="348" y="644.0463576158941" width="30" height="45.95364238410596" rx="1" fill="#3282be" stroke="#3282be" />
+<text x="363" y="638.0463576158941" font-size="10" fill="#1f2933" text-anchor="middle" >257</text>
+<text x="363" y="706" font-size="10" fill="#66727f" text-anchor="middle" >2010</text>
+<text x="30" y="726" font-size="11" fill="#66727f" text-anchor="start" >z 1 866 z 3 573 budov; graf od roku 1930</text>
+<rect x="412" y="496" width="384" height="240" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="426" y="520" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Vývoj v čase – typy využití</text>
+<polygon points="430,674.7 465,672.5 500,671.8 535,671.3 570,670.5 605,669.8 640,662.9 675,628.6 710,627.1 745,626.2 780,625.7 780,700.0 745,700.0 710,700.0 675,700.0 640,700.0 605,700.0 570,700.0 535,700.0 500,700.0 465,700.0 430,700.0" fill="#0b559f"/>
+<rect x="430" y="532" width="10" height="10" rx="1" fill="#0b559f" stroke="#0b559f" />
+<text x="445" y="542" font-size="11" fill="#1f2933" text-anchor="start" >rodinný dům</text>
+<polygon points="430,617.6 465,614.8 500,613.9 535,613.3 570,612.5 605,611.5 640,604.7 675,570.4 710,568.8 745,567.9 780,567.4 780,625.7 745,626.2 710,627.1 675,628.6 640,662.9 605,669.8 570,670.5 535,671.3 500,671.8 465,672.5 430,674.7" fill="#6aaad4"/>
+<rect x="542" y="532" width="10" height="10" rx="1" fill="#6aaad4" stroke="#6aaad4" />
+<text x="557" y="542" font-size="11" fill="#1f2933" text-anchor="start" >garáž</text>
+<polygon points="430,610.4 465,607.5 500,606.6 535,606.1 570,605.3 605,604.2 640,597.5 675,563.2 710,561.4 745,560.5 780,560.0 780,567.4 745,567.9 710,568.8 675,570.4 640,604.7 605,611.5 570,612.5 535,613.3 500,613.9 465,614.8 430,617.6" fill="#a6cbe3"/>
+<rect x="654" y="532" width="10" height="10" rx="1" fill="#a6cbe3" stroke="#a6cbe3" />
+<text x="669" y="542" font-size="11" fill="#1f2933" text-anchor="start" >bytový dům</text>
+<text x="430" y="716" font-size="10" fill="#66727f" text-anchor="start" >2016</text>
+<text x="780" y="716" font-size="10" fill="#66727f" text-anchor="end" >2026</text>
+<rect x="808" y="496" width="376" height="240" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="822" y="520" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Úplnost atributů v oblasti</text>
+<text x="934" y="552" font-size="12" fill="#1f2933" text-anchor="end" >využití</text>
+<rect x="942" y="540" width="181.0" height="16" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="1168" y="552" font-size="11" fill="#66727f" text-anchor="end" >98 %</text>
+<text x="934" y="582" font-size="12" fill="#1f2933" text-anchor="end" >podlaží</text>
+<rect x="942" y="570" width="97.88775510204081" height="16" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="1168" y="582" font-size="11" fill="#66727f" text-anchor="end" >53 %</text>
+<text x="934" y="612" font-size="12" fill="#1f2933" text-anchor="end" >dokončení</text>
+<rect x="942" y="600" width="96.04081632653062" height="16" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="1168" y="612" font-size="11" fill="#66727f" text-anchor="end" >52 %</text>
+<text x="934" y="642" font-size="12" fill="#1f2933" text-anchor="end" >konstrukce</text>
+<rect x="942" y="630" width="94.1938775510204" height="16" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="1168" y="642" font-size="11" fill="#66727f" text-anchor="end" >51 %</text>
+<text x="934" y="672" font-size="12" fill="#1f2933" text-anchor="end" >plocha</text>
+<rect x="942" y="660" width="40.63265306122449" height="16" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="1168" y="672" font-size="11" fill="#66727f" text-anchor="end" >22 %</text>
+<text x="934" y="702" font-size="12" fill="#1f2933" text-anchor="end" >výtah</text>
+<rect x="942" y="690" width="96.04081632653062" height="16" rx="2" fill="#2563eb" stroke="#2563eb" />
+<text x="1168" y="702" font-size="11" fill="#66727f" text-anchor="end" >52 %</text></svg>
