@@ -35,6 +35,13 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 - Posuvník od nejstaršího data dokončení po 2026-08: před 2015-09 krok po letech, od 2015-09
   po měsících (snapshoty), aby staletí bez snapshotů nezabrala většinu osy; tlačítko
   přehrát/pozastavit; volitelný režim „porovnat“ se dvěma daty (posuvná zástěra nebo vedle sebe).
+- Přepínač **zaniklých budov** se dvěma stavy:
+  1. **neukazovat** (výchozí) – budova po zániku z mapy zmizí,
+  2. **ukazovat šedě** – budovy zaniklé k datu `t` zůstávají v mapě světle šedé, v poslední známé
+     podobě, a lze na ně kliknout (detail S5).
+
+  Zaniklé budovy se v obou stavech nezapočítávají do počtů a grafů platných budov. V mapě musí být
+  odlišitelné od třídy „nevyplněno“ (S2), např. obrysem nebo šrafou. Známé jsou jen zániky od 2015-09.
 - Období před 2015-09 je **rekonstrukce**, ne záznam registru, a rozhraní to musí říct
   (např. odlišené pozadí posuvníku a poznámka u mapy):
   - atributy (využití, podlaží, …) se přebírají z první známé verze; dřívější podoba budovy není známa,
@@ -49,6 +56,8 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 ### S2 — Obarvení a filtrování budov podle atributů [jádro]
 *„Obarvi budovy podle počtu podlaží.“ / „Ukaž jen administrativní budovy.“*
 
+Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
+
 **Obarvení**
 - Výběr atributu pro barevnou vrstvu:
   - číselné (`floor_count`, `built_up_area`, `unit_count`, rok dokončení) →
@@ -57,6 +66,9 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
     `elevator_code`, `heating_type_code`, přípojky) → odlišné barvy, top N + „ostatní“.
 - Chybějící hodnoty mají vždy vlastní neutrální třídu („nevyplněno“) — `floor_count` je
   vyplněn z ~66 %, `built_up_area` z ~42 %, takže šedé plochy jsou informace, ne chyba.
+- U výběru atributu i v legendě je vidět, u kolika zobrazených budov je atribut známý
+  („počet podlaží známý u N z M budov, X %“); legenda ukazuje počty ve všech třídách.
+  Filtrem na třídu „nevyplněno“ lze zobrazit jen budovy s chybějící hodnotou.
 
 **Filtrování a zvýraznění**
 - Panel filtrů: výběr více hodnot pro kategoriální atributy, rozsahové posuvníky pro číselné,
@@ -66,7 +78,8 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
   zvýraznění zachovává kontext.
 - Kombinovatelné (AND mezi atributy, OR v rámci jednoho): „administrativní (kód 14) A ≥ 5 podlaží A s výtahem“.
 - Filtrovat lze podle jiného atributu, než podle kterého se barví („administrativní budovy obarvené podle podlaží“).
-- Aktivní filtry jako odebíratelné štítky; počet shod zobrazen živě.
+- Aktivní filtry jako odebíratelné štítky; počet shod zobrazen živě, včetně počtu budov, které
+  z filtru vypadly jen proto, že atribut nemají vyplněný.
 - Barvy i filtry se přepočítají s posuvníkem času.
 - Pokryje i otázky na infrastrukturu, např. mapu budov *bez* přípojky kanalizace
   (potenciální mezery v infrastruktuře).
@@ -75,8 +88,12 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 *„Jak vypadá rozdělení typů budov v této části města? Jak rychle se zastavuje?“*
 
 **Výběr**
-- Nakreslit polygon / obdélník, kliknout na obec nebo `district_code`,
-  „aktuální výřez mapy“, nebo celá datová sada.
+- Celá obec nebo její část (`district_code`) – klikem v mapě nebo ze seznamu; případně celá datová sada.
+  Volné kreslení oblasti aplikace nenabízí.
+- **Aktuální výřez mapy**: posuvník (S1) a filtrování (S2) vždy fungují nad tím, co je právě zobrazeno –
+  počty shod a známých hodnot se vztahují k výřezu, není-li vybraná obec nebo její část.
+  *(návrh)* Souhrny a grafy nad výřezem jen tehdy, pokud nebudou pomalé nebo náročné na implementaci
+  (výřez nelze předagregovat jako obce a jejich části).
 - Vše níže je omezené na vybranou oblast + datum posuvníku (nebo zvolené období) + aktivní filtry (S2).
 
 **Souhrnné karty**
@@ -85,9 +102,12 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 - **zbourání / zánik** za rok (z `end_reason`), čistý přírůstek;
 - podíl nových budov podle využití (kolik nových budov jsou rodinné domy × bytové);
 - věková struktura (histogram dekád dokončení), průměrné stáří;
-- změna oproti loňsku jako malé ▲▼ rozdíly na kartách.
+- změna oproti loňsku jako malé ▲▼ rozdíly na kartách;
+- u každé karty počet budov, ze kterých je hodnota spočítaná („medián podlaží z N z M budov“);
+- přehled úplnosti: podíl budov se známou hodnotou pro každý atribut ve vybrané oblasti.
 
 **Grafy pro zvolený atribut**
+- U každého grafu je uvedeno, kolik budov do něj vstupuje a kolik jich chybí kvůli nevyplněné hodnotě.
 - kategoriální → sloupcový graf (např. `usage_type_code`, způsob vytápění, podíl přípojek);
 - číselný → histogram (počet podlaží, zastavěná plocha v log. měřítku, dekáda dokončení).
 - Propojení graf ↔ mapa: klik na sloupec vyfiltruje/zvýrazní dané budovy na mapě.
@@ -97,8 +117,9 @@ Na každé verzi: `code`, `valid_from`, `valid_to`, `end_reason`, `building_type
 **Porovnání**
 - Vybraná oblast × celá datová sada nebo jiná oblast: karty i grafy vedle sebe / jako překryv
   v procentech — např. Brno × Kuřim: podíl bytů, nejnovější zástavba, podlaží.
+  U každé oblasti je uvedena i úplnost porovnávaného atributu, protože se může výrazně lišit.
 - *(návrh)* Žebříček obcí podle zvoleného ukazatele (růst za posledních 5 let, průměrný počet
-  podlaží, …) s malou kartogramovou mapou.
+  podlaží, …) s malou kartogramovou mapou a úplností použitého atributu u každé obce.
 
 ### S4 — Vztahy mezi atributy [jádro]
 *„Mají vyšší budovy výtah? Která konstrukce se pojí s jakým využitím?“*
@@ -117,16 +138,15 @@ Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace z
 - Volitelně míra asociace vedle grafu (Cramérovo V pro kategoriální dvojice,
   Spearman pro číselné) s popiskem v běžném jazyce, bez žargonu o p-hodnotách.
 
-### S5 — Vyhledání budovy, detail a shrnutí historie [jádro]
+### S5 — Vyhledání budovy, detail a historie [jádro]
 *„Co se s touto budovou dělo?“*
 
 - *(návrh)* Vyhledávací pole využívající `house_numbers`, obec, část obce, `code`; výsledek otevře
   detail budovy. Potřebné pro personu občana, který neprochází mapu bez cíle.
 - Klik na budovu → boční panel:
   - aktuální atributy (typ, využití, konstrukce, podlaží, byty, plocha, datum dokončení, vybavení, čísla domů, parcely);
+    nevyplněné se neskrývají, ale jsou označené „nevyplněno“, a je vidět, kolik atributů je známých;
   - **časová osa verzí**: jeden řádek na verzi s `valid_from`–`valid_to` a informací, které atributy se změnily;
-  - **automaticky generované shrnutí**, např. *„Zapsáno 2015-09. Počet podlaží změněn 2 → 3 v 2018-04.
-    Využití změněno z ‚jiná stavba‘ na ‚rodinný dům‘ v 2020-11. Zaniklo 2023-02.“*
   - konec života: stále platná, nebo zaniklá (a kdy);
 - „Zobrazit na mapě v tomto čase“ — klik na verzi přesune posuvník.
 - Minigraf (sparkline) měnících se číselných atributů (podlaží, plocha), pokud se změnily.
@@ -138,8 +158,11 @@ Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace z
 ### S6 — Co a kde se měnilo [návrh]
 *„Co se tu za poslední dobu změnilo a kde se nejvíc staví?“*
 
-Různé pohledy na změny mezi dvěma daty v zobrazené oblasti. Změny v registru dávají smysl
+Různé pohledy na změny mezi dvěma daty ve vybrané oblasti. Změny v registru dávají smysl
 jen od 2015-09.
+
+U každého pohledu je uvedeno, z kolika budov a změn vychází; u pohledů na konkrétní atribut
+i počet budov, kde není známý.
 
 - **Vrstva „rozdíl“ v mapě**: objekty přidané / zaniklé / změněné od předchozího kroku posuvníku
   nebo mezi dvěma zvolenými daty (z `end_reason` a začátků verzí).
@@ -154,22 +177,15 @@ jen od 2015-09.
 - **Změny využití**: tokový diagram (Sankey) — kolik „jiných staveb“ se stalo rodinnými domy,
   kolik průmyslových staveb administrativními apod.
 
-### S7 — Pohled na kvalitu dat [návrh]
-*„Jak moc se na tato čísla dá spolehnout?“*
-
-Přepínatelná vrstva chybějících hodnot podle atributu a tabulka úplnosti podle oblasti
-(„počet podlaží známý u 41 % budov zde“). U každého grafu poznámka, kolik
-budov je skutečně jeho základem. Odkaz na to, co čištění smazalo/vynulovalo (souhrn cleaning logu).
-Chrání před přeceňováním řídkých atributů.
-
-### S8 — Předvolby, sdílení a export [návrh]
+### S7 — Předvolby, sdílení a export [návrh]
 *„Chci tento pohled poslat kolegovi nebo ukázat při prezentaci.“*
 
 - **Předvolby na jedno kliknutí** (filtry + barvy + oblast + datum) s krátkým textem
   („Panelová sídliště 1970–1989“, „Nové rodinné domy kolem Brna 2015–2025“,
   „Administrativní budovy v centru“) — dobré pro seznámení s aplikací i pro předvedení u obhajoby práce.
 - **Trvalý odkaz** obsahující datum, oblast, filtry a barevný atribut (stav v URL).
-- **Export**: PNG mapy/grafu, CSV vyfiltrovaných budov nebo agregované tabulky.
+- **Export**: PNG mapy/grafu, CSV vyfiltrovaných budov nebo agregované tabulky. Exportované grafy
+  a tabulky obsahují i počet vstupních a chybějících hodnot.
 
 ## Průřezové požadavky
 
@@ -179,7 +195,9 @@ Chrání před přeceňováním řídkých atributů.
 - **Výkon**: ~125 000 objektů × 132 snapshotů — předagregovat po měsících / oblastech
   (počty, histogramy) místo filtrování surových verzí v prohlížeči; geometrii načítat jako dlaždice
   nebo zjednodušenou vrstvu podle přiblížení.
-- **Poctivé chybějící hodnoty**: vždy viditelné, nikdy tiše vynechané (S2, S7).
+- **Poctivé chybějící hodnoty**: vždy viditelné, nikdy tiše vynechané. Každá mapová vrstva, karta
+  a graf pracující s atributem ukazuje, z kolika budov vychází a u kolika je atribut známý –
+  chrání to před přeceňováním řídkých atributů.
 - **Čas** pojmenovaný konzistentně: „zapsáno v RÚIAN“ × „dokončeno“; stejné pravidlo pro
   začátek platnosti (S1) používají i grafy a souhrny k datu posuvníku.
 - **Geometrie**: ne každý objekt má polygon; body by měly být vykresleny rozlišitelně.
@@ -190,11 +208,5 @@ Chrání před přeceňováním řídkých atributů.
 1. S1 + S2 (mapa, posuvník, obarvení, filtry) — kostra.
 2. S5 (historie budovy) — hlavní přednost verzovaných dat.
 3. S3 (souhrn a grafy oblasti), pak S4 (vztahy).
-4. Pak podle poměru práce/přínosu: S6 (začít časovou osou a vrstvou „rozdíl“), S7;
-   S8 a části označené *(návrh)* jako rozšíření.
-
-## Otevřené otázky
-
-- Výběr oblasti: je nutné volné kreslení, nebo stačí obce + části města pro první verzi?
-- Zobrazovat zaniklé budovy po zániku šedě, nebo je z mapy odstranit?
-- Které atributy si zaslouží vlastní UI pro barvy/filtry a které stačí jen v obecném výběru?
+4. Pak podle poměru práce/přínosu: S6 (začít časovou osou a vrstvou „rozdíl“);
+   S7 a části označené *(návrh)* jako rozšíření.
