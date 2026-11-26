@@ -47,7 +47,8 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
   Posun a přiblížení map jsou svázané, každá strana má vlastní časový posuvník a výběr data.
   Obarvení, filtry a volby zobrazení platí pro obě mapy; postranní panel ukazuje počty platných budov
   k oběma datům (v oblasti i ve výřezu) a kolik budov je jen v jednom z nich.
-- **Postranní panel vpravo**: vyhledávání, informace o tom, co je vyhledáno a zobrazeno (např. „obec
+- **Vyhledávání** je v horní liště a ukazuje, co je vyhledáno.
+- **Postranní panel vpravo**: informace o tom, co je zobrazeno (např. „obec
   Kuřim“, počet platných budov v obci a z toho ve výřezu mapy, k jakému datu), obarvení a filtry (S2),
   volby zobrazení v mapě a legenda.
 - Dvě volby zobrazení v mapě:
@@ -77,8 +78,8 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
 
 Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
 
-**Rozložení** je stejné jako v S1: mapa s posuvníkem a pravý postranní panel s vyhledáváním
-a informací o zobrazené oblasti. Pod nimi jsou dvě záložky, **Obarvení** a **Filtry**, aby nebylo
+**Rozložení** je stejné jako v S1: mapa s posuvníkem a pravý postranní panel s informací
+o zobrazené oblasti; vyhledávání je v horní liště. Pod nimi jsou dvě záložky, **Obarvení** a **Filtry**, aby nebylo
 vše najednou. V každé jsou nahoře ovládací prvky a pod nimi legenda s počty v obci a ve výřezu.
 Pokud se obsah panelu nevejde na obrazovku, panel se posouvá.
 

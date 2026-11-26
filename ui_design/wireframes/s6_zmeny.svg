@@ -5,7 +5,7 @@
 <text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Vztahy</text>
 <rect x="670" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
 <text x="726" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
-<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#fff" />
+<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="2"/>
 <text x="860" y="29" font-size="12" fill="#66727f" text-anchor="start" >Hledat adresu, číslo, kód…</text>
 <rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="1134.0" y="28.0" font-size="12" fill="#1f2933" text-anchor="middle" >Sdílet / export</text>

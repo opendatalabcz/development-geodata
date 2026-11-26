@@ -98,7 +98,7 @@ class Svg:
         path.write_text(head + "\n".join(self.parts) + "</svg>\n", encoding="utf-8", newline="\n")
 
 
-def shell(title, tab, search=True, caption=True):
+def shell(title, tab, query=None, caption=True):
     s = Svg()
     s.rect(0, 0, W, 48, INK, INK, 0)
     s.text(16, 30, "Vývoj zástavby", 16, "#fff", True)
@@ -107,8 +107,11 @@ def shell(title, tab, search=True, caption=True):
         if name == tab:
             s.rect(x, 10, 112, 28, ACC, ACC)
         s.text(x + 56, 29, name, 13, "#fff", anchor="middle")
-    if search:
-        s.rect(850, 10, 220, 28, "#fff", "#fff")
+    s.rect(850, 10, 220, 28, "#fff", ACC if query else "#fff", extra='stroke-width="2"')
+    if query:
+        s.text(860, 29, query, 12)
+        s.text(1060, 29, "✕", 12, MUTED, anchor="end")
+    else:
         s.text(860, 29, "Hledat adresu, číslo, kód…", 12, MUTED)
     s.button(1082, 10, 104, "Sdílet / export")
     if caption:
@@ -194,7 +197,7 @@ REMOVED = ("#f8c4c4", "#d06a6a")
 
 
 def s1():
-    s = shell("S1 – Mapa s časovým posuvníkem", "Mapa", search=False, caption=False)
+    s = shell("S1 – Mapa s časovým posuvníkem", "Mapa", query="Kuřim", caption=False)
     valid, removed = at(KURIM, DATE), KURIM[data.removed_by(KURIM, DATE)]
     gone = set(removed.index)
     unknown = set(valid.index[valid["completion_year"].isna()])
@@ -217,9 +220,7 @@ def s1():
     slider(s, 16, 656, 868)
 
     s.rect(900, 48, 300, 712, PANEL, LINE, 0)
-    s.rect(916, 62, 268, 30, PANEL, ACC)
-    s.text(928, 82, "Kuřim", 13)
-    s.text(1172, 82, "✕", 12, MUTED, anchor="end")
+    s.raw('<g transform="translate(0 -40)">')
     s.rect(916, 102, 268, 80, ACC_LIGHT, ACC)
     s.text(928, 122, "Zobrazeno: obec Kuřim", 13, bold=True)
     s.text(928, 142, f"{num(len(valid))} platných budov v obci", 12)
@@ -246,12 +247,13 @@ def s1():
         s.rect(918, y - 11, 20, 14, fill, stroke, 1)
         s.text(948, y, name, 12)
     point_legend(s, 594)
+    s.raw("</g>")
     return s
 
 
 def s1_compare():
     """S1 split screen: the same area at two dates, each side with its own slider."""
-    s = shell("S1 – Porovnat oblast v čase", "Mapa", search=False, caption=False)
+    s = shell("S1 – Porovnat oblast v čase", "Mapa", query="Kuřim", caption=False)
     dates = [data.FIRST_SNAPSHOT, MONTHS[-1]]
     states = [at(KURIM, d) for d in dates]
     new = set(states[1]["code"]) - set(states[0]["code"])
@@ -284,9 +286,7 @@ def s1_compare():
     s.button(720, 58, 164, "✕ Ukončit porovnání")
 
     s.rect(900, 48, 300, 712, PANEL, LINE, 0)
-    s.rect(916, 62, 268, 30, PANEL, ACC)
-    s.text(928, 82, "Kuřim", 13)
-    s.text(1172, 82, "✕", 12, MUTED, anchor="end")
+    s.raw('<g transform="translate(0 -40)">')
     s.rect(916, 102, 268, 44, ACC_LIGHT, ACC)
     s.text(928, 129, "Zobrazeno: obec Kuřim", 13, bold=True)
 
@@ -319,6 +319,7 @@ def s1_compare():
         s.rect(918, y - 11, 20, 14, fill, stroke, 1)
         s.text(948, y, name, 12)
     point_legend(s, 676)
+    s.raw("</g>")
     return s
 
 
@@ -331,7 +332,7 @@ def in_window(rows, width=900, height=600):
 
 def s2_frame(title, filter_label, valid, style, filter_tab):
     """What both S2 views share: map, slider and the top of the sidebar with its two tabs."""
-    s = shell(title, "Mapa", search=False, caption=False)
+    s = shell(title, "Mapa", query="Kuřim", caption=False)
     draw_map(s, 0, 48, 900, 600, valid, style)
     s.rect(844, 64, 40, 72)
     s.text(864, 90, "+", 20, anchor="middle")
@@ -339,9 +340,7 @@ def s2_frame(title, filter_label, valid, style, filter_tab):
     s.text(864, 124, "−", 20, anchor="middle")
     slider(s, 16, 656, 868)
     s.rect(900, 48, 300, 712, PANEL, LINE, 0)
-    s.rect(916, 60, 268, 30, PANEL, ACC)
-    s.text(928, 80, "Kuřim", 13)
-    s.text(1172, 80, "✕", 12, MUTED, anchor="end")
+    s.raw('<g transform="translate(0 -38)">')
     s.rect(916, 98, 268, 62, ACC_LIGHT, ACC)
     s.text(928, 117, "Zobrazeno: obec Kuřim", 13, bold=True)
     s.text(928, 135, f"{num(len(valid))} platných budov, {num(in_window(valid).sum())} ve výřezu", 12)
@@ -385,6 +384,7 @@ def s2_colours():
     s.text(916, 620, "Zobrazit v mapě", 13, bold=True)
     s.check(918, 648, "Zaniklé budovy", False)
     s.rect(1164, 636, 20, 14, REMOVED[0], REMOVED[1], 1)
+    s.raw("</g>")
     return s
 
 
@@ -436,6 +436,7 @@ def s2_filters():
     s.line(916, 706, 1184, 706)
     s.check(918, 734, "Zaniklé budovy", False)
     s.rect(1164, 722, 20, 14, REMOVED[0], REMOVED[1], 1)
+    s.raw("</g>")
     return s
 
 
@@ -456,11 +457,6 @@ def s2_combined():
         return UNSURE if r.name in unsure else rest_colours
 
     s = s2_frame("S2 – Obarvení a filtry dohromady", "Filtry (1)", valid, style, False)
-    # the sidebar is longer than the screen and is scrolled in the app
-    s.height = 810
-    s.rect(900, H - 2, 300, s.height - H + 2, PANEL, PANEL, 0)
-    s.line(900, H - 2, 900, s.height)
-
     def counts(y, mask, bold=False):
         s.text(1108, y, num(mask.sum()), 12, MUTED, bold, anchor="end")
         s.text(1176, y, num((mask & window).sum()), 12, MUTED, bold, anchor="end")
@@ -493,6 +489,7 @@ def s2_combined():
     s.text(916, 740, "Zobrazit v mapě", 13, bold=True)
     s.check(918, 768, "Zaniklé budovy", False)
     s.rect(1164, 756, 20, 14, REMOVED[0], REMOVED[1], 1)
+    s.raw("</g>")
     return s
 
 

@@ -5,10 +5,13 @@
 <text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>
 <text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Vztahy</text>
 <text x="726" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
+<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="860" y="29" font-size="12" fill="#1f2933" text-anchor="start" >Kuřim</text>
+<text x="1060" y="29" font-size="12" fill="#66727f" text-anchor="end" >✕</text>
 <rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="1134.0" y="28.0" font-size="12" fill="#1f2933" text-anchor="middle" >Sdílet / export</text>
 <rect x="0" y="96" width="449" height="552" rx="0" fill="#eef1f4" stroke="#c9d0d8" />
-<clipPath id="clip10"><rect x="0" y="96" width="449" height="552"/></clipPath><g clip-path="url(#clip10)">
+<clipPath id="clip13"><rect x="0" y="96" width="449" height="552"/></clipPath><g clip-path="url(#clip13)">
 <path d="M375.1,534.7L386.8,538.9L383.3,548.0L371.8,543.6L375.1,534.7Z" fill="#8795a6" stroke="#5f6c7b" stroke-width="0.8"/>
 <circle cx="24.0" cy="169.5" r="3.5" fill="#8795a6" stroke="#5f6c7b" stroke-width="2"/>
 <circle cx="198.3" cy="172.8" r="3.5" fill="#8795a6" stroke="#5f6c7b" stroke-width="2"/>
@@ -499,7 +502,7 @@
 <text x="88" y="712" font-size="10" fill="#66727f" text-anchor="start" >rekonstrukce (po letech)</text>
 <text x="422" y="712" font-size="10" fill="#66727f" text-anchor="end" >registr RÚIAN (po měsících)</text>
 <rect x="451" y="96" width="449" height="552" rx="0" fill="#eef1f4" stroke="#c9d0d8" />
-<clipPath id="clip501"><rect x="451" y="96" width="449" height="552"/></clipPath><g clip-path="url(#clip501)">
+<clipPath id="clip504"><rect x="451" y="96" width="449" height="552"/></clipPath><g clip-path="url(#clip504)">
 <circle cx="406.9" cy="490.1" r="3.5" fill="#8795a6" stroke="#5f6c7b" stroke-width="2"/>
 <path d="M673.7,416.5L677.9,406.1L684.6,408.9L680.4,419.2L673.7,416.5Z" fill="#8795a6" stroke="#5f6c7b" stroke-width="0.8"/>
 <path d="M477.1,353.0L478.4,349.1L487.6,352.0L486.4,356.0L477.1,353.0Z" fill="#8795a6" stroke="#5f6c7b" stroke-width="0.8"/>
@@ -1019,9 +1022,7 @@
 <rect x="720" y="58" width="164" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="802.0" y="76.0" font-size="12" fill="#1f2933" text-anchor="middle" >✕ Ukončit porovnání</text>
 <rect x="900" y="48" width="300" height="712" rx="0" fill="#ffffff" stroke="#c9d0d8" />
-<rect x="916" y="62" width="268" height="30" rx="4" fill="#ffffff" stroke="#2563eb" />
-<text x="928" y="82" font-size="13" fill="#1f2933" text-anchor="start" >Kuřim</text>
-<text x="1172" y="82" font-size="12" fill="#66727f" text-anchor="end" >✕</text>
+<g transform="translate(0 -40)">
 <rect x="916" y="102" width="268" height="44" rx="4" fill="#dbe7fd" stroke="#2563eb" />
 <text x="928" y="129" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Zobrazeno: obec Kuřim</text>
 <text x="916" y="178" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Platné budovy</text>
@@ -1061,4 +1062,5 @@
 <rect x="918" y="639" width="20" height="14" rx="1" fill="#f8c4c4" stroke="#d06a6a" />
 <text x="948" y="650" font-size="12" fill="#1f2933" text-anchor="start" >zaniklá budova</text>
 <circle cx="928" cy="672" r="3.5" fill="#9aa5b1" stroke="#5f6c7b" stroke-width="2"/>
-<text x="948" y="676" font-size="12" fill="#1f2933" text-anchor="start" >bod = budova bez polygonu</text></svg>
+<text x="948" y="676" font-size="12" fill="#1f2933" text-anchor="start" >bod = budova bez polygonu</text>
+</g></svg>

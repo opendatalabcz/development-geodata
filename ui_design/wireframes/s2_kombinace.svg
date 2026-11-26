@@ -1,14 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 810" width="1200" height="810" font-family="Segoe UI, Arial, sans-serif"><title>S2</title><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa5b1" stroke-width="2"/></pattern></defs><rect width="1200" height="810" fill="#f7f8fa"/><rect x="0" y="0" width="1200" height="48" rx="0" fill="#1f2933" stroke="#1f2933" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif"><title>S2</title><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa5b1" stroke-width="2"/></pattern></defs><rect width="1200" height="760" fill="#f7f8fa"/><rect x="0" y="0" width="1200" height="48" rx="0" fill="#1f2933" stroke="#1f2933" />
 <text x="16" y="30" font-size="16" fill="#fff" text-anchor="start" font-weight="bold" >Vývoj zástavby</text>
 <rect x="310" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
 <text x="366" y="29" font-size="13" fill="#fff" text-anchor="middle" >Mapa</text>
 <text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>
 <text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Vztahy</text>
 <text x="726" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
+<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="860" y="29" font-size="12" fill="#1f2933" text-anchor="start" >Kuřim</text>
+<text x="1060" y="29" font-size="12" fill="#66727f" text-anchor="end" >✕</text>
 <rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="1134.0" y="28.0" font-size="12" fill="#1f2933" text-anchor="middle" >Sdílet / export</text>
 <rect x="0" y="48" width="900" height="600" rx="0" fill="#eef1f4" stroke="#c9d0d8" />
-<clipPath id="clip10"><rect x="0" y="48" width="900" height="600"/></clipPath><g clip-path="url(#clip10)">
+<clipPath id="clip13"><rect x="0" y="48" width="900" height="600"/></clipPath><g clip-path="url(#clip13)">
 <path d="M600.6,510.7L612.3,514.9L608.8,524.0L597.3,519.6L600.6,510.7Z" fill="#e4e7eb" stroke="#c8ced6" stroke-width="0.8"/>
 <circle cx="870.0" cy="391.6" r="3.5" fill="#e4e7eb" stroke="#c8ced6" stroke-width="2"/>
 <path d="M31.8,54.6L35.0,54.5L35.2,62.1L32.1,62.2L31.8,54.6Z" fill="#e4e7eb" stroke="#c8ced6" stroke-width="0.8"/>
@@ -929,9 +932,7 @@
 <text x="96" y="712" font-size="10" fill="#66727f" text-anchor="start" >rekonstrukce (po letech)</text>
 <text x="864" y="712" font-size="10" fill="#66727f" text-anchor="end" >registr RÚIAN (po měsících)</text>
 <rect x="900" y="48" width="300" height="712" rx="0" fill="#ffffff" stroke="#c9d0d8" />
-<rect x="916" y="60" width="268" height="30" rx="4" fill="#ffffff" stroke="#2563eb" />
-<text x="928" y="80" font-size="13" fill="#1f2933" text-anchor="start" >Kuřim</text>
-<text x="1172" y="80" font-size="12" fill="#66727f" text-anchor="end" >✕</text>
+<g transform="translate(0 -38)">
 <rect x="916" y="98" width="268" height="62" rx="4" fill="#dbe7fd" stroke="#2563eb" />
 <text x="928" y="117" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Zobrazeno: obec Kuřim</text>
 <text x="928" y="135" font-size="12" fill="#1f2933" text-anchor="start" >3 573 platných budov, 722 ve výřezu</text>
@@ -940,8 +941,6 @@
 <text x="983.0" y="194.0" font-size="12" fill="#fff" text-anchor="middle" >Obarvení</text>
 <rect x="1050" y="174" width="134" height="32" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="1117.0" y="194.0" font-size="12" fill="#1f2933" text-anchor="middle" >Filtry (1)</text>
-<rect x="900" y="758" width="300" height="52" rx="0" fill="#ffffff" stroke="#ffffff" />
-<line x1="900" y1="758" x2="900" y2="810" stroke="#c9d0d8" stroke-width="1" />
 <text x="916" y="238" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Obarvit podle</text>
 <rect x="916" y="248" width="268" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="926" y="266" font-size="12" fill="#1f2933" text-anchor="start" >Počet podlaží</text>
@@ -1001,4 +1000,5 @@
 <text x="916" y="740" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Zobrazit v mapě</text>
 <rect x="918" y="757" width="13" height="13" rx="2" fill="#ffffff" stroke="#c9d0d8" />
 <text x="939" y="768" font-size="12" fill="#1f2933" text-anchor="start" >Zaniklé budovy</text>
-<rect x="1164" y="756" width="20" height="14" rx="1" fill="#f8c4c4" stroke="#d06a6a" /></svg>
+<rect x="1164" y="756" width="20" height="14" rx="1" fill="#f8c4c4" stroke="#d06a6a" />
+</g></svg>
