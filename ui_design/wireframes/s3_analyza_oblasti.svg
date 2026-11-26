@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif"><title>S3</title><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa5b1" stroke-width="2"/></pattern></defs><rect width="1200" height="760" fill="#f7f8fa"/><rect x="0" y="0" width="1200" height="48" rx="0" fill="#1f2933" stroke="#1f2933" />
-<text x="16" y="30" font-size="16" fill="#fff" text-anchor="start" font-weight="bold" >Historie budov – Brno a okolí</text>
+<text x="16" y="30" font-size="16" fill="#fff" text-anchor="start" font-weight="bold" >Vývoj zástavby</text>
 <text x="366" y="29" font-size="13" fill="#fff" text-anchor="middle" >Mapa</text>
 <rect x="430" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
 <text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>

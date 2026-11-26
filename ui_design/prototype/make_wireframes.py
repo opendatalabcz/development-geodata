@@ -14,13 +14,14 @@ import prototype_data as data
 OUTPUT = Path(__file__).resolve().parents[1] / "wireframes"
 DATE = pd.Timestamp("2019-03-01")
 PERIOD = (pd.Timestamp("2018-01-01"), pd.Timestamp("2020-12-01"))
-BUILDING = "23794721"
+BUILDING = "23795298"
 
 KURIM = data.load("Kuřim")
 BRNO = data.load("Brno")
 MONTHS = pd.date_range(data.FIRST_SNAPSHOT, KURIM["valid_from"].max(), freq="MS")
-# the middle of the built-up area, in S-JTSK metres
-CENTRE = (KURIM["reference_point"].x.median(), KURIM["reference_point"].y.median())
+# every main map shows the same part of Kuřim (S-JTSK metres) at the same zoom
+VIEW = (-602325, -1148558)
+METRES_PER_PIXEL = 1.1
 
 
 def num(value):
@@ -94,25 +95,28 @@ class Svg:
         path.write_text(head + "\n".join(self.parts) + "</svg>\n", encoding="utf-8", newline="\n")
 
 
-def shell(title, tab):
+def shell(title, tab, search=True, caption=True):
     s = Svg()
     s.rect(0, 0, W, 48, INK, INK, 0)
-    s.text(16, 30, "Historie budov – Brno a okolí", 16, "#fff", True)
+    s.text(16, 30, "Vývoj zástavby", 16, "#fff", True)
     for i, name in enumerate(["Mapa", "Analýza oblasti", "Vztahy", "Změny"]):
         x = 310 + i * 120
         if name == tab:
             s.rect(x, 10, 112, 28, ACC, ACC)
         s.text(x + 56, 29, name, 13, "#fff", anchor="middle")
-    s.rect(850, 10, 220, 28, "#fff", "#fff")
-    s.text(860, 29, "Hledat adresu, číslo, kód…", 12, MUTED)
+    if search:
+        s.rect(850, 10, 220, 28, "#fff", "#fff")
+        s.text(860, 29, "Hledat adresu, číslo, kód…", 12, MUTED)
     s.button(1082, 10, 104, "Sdílet / export")
-    s.text(W - 12, H - 6, f"{title} · drátěný model · data RÚIAN, obec Kuřim", 11, MUTED, anchor="end")
+    if caption:
+        s.text(W - 12, H - 6, f"{title} · drátěný model · data RÚIAN, obec Kuřim", 11, MUTED, anchor="end")
     return s
 
 
-def draw_map(s, x, y, w, h, rows, style, centre=CENTRE, metres=1100):
+def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None):
     """Draw the buildings in `rows` in a window `metres` wide; `style(row)` returns (fill, stroke)."""
     s.rect(x, y, w, h, MAP, LINE, 0)
+    metres = metres or w * METRES_PER_PIXEL
     scale = w / metres
     clip = f"clip{len(s.parts)}"
     s.raw(f'<clipPath id="{clip}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath><g clip-path="url(#{clip})">')
@@ -140,13 +144,18 @@ def draw_map(s, x, y, w, h, rows, style, centre=CENTRE, metres=1100):
     s.text(x + w - 16 - bar / 2, y + h - 16, "100 m", 10, anchor="middle")
 
 
-def slider(s, x, y, w, pos=0.59, label="březen 2019"):
+def slider(s, x, y, w, pos=0.59, label="březen 2019", compare=True):
     s.rect(x, y, w, 92)
     s.button(x + 12, y + 14, 34, "▶")
     s.button(x + 52, y + 14, 34, "‹")
     s.button(x + 90, y + 14, 34, "›")
-    s.text(x + 138, y + 33, label, 15, bold=True)
-    s.button(x + w - 130, y + 14, 118, "Porovnat 2 data")
+    # the date is also an input: clicking it opens a date picker
+    s.rect(x + 138, y + 14, 170, 28, PANEL, ACC)
+    s.text(x + 150, y + 33, label, 14, bold=True)
+    s.rect(x + 282, y + 21, 15, 14, PANEL, INK, 2)
+    s.line(x + 282, y + 25, x + 297, y + 25, INK, 2)
+    if compare:
+        s.button(x + w - 184, y + 14, 172, "Porovnat oblast v čase")
     left, right = x + 20, x + w - 20
     split = left + (right - left) * 0.4
     s.rect(left, y + 62, split - left, 10, "url(#hatch)", LINE, 2)
@@ -161,7 +170,7 @@ def slider(s, x, y, w, pos=0.59, label="březen 2019"):
 def densest(points, radius):
     """The point with the most other points around it, to centre a map on."""
     if points.empty:
-        return CENTRE
+        return VIEW
     xy = np.c_[points.x, points.y]
     best = xy[np.argmax([(np.abs(xy - p).max(axis=1) < radius).sum() for p in xy])]
     return (best[0], best[1])
@@ -169,32 +178,134 @@ def densest(points, radius):
 
 PLAIN = ("#8795a6", "#5f6c7b")
 FADED = ("#dde1e6", "#c3cad2")
+NO_YEAR = ("#d3d7dd", "#8b95a1")
+REMOVED = ("#f8c4c4", "#d06a6a")
 
 
 def s1():
-    s = shell("S1 – Mapa s časovým posuvníkem", "Mapa")
+    s = shell("S1 – Mapa s časovým posuvníkem", "Mapa", search=False, caption=False)
     valid, removed = at(KURIM, DATE), KURIM[data.removed_by(KURIM, DATE)]
     gone = set(removed.index)
-    draw_map(s, 0, 48, W, 590, pd.concat([valid, removed]),
-             lambda r: ("#fbe9e9", "#c92a2a") if r.name in gone else PLAIN,
-             densest(removed["reference_point"], 300))
-    s.rect(16, 64, 270, 138)
-    s.text(30, 88, "Zaniklé budovy", 13, bold=True)
-    s.button(30, 98, 118, "Neukazovat")
-    s.button(150, 98, 122, "Ukazovat šedě", True)
-    s.check(30, 152, "Vrstva „stáří neznámé“", False)
-    s.rect(30, 170, 20, 14, "#fbe9e9", "#c92a2a", 1)
-    s.text(58, 182, f"zaniklá budova (v obci {num(len(removed))})", 12)
-    s.rect(820, 64, 364, 62, "#fff7ed", WARN)
-    s.text(834, 88, "⚠ Hromadná aktualizace RÚIAN (ukázka)", 13, WARN, True)
-    s.text(834, 108, "Skok v počtech nemusí znamenat skutečnou změnu.", 12)
-    s.rect(1140, 150, 44, 76)
-    s.text(1162, 178, "+", 20, anchor="middle")
-    s.line(1146, 188, 1178, 188)
-    s.text(1162, 213, "−", 20, anchor="middle")
-    s.rect(16, 596, 330, 30)
-    s.text(28, 616, f"{num(len(valid))} platných budov v obci Kuřim", 12)
-    slider(s, 16, 640, W - 32)
+    unknown = set(valid.index[valid["completion_year"].isna()])
+    width, height = 900, 600
+    centre, metres = VIEW, width * METRES_PER_PIXEL
+
+    def style(r):
+        if r.name in gone:
+            return REMOVED
+        return NO_YEAR if r.name in unknown else PLAIN
+
+    draw_map(s, 0, 48, width, height, pd.concat([valid, removed]), style, centre, metres)
+    half_height = height / width * metres / 2
+    in_view = int((((valid["reference_point"].x - centre[0]).abs() <= metres / 2)
+                   & ((valid["reference_point"].y - centre[1]).abs() <= half_height)).sum())
+    s.rect(844, 64, 40, 72)
+    s.text(864, 90, "+", 20, anchor="middle")
+    s.line(850, 100, 878, 100)
+    s.text(864, 124, "−", 20, anchor="middle")
+    slider(s, 16, 656, 868)
+
+    s.rect(900, 48, 300, 712, PANEL, LINE, 0)
+    s.rect(916, 62, 268, 30, PANEL, ACC)
+    s.text(928, 82, "Kuřim", 13)
+    s.text(1172, 82, "✕", 12, MUTED, anchor="end")
+    s.rect(916, 102, 268, 80, ACC_LIGHT, ACC)
+    s.text(928, 122, "Zobrazeno: obec Kuřim", 13, bold=True)
+    s.text(928, 142, f"{num(len(valid))} platných budov v obci", 12)
+    s.text(928, 159, f"z toho {num(in_view)} ve výřezu mapy", 12)
+    s.text(928, 175, "k datu 03/2019", 11, MUTED)
+
+    s.text(916, 214, "Obarvit podle", 13, bold=True)
+    s.select(916, 224, 268, "— bez obarvení —")
+    s.text(916, 286, "Filtry", 13, bold=True)
+    s.select(916, 296, 268, "+ přidat filtr (libovolný atribut)")
+    s.text(916, 344, "žádný aktivní filtr", 11, MUTED)
+    s.line(916, 362, 1184, 362)
+
+    s.text(916, 388, "Zobrazit v mapě", 13, bold=True)
+    s.check(918, 416, "Zaniklé budovy", True)
+    s.check(918, 442, "Neznámý rok dokončení", True)
+    s.line(916, 462, 1184, 462)
+
+    s.text(916, 488, "Legenda", 13, bold=True)
+    entries = [(PLAIN, "budova se známým rokem dokončení"), (NO_YEAR, "neznámý rok dokončení"),
+               (REMOVED, "zaniklá budova")]
+    for k, ((fill, stroke), name) in enumerate(entries):
+        y = 516 + k * 26
+        s.rect(918, y - 11, 20, 14, fill, stroke, 1)
+        s.text(948, y, name, 12)
+    return s
+
+
+def s1_compare():
+    """S1 split screen: the same area at two dates, each side with its own slider."""
+    s = shell("S1 – Porovnat oblast v čase", "Mapa", search=False, caption=False)
+    dates = [data.FIRST_SNAPSHOT, MONTHS[-1]]
+    states = [at(KURIM, d) for d in dates]
+    new = set(states[1]["code"]) - set(states[0]["code"])
+    lost = set(states[0]["code"]) - set(states[1]["code"])
+    width, height = 449, 552
+    centre, metres = VIEW, width * METRES_PER_PIXEL
+    half_height = height / width * metres / 2
+    in_view = []
+    for i, (date, valid) in enumerate(zip(dates, states)):
+        x = i * 451
+        removed = KURIM[data.removed_by(KURIM, date)]
+        gone = set(removed.index)
+        unknown = set(valid.index[valid["completion_year"].isna()])
+
+        def style(r, gone=gone, unknown=unknown):
+            if r.name in gone:
+                return REMOVED
+            return NO_YEAR if r.name in unknown else PLAIN
+
+        draw_map(s, x, 96, width, height, pd.concat([valid, removed]), style, centre, metres)
+        s.rect(x + 12, 108, 150, 30)
+        s.text(x + 24, 128, f"{'A' if i == 0 else 'B'} · {date:%m/%Y}", 13, bold=True)
+        slider(s, x + 8, 656, 434, pos=0.4 + 0.6 * i, label=f"{date:%m/%Y}", compare=False)
+        in_view.append(int((((valid["reference_point"].x - centre[0]).abs() <= metres / 2)
+                            & ((valid["reference_point"].y - centre[1]).abs() <= half_height)).sum()))
+
+    s.rect(0, 48, 900, 48, PANEL, LINE, 0)
+    s.text(16, 77, "Porovnání oblasti v čase", 15, bold=True)
+    s.check(430, 77, "Svázat posun a přiblížení map", True)
+    s.button(720, 58, 164, "✕ Ukončit porovnání")
+
+    s.rect(900, 48, 300, 712, PANEL, LINE, 0)
+    s.rect(916, 62, 268, 30, PANEL, ACC)
+    s.text(928, 82, "Kuřim", 13)
+    s.text(1172, 82, "✕", 12, MUTED, anchor="end")
+    s.rect(916, 102, 268, 44, ACC_LIGHT, ACC)
+    s.text(928, 129, "Zobrazeno: obec Kuřim", 13, bold=True)
+
+    s.text(916, 178, "Platné budovy", 13, bold=True)
+    s.text(1090, 178, "A", 12, MUTED, anchor="end")
+    s.text(1184, 178, "B", 12, MUTED, anchor="end")
+    for k, (name, values) in enumerate([("v celé obci", [len(v) for v in states]), ("ve výřezu mapy", in_view)]):
+        y = 204 + k * 24
+        s.text(916, y, name, 12)
+        s.text(1090, y, num(values[0]), 12, anchor="end")
+        s.text(1184, y, num(values[1]), 12, anchor="end")
+    s.text(916, 258, f"V obci jen v B: {num(len(new))} · jen v A: {num(len(lost))}", 12)
+    s.line(916, 276, 1184, 276)
+
+    s.text(916, 300, "Obarvit podle", 13, bold=True)
+    s.select(916, 310, 268, "— bez obarvení —")
+    s.text(916, 368, "Filtry", 13, bold=True)
+    s.select(916, 378, 268, "+ přidat filtr (libovolný atribut)")
+    s.text(916, 426, "Platí pro obě mapy.", 11, MUTED)
+    s.line(916, 444, 1184, 444)
+    s.text(916, 470, "Zobrazit v mapě", 13, bold=True)
+    s.check(918, 498, "Zaniklé budovy", True)
+    s.check(918, 524, "Neznámý rok dokončení", True)
+    s.line(916, 544, 1184, 544)
+    s.text(916, 570, "Legenda", 13, bold=True)
+    entries = [(PLAIN, "budova se známým rokem dokončení"), (NO_YEAR, "neznámý rok dokončení"),
+               (REMOVED, "zaniklá budova")]
+    for k, ((fill, stroke), name) in enumerate(entries):
+        y = 598 + k * 26
+        s.rect(918, y - 11, 20, 14, fill, stroke, 1)
+        s.text(948, y, name, 12)
     return s
 
 
@@ -234,9 +345,8 @@ def s2():
     s.button(16, 632, 126, "Skrýt")
     s.button(146, 632, 126, "Zvýraznit shody", True)
 
-    centre = densest(valid.loc[matches, "reference_point"], 400)
     draw_map(s, 290, 48, 910, 590, valid,
-             lambda r: (legend[class_of[r.name]], INK) if r.name in hits else FADED, centre, 1300)
+             lambda r: (legend[class_of[r.name]], INK) if r.name in hits else FADED)
     s.rect(306, 62, 878, 66)
     w = s.chip(318, 70, "využití: bytový dům")
     s.chip(326 + w, 70, "podlaží ≥ 3")
@@ -446,9 +556,13 @@ def s5():
     s.text(860, 29, f"Kuřim {house}|", 12)
     spot = current["reference_point"]
     draw_map(s, 0, 48, 600, 590, at(KURIM, moment),
-             lambda r: ("#f59e0b", INK) if r["code"] == BUILDING else PLAIN, (spot.x, spot.y), 260)
-    s.rect(230, 372, 140, 26)
-    s.text(300, 389, f"č.p. {house}, Kuřim", 12, anchor="middle")
+             lambda r: ("#f59e0b", INK) if r["code"] == BUILDING else PLAIN)
+    px = 300 + (spot.x - VIEW[0]) / METRES_PER_PIXEL
+    py = 48 + 590 / 2 - (spot.y - VIEW[1]) / METRES_PER_PIXEL
+    s.circle(round(px), round(py), 14, "none", "#f59e0b")
+    label_x = min(max(px - 70, 8), 452)
+    s.rect(round(label_x), round(py) + 18, 140, 26, PANEL, INK)
+    s.text(round(label_x) + 70, round(py) + 35, f"č.p. {house}, Kuřim", 12, anchor="middle")
     fraction = 0.4 + 0.6 * ((moment - data.FIRST_SNAPSHOT) / (MONTHS[-1] - data.FIRST_SNAPSHOT))
     slider(s, 16, 648, 568, pos=fraction, label=f"{moment:%m/%Y}")
 
@@ -489,7 +603,8 @@ def s5():
     s.button(620, bottom + 34, 220, "Zobrazit na mapě v tomto čase", True)
 
     s.text(620, 568, "Vývoj číselných atributů", 14, bold=True)
-    for i, attr in enumerate(["floor_count", "unit_count"]):
+    changed_numbers = [a for a in ["floor_count", "unit_count"] if versions[a].nunique() > 1]
+    for i, attr in enumerate(changed_numbers):
         values = [float(v) for v in versions[attr].dropna()]
         x, top, step = 620 + i * 290, max(values) or 1, 250 / len(values)
         path = " ".join(f"{k * step:.0f},{44 - 34 * v / top:.0f} {(k + 1) * step:.0f},{44 - 34 * v / top:.0f}"
@@ -542,9 +657,7 @@ def s6():
             return ("#f59e0b", "#92600a")
         return FADED
 
-    # centre the map where the changes are
-    points = KURIM[KURIM["code"].isin(new | removed | changed)].drop_duplicates("code")["reference_point"]
-    draw_map(s, 16, 100, 784, 440, rows, style, (points.x.median(), points.y.median()), 1500)
+    draw_map(s, 16, 100, 784, 440, rows, style)
     s.rect(28, 112, 160, 84)
     for i, (c, name) in enumerate([("#2f9e44", "nová v registru"), ("url(#hatch)", "zaniklá"), ("#f59e0b", "změněná")]):
         s.rect(40, 124 + i * 23, 16, 13, c, LINE, 2)
@@ -663,7 +776,7 @@ def s7():
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 for name, make, title in [
-    ("s1_mapa_posuvnik", s1, "S1"), ("s2_barvy_filtry", s2, "S2"), ("s3_analyza_oblasti", s3, "S3"),
+    ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_barvy_filtry", s2, "S2"), ("s3_analyza_oblasti", s3, "S3"),
     ("s4_vztahy", s4, "S4"), ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s7_sdileni", s7, "S7"),
 ]:
     make().save(OUTPUT / f"{name}.svg", title)

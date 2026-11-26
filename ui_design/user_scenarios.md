@@ -40,26 +40,37 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
     jinak by se verze téhož objektu překrývaly.
 - Posuvník od nejstaršího data dokončení po 2026-08: před 2015-09 krok po letech, od 2015-09
   po měsících (snapshoty), aby staletí bez snapshotů nezabrala většinu osy; tlačítko
-  přehrát/pozastavit; volitelný režim „porovnat“ se dvěma daty (posuvná zástěra nebo vedle sebe).
-- Přepínač **zaniklých budov** se dvěma stavy:
-  1. **neukazovat** (výchozí) – budova po zániku z mapy zmizí,
-  2. **ukazovat šedě** – budovy zaniklé k datu `t` zůstávají v mapě světle šedé, v poslední známé
-     podobě, a lze na ně kliknout (detail S5).
-
-  Zaniklé budovy se v obou stavech nezapočítávají do počtů a grafů platných budov. V mapě musí být
-  odlišitelné od třídy „nevyplněno“ (S2), např. obrysem nebo šrafou. Známé jsou jen zániky od 2015-09.
+  přehrát/pozastavit.
+- **Výběr data**: kdo nechce posouvat posuvník, klikne na zobrazené datum a zadá nebo vybere konkrétní
+  měsíc (před 2015-09 jen rok); posuvník se na něj přesune.
+- Režim **„Porovnat oblast v čase“**: rozdělená obrazovka se dvěma mapami stejné oblasti nebo budovy.
+  Posun a přiblížení map jsou svázané, každá strana má vlastní časový posuvník a výběr data.
+  Obarvení, filtry a volby zobrazení platí pro obě mapy; postranní panel ukazuje počty platných budov
+  k oběma datům (v oblasti i ve výřezu) a kolik budov je jen v jednom z nich.
+- **Postranní panel vpravo**: vyhledávání, informace o tom, co je vyhledáno a zobrazeno (např. „obec
+  Kuřim“, počet platných budov v obci a z toho ve výřezu mapy, k jakému datu), obarvení a filtry (S2),
+  volby zobrazení v mapě a legenda.
+- Dvě volby zobrazení v mapě:
+  - **Zaniklé budovy** – zapnuto: budovy zaniklé k datu `t` jsou světle červené, v poslední známé podobě,
+    a lze na ně kliknout (detail S5). Vypnuto (výchozí): budova po zániku z mapy zmizí. Zaniklé budovy
+    se nezapočítávají do počtů a grafů platných budov. Známé jsou jen zániky od 2015-09.
+  - **Neznámý rok dokončení** – zapnuto: budovy bez `completion_date` jsou světle šedé. Platné budovy
+    jsou v mapě i při vypnuté volbě, jen bez odlišení. Před 2015-09 zapnutá volba navíc ukáže budovy bez
+    `completion_date`, které jsou v registru už od prvního snapshotu (jinak by v tom období chyběly);
+    budovy zapsané později se zpětně nezobrazují, protože mohou být nově postavené.
 - Období před 2015-09 je **rekonstrukce**, ne záznam registru, a rozhraní to musí říct
   (např. odlišené pozadí posuvníku a poznámka u mapy):
   - atributy (využití, podlaží, …) se přebírají z první známé verze; dřívější podoba budovy není známa,
   - chybí budovy zaniklé před 2015-09, takže mapa ukazuje jen dnes nebo nedávno evidované budovy,
     ne tehdejší město,
-  - budovy bez `completion_date` se objeví až od prvního `valid_from`, což v 2015-09 vytvoří
-    umělý skok; volitelně je lze zobrazit i dříve jako vrstvu „stáří neznámé“,
+  - u budov bez `completion_date` není známo, kdy vznikly (viz volba „Neznámý rok dokončení“),
   - u starých budov bývá datum dokončení jen přibližné (zaokrouhlené na 31. 12.).
-- Upozornění k datům: známá díra Brno 2016-05; hromadné aktualizace RÚIAN vytvářejí umělé skoky
-  (při přechodu posuvníku přes ně zobrazit nápovědu).
+- Omezení dat (známá díra Brno 2016-05, hromadné aktualizace RÚIAN vytvářející umělé skoky) vysvětlí
+  úvod aplikace; v mapě se kvůli nim vyskakovací upozornění nezobrazuje.
 
 ![Drátěný model S1](wireframes/s1_mapa_posuvnik.svg)
+
+![Drátěný model S1 – porovnat oblast v čase](wireframes/s1_porovnani_v_case.svg)
 
 ### S2 — Obarvení a filtrování budov podle atributů [jádro]
 *„Obarvi budovy podle počtu podlaží.“ / „Ukaž jen administrativní budovy.“*
