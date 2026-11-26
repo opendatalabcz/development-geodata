@@ -43,6 +43,8 @@ SEQ = ["#dbe9f6", "#a6cbe3", "#6aaad4", "#3282be", "#0b559f"]
 
 
 class Svg:
+    height = H
+
     def __init__(self):
         self.parts = []
 
@@ -86,12 +88,13 @@ class Svg:
         return w
 
     def save(self, path, title):
-        head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+        height = self.height
+        head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" '
                 'font-family="Segoe UI, Arial, sans-serif">'
                 f'<title>{escape(title)}</title>'
                 '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
                 '<line x1="0" y1="0" x2="0" y2="6" stroke="#9aa5b1" stroke-width="2"/></pattern></defs>'
-                f'<rect width="{W}" height="{H}" fill="#f7f8fa"/>')
+                f'<rect width="{W}" height="{height}" fill="#f7f8fa"/>')
         path.write_text(head + "\n".join(self.parts) + "</svg>\n", encoding="utf-8", newline="\n")
 
 
@@ -127,7 +130,7 @@ def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None):
     margin_x, margin_y = metres / 2 + 60, h / scale / 2 + 60
     near = ((rows["reference_point"].x - centre[0]).abs() < margin_x) & ((rows["reference_point"].y - centre[1]).abs() < margin_y)
     for _, row in rows[near].iterrows():
-        fill, stroke = style(row)
+        fill, stroke, *outline = style(row)
         shape = row["geometry"]
         if shape is None:
             cx, cy = screen(row["reference_point"].x, row["reference_point"].y)
@@ -137,7 +140,7 @@ def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None):
         for polygon in getattr(shape, "geoms", [shape]):
             points = [screen(px, py) for px, py in polygon.simplify(0.5).exterior.coords]
             path += "M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in points) + "Z"
-        s.raw(f'<path d="{path}" fill="{fill}" stroke="{stroke}" stroke-width="0.8"/>')
+        s.raw(f'<path d="{path}" fill="{fill}" stroke="{stroke}" stroke-width="{outline[0] if outline else 0.8}"/>')
     s.raw("</g>")
     bar = 100 * scale
     s.line(x + w - 16 - bar, y + h - 10, x + w - 16, y + h - 10, INK, 2)
@@ -348,6 +351,17 @@ def s2_frame(title, filter_label, valid, style, filter_tab):
     return s
 
 
+def class_controls(s, known_text):
+    """Colouring controls of the Obarvení tab."""
+    s.text(916, 238, "Obarvit podle", 13, bold=True)
+    s.select(916, 248, 268, "Počet podlaží")
+    s.text(916, 296, known_text, 12)
+    s.text(916, 326, "Rozdělení do tříd", 12, MUTED)
+    s.button(916, 334, 134, "Pevné intervaly", True)
+    s.button(1050, 334, 134, "Kvantily")
+    s.line(916, 378, 1184, 378)
+
+
 def s2_colours():
     valid = at(KURIM, DATE)
     class_of, legend = data.classes(valid, "floor_count")
@@ -356,27 +370,21 @@ def s2_colours():
     known = int(valid["floor_count"].notna().sum())
     s = s2_frame("S2 – Obarvení podle atributu", "Filtry", valid,
                  lambda r: (legend[class_of[r.name]], "#5f6c7b"), False)
-    s.text(916, 238, "Obarvit podle", 13, bold=True)
-    s.select(916, 248, 268, "Počet podlaží")
-    s.text(916, 296, f"Známý u {num(known)} z {num(len(valid))} budov ({pct(known, len(valid))} %)", 12)
-    s.text(916, 328, "Třídy", 12, MUTED)
-    s.button(916, 336, 134, "Kvantily")
-    s.button(1050, 336, 134, "Stejné intervaly", True)
-    s.text(916, 396, "Legenda", 13, bold=True)
-    s.text(1112, 396, "obec", 11, MUTED, anchor="end")
-    s.text(1182, 396, "výřez", 11, MUTED, anchor="end")
+    class_controls(s, f"Známý u {num(known)} z {num(len(valid))} budov ({pct(known, len(valid))} %)")
+    s.text(916, 402, "Legenda", 13, bold=True)
+    s.text(1112, 402, "obec", 11, MUTED, anchor="end")
+    s.text(1182, 402, "výřez", 11, MUTED, anchor="end")
     for k, (name, colour) in enumerate(legend.items()):
-        y = 424 + k * 26
+        y = 428 + k * 24
         s.rect(918, y - 11, 20, 14, colour, "#5f6c7b", 1)
         s.text(948, y, name if name == data.UNKNOWN else f"{name} podlaží", 12)
         s.text(1112, y, num(counts.get(name, 0)), 12, MUTED, anchor="end")
         s.text(1182, y, num(seen.get(name, 0)), 12, MUTED, anchor="end")
-    point_legend(s, 580)
-    s.text(916, 622, "Klik na třídu ji v mapě skryje / zobrazí.", 11, MUTED)
-    s.line(916, 638, 1184, 638)
-    s.text(916, 664, "Zobrazit v mapě", 13, bold=True)
-    s.check(918, 692, "Zaniklé budovy", False)
-    s.rect(1164, 680, 20, 14, REMOVED[0], REMOVED[1], 1)
+    point_legend(s, 572)
+    s.line(916, 594, 1184, 594)
+    s.text(916, 620, "Zobrazit v mapě", 13, bold=True)
+    s.check(918, 648, "Zaniklé budovy", False)
+    s.rect(1164, 636, 20, 14, REMOVED[0], REMOVED[1], 1)
     return s
 
 
@@ -428,6 +436,63 @@ def s2_filters():
     s.line(916, 706, 1184, 706)
     s.check(918, 734, "Zaniklé budovy", False)
     s.rect(1164, 722, 20, 14, REMOVED[0], REMOVED[1], 1)
+    return s
+
+
+def s2_combined():
+    """The Obarvení tab while a filter is active: the outline marks a match, the fill its value."""
+    valid = at(KURIM, DATE)
+    matches, dropped = data.apply_filters(valid, {"usage_type_code": {"6"}})
+    hits, unsure = set(valid.index[matches]), set(valid.index[dropped])
+    window = in_window(valid)
+    class_of, legend = data.classes(valid, "floor_count")
+    legend[data.UNKNOWN] = "#ffffff"
+    outline = "#111827"
+    rest_colours = ("#e4e7eb", "#c8ced6")
+
+    def style(r):
+        if r.name in hits:
+            return legend[class_of[r.name]], outline, 1.5
+        return UNSURE if r.name in unsure else rest_colours
+
+    s = s2_frame("S2 – Obarvení a filtry dohromady", "Filtry (1)", valid, style, False)
+    # the sidebar is longer than the screen and is scrolled in the app
+    s.height = 810
+    s.rect(900, H - 2, 300, s.height - H + 2, PANEL, PANEL, 0)
+    s.line(900, H - 2, 900, s.height)
+
+    def counts(y, mask, bold=False):
+        s.text(1108, y, num(mask.sum()), 12, MUTED, bold, anchor="end")
+        s.text(1176, y, num((mask & window).sum()), 12, MUTED, bold, anchor="end")
+
+    def swatch(y, name, fill, stroke, width=1, x=918):
+        s.rect(x, y - 11, 20, 14, fill, stroke, 1, f'stroke-width="{width}"')
+        s.text(x + 30, y, name, 12)
+
+    known = int(valid.loc[matches, "floor_count"].notna().sum())
+    class_controls(s, f"Známý u {num(known)} z {num(matches.sum())} odpovídajících ({pct(known, matches.sum())} %)")
+    s.text(916, 402, "Legenda", 13, bold=True)
+    s.text(1108, 402, "obec", 11, MUTED, anchor="end")
+    s.text(1176, 402, "výřez", 11, MUTED, anchor="end")
+    s.text(916, 428, "Odpovídá filtrům", 12, bold=True)
+    counts(428, matches, True)
+    for k, (name, colour) in enumerate(legend.items()):
+        y = 452 + k * 22
+        swatch(y, "počet podlaží nevyplněn" if name == data.UNKNOWN else f"{name} podlaží", colour, outline, 1.5, 928)
+        counts(y, matches & (class_of == name).to_numpy())
+    s.line(916, 576, 1184, 576)
+    s.text(916, 598, "Ostatní", 12, bold=True)
+    for y, name, (fill, stroke), mask in [(622, "nelze určit", UNSURE, dropped),
+                                          (644, "neodpovídá filtrům", rest_colours, ~matches & ~dropped)]:
+        swatch(y, name, fill, stroke)
+        counts(y, mask)
+    point_legend(s, 666)
+    s.text(916, 686, "Nelze určit: některá hodnota chybí a známé", 10, MUTED)
+    s.text(916, 699, "hodnoty filtrům neodporují.", 10, MUTED)
+    s.line(916, 714, 1184, 714)
+    s.text(916, 740, "Zobrazit v mapě", 13, bold=True)
+    s.check(918, 768, "Zaniklé budovy", False)
+    s.rect(1164, 756, 20, 14, REMOVED[0], REMOVED[1], 1)
     return s
 
 
@@ -852,7 +917,7 @@ def s7():
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 for name, make, title in [
-    ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_obarveni", s2_colours, "S2"), ("s2_filtry", s2_filters, "S2"), ("s3_analyza_oblasti", s3, "S3"),
+    ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_obarveni", s2_colours, "S2"), ("s2_filtry", s2_filters, "S2"), ("s2_kombinace", s2_combined, "S2"), ("s3_analyza_oblasti", s3, "S3"),
     ("s4_vztahy", s4, "S4"), ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s7_sdileni", s7, "S7"),
 ]:
     make().save(OUTPUT / f"{name}.svg", title)

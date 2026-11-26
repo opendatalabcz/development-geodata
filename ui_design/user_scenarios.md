@@ -79,12 +79,19 @@ Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
 
 **Rozložení** je stejné jako v S1: mapa s posuvníkem a pravý postranní panel s vyhledáváním
 a informací o zobrazené oblasti. Pod nimi jsou dvě záložky, **Obarvení** a **Filtry**, aby nebylo
-vše najednou. Každá má vlastní legendu s počty v obci a ve výřezu.
+vše najednou. V každé jsou nahoře ovládací prvky a pod nimi legenda s počty v obci a ve výřezu.
+Pokud se obsah panelu nevejde na obrazovku, panel se posouvá.
 
 **Obarvení**
 - Výběr atributu pro barevnou vrstvu:
   - číselné (`floor_count`, `built_up_area`, `unit_count`, rok dokončení) →
-    sekvenční třídy (kvantily / stejné intervaly, přepínatelné); oříznutá horní třída (např. 10+ podlaží);
+    sekvenční třídy, rozdělení je přepínatelné; vysvětlení obou možností se zobrazí
+    po najetí myší na tlačítko:
+    - **pevné intervaly** (výchozí): meze předem dané pro daný atribut, stejné ve všech datech,
+      takže barvy jsou porovnatelné v čase; šířka tříd nemusí být stejná a horní třída je otevřená
+      (např. 10+ podlaží);
+    - **kvantily**: meze podle zobrazených dat, aby v každé třídě byl podobný počet budov
+      (u celočíselných atributů s mnoha stejnými hodnotami, např. podlaží, jen přibližně);
   - kategoriální (`usage_type_code`, `construction_type_code`, `building_type_code`,
     `elevator_code`, `heating_type_code`, přípojky) → odlišné barvy, top N + „ostatní“.
 - Chybějící hodnoty mají vždy vlastní neutrální třídu („nevyplněno“) — `floor_count` je
@@ -116,6 +123,21 @@ vše najednou. Každá má vlastní legendu s počty v obci a ve výřezu.
 ![Drátěný model S2 – obarvení](wireframes/s2_obarveni.svg)
 
 ![Drátěný model S2 – filtry](wireframes/s2_filtry.svg)
+
+**Kombinace: obarvení a filtry zároveň**
+- Rozložení a záložky se nemění. Obrázek ukazuje záložku Obarvení s jedním aktivním filtrem
+  (záložka Filtry ukazuje jejich počet).
+- Mapa rozlišuje dvě informace zvlášť: **tmavý obrys** znamená „odpovídá filtrům“, **výplň** je
+  hodnota barevného atributu.
+- Legenda je rozdělená na dvě části s počty v obci a ve výřezu:
+  - **odpovídá filtrům** (celkem a po třídách barevného atributu, včetně bílé třídy s obrysem
+    „nevyplněno“),
+  - **ostatní**: **nelze určit** (žlutě) a **neodpovídá filtrům** (světle šedě).
+- Počet budov se známým barevným atributem se vztahuje k budovám odpovídajícím filtrům.
+- Žlutá je vyhrazená pro „nelze určit“, takže ji barevné palety nesmí používat.
+- Bez aktivního filtru obrysy ani rozdělení legendy nejsou a pohled odpovídá samotnému obarvení.
+
+![Drátěný model S2 – obarvení a filtry dohromady](wireframes/s2_kombinace.svg)
 
 ### S3 — Analýza vybrané oblasti: souhrn, grafy a porovnání [jádro]
 *„Jak vypadá rozdělení typů budov v této části města? Jak rychle se zastavuje?“*

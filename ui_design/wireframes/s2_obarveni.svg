@@ -945,43 +945,43 @@
 <text x="926" y="266" font-size="12" fill="#1f2933" text-anchor="start" >Počet podlaží</text>
 <text x="1174" y="266" font-size="12" fill="#66727f" text-anchor="end" >▾</text>
 <text x="916" y="296" font-size="12" fill="#1f2933" text-anchor="start" >Známý u 1 879 z 3 573 budov (53 %)</text>
-<text x="916" y="328" font-size="12" fill="#66727f" text-anchor="start" >Třídy</text>
-<rect x="916" y="336" width="134" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="983.0" y="354.0" font-size="12" fill="#1f2933" text-anchor="middle" >Kvantily</text>
-<rect x="1050" y="336" width="134" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
-<text x="1117.0" y="354.0" font-size="12" fill="#fff" text-anchor="middle" >Stejné intervaly</text>
-<text x="916" y="396" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Legenda</text>
-<text x="1112" y="396" font-size="11" fill="#66727f" text-anchor="end" >obec</text>
-<text x="1182" y="396" font-size="11" fill="#66727f" text-anchor="end" >výřez</text>
-<rect x="918" y="413" width="20" height="14" rx="1" fill="#c6dbef" stroke="#5f6c7b" />
-<text x="948" y="424" font-size="12" fill="#1f2933" text-anchor="start" >0–1 podlaží</text>
-<text x="1112" y="424" font-size="12" fill="#66727f" text-anchor="end" >1 068</text>
-<text x="1182" y="424" font-size="12" fill="#66727f" text-anchor="end" >393</text>
-<rect x="918" y="439" width="20" height="14" rx="1" fill="#9ecae1" stroke="#5f6c7b" />
-<text x="948" y="450" font-size="12" fill="#1f2933" text-anchor="start" >2 podlaží</text>
-<text x="1112" y="450" font-size="12" fill="#66727f" text-anchor="end" >626</text>
-<text x="1182" y="450" font-size="12" fill="#66727f" text-anchor="end" >89</text>
+<text x="916" y="326" font-size="12" fill="#66727f" text-anchor="start" >Rozdělení do tříd</text>
+<rect x="916" y="334" width="134" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
+<text x="983.0" y="352.0" font-size="12" fill="#fff" text-anchor="middle" >Pevné intervaly</text>
+<rect x="1050" y="334" width="134" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="1117.0" y="352.0" font-size="12" fill="#1f2933" text-anchor="middle" >Kvantily</text>
+<line x1="916" y1="378" x2="1184" y2="378" stroke="#c9d0d8" stroke-width="1" />
+<text x="916" y="402" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Legenda</text>
+<text x="1112" y="402" font-size="11" fill="#66727f" text-anchor="end" >obec</text>
+<text x="1182" y="402" font-size="11" fill="#66727f" text-anchor="end" >výřez</text>
+<rect x="918" y="417" width="20" height="14" rx="1" fill="#c6dbef" stroke="#5f6c7b" />
+<text x="948" y="428" font-size="12" fill="#1f2933" text-anchor="start" >0–1 podlaží</text>
+<text x="1112" y="428" font-size="12" fill="#66727f" text-anchor="end" >1 068</text>
+<text x="1182" y="428" font-size="12" fill="#66727f" text-anchor="end" >393</text>
+<rect x="918" y="441" width="20" height="14" rx="1" fill="#9ecae1" stroke="#5f6c7b" />
+<text x="948" y="452" font-size="12" fill="#1f2933" text-anchor="start" >2 podlaží</text>
+<text x="1112" y="452" font-size="12" fill="#66727f" text-anchor="end" >626</text>
+<text x="1182" y="452" font-size="12" fill="#66727f" text-anchor="end" >89</text>
 <rect x="918" y="465" width="20" height="14" rx="1" fill="#6baed6" stroke="#5f6c7b" />
 <text x="948" y="476" font-size="12" fill="#1f2933" text-anchor="start" >3–4 podlaží</text>
 <text x="1112" y="476" font-size="12" fill="#66727f" text-anchor="end" >98</text>
 <text x="1182" y="476" font-size="12" fill="#66727f" text-anchor="end" >17</text>
-<rect x="918" y="491" width="20" height="14" rx="1" fill="#3182bd" stroke="#5f6c7b" />
-<text x="948" y="502" font-size="12" fill="#1f2933" text-anchor="start" >5–9 podlaží</text>
-<text x="1112" y="502" font-size="12" fill="#66727f" text-anchor="end" >83</text>
-<text x="1182" y="502" font-size="12" fill="#66727f" text-anchor="end" >13</text>
-<rect x="918" y="517" width="20" height="14" rx="1" fill="#08519c" stroke="#5f6c7b" />
-<text x="948" y="528" font-size="12" fill="#1f2933" text-anchor="start" >10+ podlaží</text>
-<text x="1112" y="528" font-size="12" fill="#66727f" text-anchor="end" >4</text>
-<text x="1182" y="528" font-size="12" fill="#66727f" text-anchor="end" >4</text>
-<rect x="918" y="543" width="20" height="14" rx="1" fill="#c4c9cf" stroke="#5f6c7b" />
-<text x="948" y="554" font-size="12" fill="#1f2933" text-anchor="start" >nevyplněno</text>
-<text x="1112" y="554" font-size="12" fill="#66727f" text-anchor="end" >1 694</text>
-<text x="1182" y="554" font-size="12" fill="#66727f" text-anchor="end" >206</text>
-<circle cx="928" cy="576" r="3.5" fill="#9aa5b1" stroke="#5f6c7b" stroke-width="2"/>
-<text x="948" y="580" font-size="12" fill="#1f2933" text-anchor="start" >bod = budova bez polygonu</text>
-<text x="916" y="622" font-size="11" fill="#66727f" text-anchor="start" >Klik na třídu ji v mapě skryje / zobrazí.</text>
-<line x1="916" y1="638" x2="1184" y2="638" stroke="#c9d0d8" stroke-width="1" />
-<text x="916" y="664" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Zobrazit v mapě</text>
-<rect x="918" y="681" width="13" height="13" rx="2" fill="#ffffff" stroke="#c9d0d8" />
-<text x="939" y="692" font-size="12" fill="#1f2933" text-anchor="start" >Zaniklé budovy</text>
-<rect x="1164" y="680" width="20" height="14" rx="1" fill="#f8c4c4" stroke="#d06a6a" /></svg>
+<rect x="918" y="489" width="20" height="14" rx="1" fill="#3182bd" stroke="#5f6c7b" />
+<text x="948" y="500" font-size="12" fill="#1f2933" text-anchor="start" >5–9 podlaží</text>
+<text x="1112" y="500" font-size="12" fill="#66727f" text-anchor="end" >83</text>
+<text x="1182" y="500" font-size="12" fill="#66727f" text-anchor="end" >13</text>
+<rect x="918" y="513" width="20" height="14" rx="1" fill="#08519c" stroke="#5f6c7b" />
+<text x="948" y="524" font-size="12" fill="#1f2933" text-anchor="start" >10+ podlaží</text>
+<text x="1112" y="524" font-size="12" fill="#66727f" text-anchor="end" >4</text>
+<text x="1182" y="524" font-size="12" fill="#66727f" text-anchor="end" >4</text>
+<rect x="918" y="537" width="20" height="14" rx="1" fill="#c4c9cf" stroke="#5f6c7b" />
+<text x="948" y="548" font-size="12" fill="#1f2933" text-anchor="start" >nevyplněno</text>
+<text x="1112" y="548" font-size="12" fill="#66727f" text-anchor="end" >1 694</text>
+<text x="1182" y="548" font-size="12" fill="#66727f" text-anchor="end" >206</text>
+<circle cx="928" cy="568" r="3.5" fill="#9aa5b1" stroke="#5f6c7b" stroke-width="2"/>
+<text x="948" y="572" font-size="12" fill="#1f2933" text-anchor="start" >bod = budova bez polygonu</text>
+<line x1="916" y1="594" x2="1184" y2="594" stroke="#c9d0d8" stroke-width="1" />
+<text x="916" y="620" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Zobrazit v mapě</text>
+<rect x="918" y="637" width="13" height="13" rx="2" fill="#ffffff" stroke="#c9d0d8" />
+<text x="939" y="648" font-size="12" fill="#1f2933" text-anchor="start" >Zaniklé budovy</text>
+<rect x="1164" y="636" width="20" height="14" rx="1" fill="#f8c4c4" stroke="#d06a6a" /></svg>
