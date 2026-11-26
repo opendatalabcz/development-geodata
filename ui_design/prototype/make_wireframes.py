@@ -690,12 +690,14 @@ def s4():
 def s5():
     s = shell("S5 – Vyhledání, detail a historie budovy", "Mapa")
     versions = KURIM[KURIM["code"] == BUILDING]
-    current = versions.iloc[-1]
-    house = current["house_numbers"][0]
-    moment = versions.iloc[1]["valid_from"]
+    # opening a building selects its last version; the map, slider and attributes follow the selection
+    selected = len(versions) - 1
+    version = versions.iloc[selected]
+    house = version["house_numbers"][0]
+    moment = version["valid_from"]
     s.rect(850, 10, 220, 28, "#fff", ACC, extra='stroke-width="2"')
     s.text(860, 29, f"Kuřim {house}|", 12)
-    spot = current["reference_point"]
+    spot = version["reference_point"]
     draw_map(s, 0, 48, 600, 590, at(KURIM, moment),
              lambda r: ("#f59e0b", INK) if r["code"] == BUILDING else PLAIN)
     px = 300 + (spot.x - VIEW[0]) / METRES_PER_PIXEL
@@ -709,17 +711,18 @@ def s5():
 
     s.rect(600, 48, 600, 712, PANEL, LINE, 0)
     s.text(620, 80, f"Budova č.p. {house}, Kuřim", 18, bold=True)
-    state = "zaniklá" if current["end_reason"] == "removed" else "platná (nezanikla)"
-    s.text(620, 100, f"kód {BUILDING} · {state}", 12, MUTED)
+    state = " · zaniklá" if versions.iloc[-1]["end_reason"] == "removed" else ""
+    s.text(620, 100, f"kód stavebního objektu v RÚIAN: {BUILDING}{state}", 12, MUTED)
     s.text(1180, 80, "✕", 16, MUTED, anchor="end")
     shown = ["usage_type_code", "building_type_code", "construction_type_code", "floor_count", "unit_count",
              "built_up_area", "completion_year", "heating_type_code", "elevator_code", "sewage_connection_code"]
     short = {"building_type_code": "Typ objektu", "built_up_area": "Zast. plocha"}
-    known = sum(bool(pd.notna(current[a])) for a in shown)
-    s.text(620, 134, f"Aktuální atributy (známo {known} z {len(shown)})", 14, bold=True)
+    known = sum(bool(pd.notna(version[a])) for a in shown)
+    until = "dosud" if pd.isna(version["valid_to"]) else f"{version['valid_to']:%m/%Y}"
+    s.text(620, 134, f"Atributy budovy v období: {moment:%m/%Y} - {until} (známo {known} z {len(shown)})", 14, bold=True)
     for i, attr in enumerate(shown):
         x, y = 620 + (i % 2) * 285, 162 + (i // 2) * 26
-        value = data.value_text(attr, current[attr])
+        value = data.value_text(attr, version[attr])
         s.text(x, y, short.get(attr, data.LABELS[attr]), 12, MUTED)
         s.text(x + 118, y, value if len(value) <= 25 else value[:24] + "…", 12, MUTED if value == data.UNKNOWN else INK)
 
@@ -732,29 +735,12 @@ def s5():
         s.text(x, 345, heading, 12, bold=True)
     for r, (_, row) in enumerate(history.iterrows()):
         y = 354 + r * 34
-        s.rect(620, y, 560, 34, ACC_LIGHT if r == 1 else PANEL, LINE, 0)
+        s.rect(620, y, 560, 34, ACC_LIGHT if r == selected else PANEL, LINE, 0)
         for name, (_, x) in columns.items():
             value = row[name]
-            if value.startswith("● "):
-                value = value[2:]
-                s.rect(x - 4, y + 7, len(value) * 6.6 + 10, 21, "#fde68a", "#fde68a", 3)
-            s.text(x, y + 22, value, 12)
+            s.text(x, y + 22, value.removeprefix("● "), 12)
     bottom = 354 + len(history) * 34
-    s.text(620, bottom + 22, "Žlutě: změna oproti předchozí verzi. Klik na řádek přesune posuvník.", 11, MUTED)
-    s.button(620, bottom + 34, 220, "Zobrazit na mapě v tomto čase", True)
-
-    s.text(620, 568, "Vývoj číselných atributů", 14, bold=True)
-    changed_numbers = [a for a in ["floor_count", "unit_count"] if versions[a].nunique() > 1]
-    for i, attr in enumerate(changed_numbers):
-        values = [float(v) for v in versions[attr].dropna()]
-        x, top, step = 620 + i * 290, max(values) or 1, 250 / len(values)
-        path = " ".join(f"{k * step:.0f},{44 - 34 * v / top:.0f} {(k + 1) * step:.0f},{44 - 34 * v / top:.0f}"
-                        for k, v in enumerate(values))
-        s.text(x, 592, f"{data.LABELS[attr]} {values[0]:.0f} → {values[-1]:.0f}", 12)
-        s.raw(f'<polyline transform="translate({x},600)" points="{path}" fill="none" stroke="{ACC}" stroke-width="2"/>')
-    s.rect(620, 668, 560, 54, "#fff7ed", WARN)
-    s.text(634, 690, "Změny jsou známé jen od 09/2015.", 12, WARN, True)
-    s.text(634, 710, "Budova mohla existovat dříve – viz datum dokončení.", 12)
+    s.text(620, bottom + 22, "Klik na řádek vybere verzi a přesune posuvník.", 11, MUTED)
     return s
 
 

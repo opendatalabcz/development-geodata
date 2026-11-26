@@ -203,14 +203,12 @@ Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace z
 - *(návrh)* Vyhledávací pole využívající `house_numbers`, obec, část obce, `code`; výsledek otevře
   detail budovy. Potřebné pro personu občana, který neprochází mapu bez cíle.
 - Klik na budovu → boční panel:
-  - aktuální atributy (typ, využití, konstrukce, podlaží, byty, plocha, datum dokončení, vybavení, čísla domů, parcely);
+  - atributy **vybrané verze** (typ, využití, konstrukce, podlaží, byty, plocha, datum dokončení, vybavení, čísla domů, parcely);
     nevyplněné se neskrývají, ale jsou označené „nevyplněno“, a je vidět, kolik atributů je známých;
   - **časová osa verzí**: jeden řádek na verzi s `valid_from`–`valid_to` a informací, které atributy se změnily;
-  - konec života: stále platná, nebo zaniklá (a kdy);
-- „Zobrazit na mapě v tomto čase“ — klik na verzi přesune posuvník.
-- Minigraf (sparkline) měnících se číselných atributů (podlaží, plocha), pokud se změnily.
-- Upozornění: vidět jsou jen změny v období 2015-09 … 2026-08; budova zapsaná v roce 2015
-  mohla existovat dávno předtím (`completion_date` říká kdy).
+  - konec života: jen u zaniklé budovy, že zanikla (a kdy);
+- Po otevření detailu je vybraná poslední (u platné budovy současná) verze. Klik na jiný řádek ji
+  vybere: atributy ukážou její hodnoty a posuvník mapy se přesune na její začátek.
 
 ![Drátěný model S5](wireframes/s5_detail_budovy.svg)
 
