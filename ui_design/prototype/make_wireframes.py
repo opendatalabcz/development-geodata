@@ -131,7 +131,7 @@ def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None):
         shape = row["geometry"]
         if shape is None:
             cx, cy = screen(row["reference_point"].x, row["reference_point"].y)
-            s.circle(round(cx, 1), round(cy, 1), 2.5, "#9aa5b1" if fill.startswith("url") else fill, stroke)
+            s.circle(round(cx, 1), round(cy, 1), 3.5, "#9aa5b1" if fill.startswith("url") else fill, stroke)
             continue
         path = ""
         for polygon in getattr(shape, "geoms", [shape]):
@@ -167,6 +167,12 @@ def slider(s, x, y, w, pos=0.59, label="březen 2019", compare=True):
     s.text(right, y + 56, "registr RÚIAN (po měsících)", 10, MUTED, anchor="end")
 
 
+def point_legend(s, y):
+    """Legend row of the dot symbol."""
+    s.circle(928, y - 4, 3.5, "#9aa5b1", "#5f6c7b")
+    s.text(948, y, "bod = budova bez polygonu", 12)
+
+
 def densest(points, radius):
     """The point with the most other points around it, to centre a map on."""
     if points.empty:
@@ -179,6 +185,8 @@ def densest(points, radius):
 PLAIN = ("#8795a6", "#5f6c7b")
 FADED = ("#dde1e6", "#c3cad2")
 NO_YEAR = ("#d3d7dd", "#8b95a1")
+MATCH = ("#2563eb", "#1e3a8a")
+UNSURE = ("#fcd34d", "#92600a")
 REMOVED = ("#f8c4c4", "#d06a6a")
 
 
@@ -234,6 +242,7 @@ def s1():
         y = 516 + k * 26
         s.rect(918, y - 11, 20, 14, fill, stroke, 1)
         s.text(948, y, name, 12)
+    point_legend(s, 594)
     return s
 
 
@@ -306,52 +315,119 @@ def s1_compare():
         y = 598 + k * 26
         s.rect(918, y - 11, 20, 14, fill, stroke, 1)
         s.text(948, y, name, 12)
+    point_legend(s, 676)
     return s
 
 
-def s2():
-    s = shell("S2 – Obarvení a filtrování", "Mapa")
+def in_window(rows, width=900, height=600):
+    """Which rows lie in the shared map view of the given size."""
+    point = rows["reference_point"]
+    return (((point.x - VIEW[0]).abs() <= width * METRES_PER_PIXEL / 2)
+            & ((point.y - VIEW[1]).abs() <= height * METRES_PER_PIXEL / 2)).to_numpy()
+
+
+def s2_frame(title, filter_label, valid, style, filter_tab):
+    """What both S2 views share: map, slider and the top of the sidebar with its two tabs."""
+    s = shell(title, "Mapa", search=False, caption=False)
+    draw_map(s, 0, 48, 900, 600, valid, style)
+    s.rect(844, 64, 40, 72)
+    s.text(864, 90, "+", 20, anchor="middle")
+    s.line(850, 100, 878, 100)
+    s.text(864, 124, "−", 20, anchor="middle")
+    slider(s, 16, 656, 868)
+    s.rect(900, 48, 300, 712, PANEL, LINE, 0)
+    s.rect(916, 60, 268, 30, PANEL, ACC)
+    s.text(928, 80, "Kuřim", 13)
+    s.text(1172, 80, "✕", 12, MUTED, anchor="end")
+    s.rect(916, 98, 268, 62, ACC_LIGHT, ACC)
+    s.text(928, 117, "Zobrazeno: obec Kuřim", 13, bold=True)
+    s.text(928, 135, f"{num(len(valid))} platných budov, {num(in_window(valid).sum())} ve výřezu", 12)
+    s.text(928, 151, "k datu 03/2019", 11, MUTED)
+    s.button(916, 174, 134, "Obarvení", not filter_tab, 32)
+    s.button(1050, 174, 134, filter_label, filter_tab, 32)
+    return s
+
+
+def s2_colours():
     valid = at(KURIM, DATE)
     class_of, legend = data.classes(valid, "floor_count")
     counts = class_of.value_counts()
+    seen = class_of[in_window(valid)].value_counts()
     known = int(valid["floor_count"].notna().sum())
+    s = s2_frame("S2 – Obarvení podle atributu", "Filtry", valid,
+                 lambda r: (legend[class_of[r.name]], "#5f6c7b"), False)
+    s.text(916, 238, "Obarvit podle", 13, bold=True)
+    s.select(916, 248, 268, "Počet podlaží")
+    s.text(916, 296, f"Známý u {num(known)} z {num(len(valid))} budov ({pct(known, len(valid))} %)", 12)
+    s.text(916, 328, "Třídy", 12, MUTED)
+    s.button(916, 336, 134, "Kvantily")
+    s.button(1050, 336, 134, "Stejné intervaly", True)
+    s.text(916, 396, "Legenda", 13, bold=True)
+    s.text(1112, 396, "obec", 11, MUTED, anchor="end")
+    s.text(1182, 396, "výřez", 11, MUTED, anchor="end")
+    for k, (name, colour) in enumerate(legend.items()):
+        y = 424 + k * 26
+        s.rect(918, y - 11, 20, 14, colour, "#5f6c7b", 1)
+        s.text(948, y, name if name == data.UNKNOWN else f"{name} podlaží", 12)
+        s.text(1112, y, num(counts.get(name, 0)), 12, MUTED, anchor="end")
+        s.text(1182, y, num(seen.get(name, 0)), 12, MUTED, anchor="end")
+    point_legend(s, 580)
+    s.text(916, 622, "Klik na třídu ji v mapě skryje / zobrazí.", 11, MUTED)
+    s.line(916, 638, 1184, 638)
+    s.text(916, 664, "Zobrazit v mapě", 13, bold=True)
+    s.check(918, 692, "Zaniklé budovy", False)
+    s.rect(1164, 680, 20, 14, REMOVED[0], REMOVED[1], 1)
+    return s
+
+
+def s2_filters():
+    valid = at(KURIM, DATE)
     matches, dropped = data.apply_filters(valid, {"usage_type_code": {"6"}, "floor_count": (3, 40)})
-    hits = set(valid.index[matches])
+    hits, unsure = set(valid.index[matches]), set(valid.index[dropped])
+    window = in_window(valid)
 
-    s.rect(0, 48, 290, 712, PANEL, LINE, 0)
-    s.text(16, 76, "Obarvit podle", 13, bold=True)
-    s.select(16, 86, 256, "Počet podlaží")
-    s.text(16, 132, f"Známý u {num(known)} z {num(len(valid))} budov ({pct(known, len(valid))} %)", 11, MUTED)
-    s.button(16, 142, 126, "Kvantily")
-    s.button(146, 142, 126, "Stejné intervaly", True)
-    for i, (name, colour) in enumerate(legend.items()):
-        y = 196 + i * 23
-        s.rect(18, y - 11, 16, 13, colour, LINE, 2)
-        s.text(44, y, name, 12)
-        s.text(270, y, num(counts.get(name, 0)), 12, MUTED, anchor="end")
-    s.text(16, 340, "Klik na třídu ji skryje / zobrazí.", 11, MUTED)
-    s.line(16, 356, 272, 356)
-    s.text(16, 380, "Filtry", 13, bold=True)
-    s.select(16, 390, 256, "Způsob využití")
-    for i, (code, name) in enumerate([("14", "stavba pro administrativu"), ("6", "bytový dům"), ("7", "rodinný dům")]):
-        s.check(20, 442 + i * 24, name, code == "6", num((valid["usage_type_code"] == code).sum()))
-    s.text(16, 522, "Počet podlaží: 3 a více", 12)
-    s.line(22, 542, 266, 542, LINE, 4)
-    s.line(62, 542, 266, 542, ACC, 4)
-    s.circle(62, 542, 8, ACC, "#fff")
-    s.circle(266, 542, 8, ACC, "#fff")
-    s.select(16, 566, 256, "+ přidat filtr (libovolný atribut)")
-    s.text(16, 622, "Ostatní budovy", 12)
-    s.button(16, 632, 126, "Skrýt")
-    s.button(146, 632, 126, "Zvýraznit shody", True)
+    def style(r):
+        if r.name in hits:
+            return MATCH
+        return UNSURE if r.name in unsure else FADED
 
-    draw_map(s, 290, 48, 910, 590, valid,
-             lambda r: (legend[class_of[r.name]], INK) if r.name in hits else FADED)
-    s.rect(306, 62, 878, 66)
-    w = s.chip(318, 70, "využití: bytový dům")
-    s.chip(326 + w, 70, "podlaží ≥ 3")
-    s.text(318, 115, f"Shoda: {matches.sum()} budov v obci · {dropped.sum()} vypadlo jen kvůli nevyplněné hodnotě", 12)
-    slider(s, 306, 648, 878)
+    s = s2_frame("S2 – Filtrování", "Filtry (2)", valid, style, True)
+    s.text(916, 234, "Způsob využití", 13, bold=True)
+    s.text(1184, 234, "✕ odebrat", 11, MUTED, anchor="end")
+    for k, (code, name) in enumerate([("14", "stavba pro administrativu"), ("6", "bytový dům"), ("7", "rodinný dům")]):
+        s.check(918, 260 + k * 22, name, code == "6")
+        s.text(1182, 260 + k * 22, num((valid["usage_type_code"] == code).sum()), 11, MUTED, anchor="end")
+    s.text(939, 326, "… další hodnoty", 11, MUTED)
+    s.text(916, 354, "a zároveň", 11, ACC, True)
+    s.text(916, 376, "Počet podlaží: 3 a více", 13, bold=True)
+    s.text(1184, 376, "✕ odebrat", 11, MUTED, anchor="end")
+    s.line(924, 398, 1176, 398, LINE, 4)
+    s.line(960, 398, 1176, 398, ACC, 4)
+    s.circle(960, 398, 8, ACC, "#fff")
+    s.circle(1176, 398, 8, ACC, "#fff")
+    s.select(916, 418, 268, "+ přidat filtr (libovolný atribut)")
+    s.line(916, 462, 1184, 462)
+
+    s.text(916, 486, "Legenda", 13, bold=True)
+    s.text(1112, 486, "obec", 11, MUTED, anchor="end")
+    s.text(1182, 486, "výřez", 11, MUTED, anchor="end")
+    rest = ~matches & ~dropped
+    entries = [(MATCH, "odpovídá filtrům", matches), (UNSURE, "nelze určit", dropped), (FADED, "neodpovídá", rest)]
+    for k, ((fill, stroke), name, mask) in enumerate(entries):
+        y = 512 + k * 24
+        s.rect(918, y - 11, 20, 14, fill, stroke, 1)
+        s.text(948, y, name, 12)
+        s.text(1112, y, num(mask.sum()), 12, MUTED, anchor="end")
+        s.text(1182, y, num((mask & window).sum()), 12, MUTED, anchor="end")
+    point_legend(s, 584)
+    s.text(916, 618, "Nelze určit: některá hodnota chybí a známé", 10, MUTED)
+    s.text(916, 631, "hodnoty filtrům neodporují.", 10, MUTED)
+    s.text(916, 656, "Ostatní budovy", 12)
+    s.button(916, 664, 134, "Skrýt")
+    s.button(1050, 664, 134, "Ponechat šedě", True)
+    s.line(916, 706, 1184, 706)
+    s.check(918, 734, "Zaniklé budovy", False)
+    s.rect(1164, 722, 20, 14, REMOVED[0], REMOVED[1], 1)
     return s
 
 
@@ -776,7 +852,7 @@ def s7():
 
 OUTPUT.mkdir(parents=True, exist_ok=True)
 for name, make, title in [
-    ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_barvy_filtry", s2, "S2"), ("s3_analyza_oblasti", s3, "S3"),
+    ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_obarveni", s2_colours, "S2"), ("s2_filtry", s2_filters, "S2"), ("s3_analyza_oblasti", s3, "S3"),
     ("s4_vztahy", s4, "S4"), ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s7_sdileni", s7, "S7"),
 ]:
     make().save(OUTPUT / f"{name}.svg", title)

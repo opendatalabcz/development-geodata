@@ -77,6 +77,10 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
 
 Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
 
+**Rozložení** je stejné jako v S1: mapa s posuvníkem a pravý postranní panel s vyhledáváním
+a informací o zobrazené oblasti. Pod nimi jsou dvě záložky, **Obarvení** a **Filtry**, aby nebylo
+vše najednou. Každá má vlastní legendu s počty v obci a ve výřezu.
+
 **Obarvení**
 - Výběr atributu pro barevnou vrstvu:
   - číselné (`floor_count`, `built_up_area`, `unit_count`, rok dokončení) →
@@ -93,17 +97,25 @@ Pro obarvení i filtrování lze vybrat kterýkoli atribut budovy.
 - Panel filtrů: výběr více hodnot pro kategoriální atributy, rozsahové posuvníky pro číselné,
   rozsah roku dokončení, obec / část města.
 - Legenda barevné vrstvy zároveň slouží jako filtr (klik na třídu ji skryje/zobrazí).
-- Dva režimy: **skrýt** ostatní, nebo **zvýraznit** (odpovídající budovy barevně, ostatní vybledlé do šeda) —
-  zvýraznění zachovává kontext.
+- V záložce Filtry se mapa nebarví podle atributu a legenda má tři třídy: **odpovídá filtrům** (modře),
+  **nelze určit** (žlutě: některá filtrovaná hodnota chybí a známé hodnoty filtrům neodporují)
+  a **neodpovídá** (světle šedě).
+- Ostatní budovy lze **skrýt**, nebo **ponechat šedě** — to zachovává kontext.
 - Kombinovatelné (AND mezi atributy, OR v rámci jednoho): „administrativní (kód 14) A ≥ 5 podlaží A s výtahem“.
-- Filtrovat lze podle jiného atributu, než podle kterého se barví („administrativní budovy obarvené podle podlaží“).
-- Aktivní filtry jako odebíratelné štítky; počet shod zobrazen živě, včetně počtu budov, které
+- Filtrovat lze podle jiného atributu, než podle kterého se barví („administrativní budovy obarvené podle podlaží“):
+  aktivní filtry platí i po přepnutí na záložku Obarvení (záložka Filtry ukazuje jejich počet). Barvy pak
+  dostanou jen odpovídající budovy a legenda to musí výslovně uvést.
+- Každý aktivní filtr je v panelu samostatně a lze ho odebrat; počet shod v oblasti i ve výřezu zobrazen živě, včetně počtu budov, které
   z filtru vypadly jen proto, že atribut nemají vyplněný.
 - Barvy i filtry se přepočítají s posuvníkem času.
+- Volba „Neznámý rok dokončení“ (S1) je dostupná jen bez obarvení a filtrů, protože v nich má šedá
+  jiný význam.
 - Pokryje i otázky na infrastrukturu, např. mapu budov *bez* přípojky kanalizace
   (potenciální mezery v infrastruktuře).
 
-![Drátěný model S2](wireframes/s2_barvy_filtry.svg)
+![Drátěný model S2 – obarvení](wireframes/s2_obarveni.svg)
+
+![Drátěný model S2 – filtry](wireframes/s2_filtry.svg)
 
 ### S3 — Analýza vybrané oblasti: souhrn, grafy a porovnání [jádro]
 *„Jak vypadá rozdělení typů budov v této části města? Jak rychle se zastavuje?“*
@@ -231,7 +243,8 @@ i počet budov, kde není známý.
   chrání to před přeceňováním řídkých atributů.
 - **Čas** pojmenovaný konzistentně: „zapsáno v RÚIAN“ × „dokončeno“; stejné pravidlo pro
   začátek platnosti (S1) používají i grafy a souhrny k datu posuvníku.
-- **Geometrie**: ne každý objekt má polygon; body by měly být vykresleny rozlišitelně.
+- **Geometrie**: ne každý objekt má polygon. Budova bez polygonu se vykreslí jako bod v definičním bodě,
+  v barvě podle aktuální legendy, a legenda tento symbol vysvětluje.
 - **České popisky v UI** z číselníků (`src/ruian_history/cleaning/codelists/`).
 
 ## Návrh priorit
