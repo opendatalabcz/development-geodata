@@ -239,23 +239,30 @@ zvolí graf. Typ grafu se nepřepíná ručně:
 Různé pohledy na změny mezi dvěma daty ve vybrané oblasti. Změny v registru dávají smysl
 jen od 2015-09.
 
+Pohledy **Rozdíl v mapě** a **Ohniska růstu** se přepínají nad mapou. Vedle
+přepínače je výběr období (**od – do**); vyhledaná oblast je v horní liště.
+
 U každého pohledu je uvedeno, z kolika budov a změn vychází; u pohledů na konkrétní atribut
 i počet budov, kde není známý.
 
-- **Vrstva „rozdíl“ v mapě**: objekty přidané / zaniklé / změněné od předchozího kroku posuvníku
-  nebo mezi dvěma zvolenými daty (z `end_reason` a začátků verzí).
+- **Rozdíl v mapě**: stavby ve zvoleném období (z `end_reason` a začátků verzí) ve třech třídách:
+  **nové v registru**, **zaniklé stavby** a **změněné stavby**.
 - **Seznam změn**: nové, zaniklé, změněné využití/podlaží, řazené podle data; klik → přiblížení
   na budovu a její detail (S5). K tomu souhrn (N nových, N zaniklých, N překlasifikovaných).
   Užitečné pro plánovače a novináře.
-- **Časová osa pod mapou**: počty po měsících (platné objekty, nové, zaniklé) s vyznačenou
-  polohou posuvníku; výběr tažením = nastavení období. Zviditelní hromadné aktualizace
-  a díru 2016-05, aby uživatele nepřekvapily.
-- **Ohniska růstu**: kartogram / hexagonální mřížka s počtem nových budov za posledních N let,
-  animovaná posuvníkem („kde se stavělo v roce 2018 a kde 2023?“).
-- **Změny využití**: tokový diagram (Sankey) — kolik „jiných staveb“ se stalo rodinnými domy,
-  kolik průmyslových staveb administrativními apod.
+- **Časová osa pod mapou**: nové a zaniklé stavby po měsících s vyznačeným zvoleným obdobím; výběr
+  tažením = nastavení období. Zviditelní hromadné aktualizace a díru 2016-05, aby uživatele
+  nepřekvapily.
+- **Ohniska růstu**: hexagonální mřížka s počtem staveb nových v registru za zvolené období, seznam
+  největších ohnisek (počet a nejčastější využití; klik přiblíží mapu) a animace, která období
+  posouvá po letech. Třídy legendy jsou pevné, aby byly snímky porovnatelné.
+- **Nejčastější změny využití**: malý panel v pohledu Rozdíl v mapě s nejčastějšími dvojicemi
+  původní → nové využití, jejich počty a celkovým počtem změn využití v období. Samostatný pohled
+  nemá.
 
-![Drátěný model S6](wireframes/s6_zmeny.svg)
+![Drátěný model S6 – rozdíl v mapě](wireframes/s6_zmeny.svg)
+
+![Drátěný model S6 – ohniska růstu](wireframes/s6_ohniska.svg)
 
 ### S7 — Předvolby, sdílení a export [návrh]
 *„Chci tento pohled poslat kolegovi nebo ukázat při prezentaci.“*

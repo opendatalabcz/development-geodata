@@ -4,23 +4,27 @@
 <text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>
 <rect x="550" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
 <text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
-<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="2"/>
-<text x="860" y="29" font-size="12" fill="#66727f" text-anchor="start" >Hledat adresu, číslo, kód…</text>
+<rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<text x="860" y="29" font-size="12" fill="#1f2933" text-anchor="start" >Kuřim</text>
+<text x="1060" y="29" font-size="12" fill="#66727f" text-anchor="end" >✕</text>
 <rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="1134.0" y="28.0" font-size="12" fill="#1f2933" text-anchor="middle" >Sdílet / export</text>
-<text x="1188" y="754" font-size="11" fill="#66727f" text-anchor="end" >S6 – Co a kde se měnilo (návrh) · drátěný model · data RÚIAN, obec Kuřim</text>
 <rect x="16" y="60" width="128" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
 <text x="80.0" y="78.0" font-size="12" fill="#fff" text-anchor="middle" >Rozdíl v mapě</text>
 <rect x="150" y="60" width="128" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="214.0" y="78.0" font-size="12" fill="#1f2933" text-anchor="middle" >Ohniska růstu</text>
-<rect x="284" y="60" width="128" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="348.0" y="78.0" font-size="12" fill="#1f2933" text-anchor="middle" >Změny využití</text>
-<rect x="440" y="63" width="62.0" height="22" rx="11" fill="#dbe7fd" stroke="#2563eb" />
-<text x="450" y="78" font-size="11" fill="#1f2933" text-anchor="start" >Kuřim  ✕</text>
-<rect x="520" y="63" width="138.8" height="22" rx="11" fill="#dbe7fd" stroke="#2563eb" />
-<text x="530" y="78" font-size="11" fill="#1f2933" text-anchor="start" >01/2018 – 12/2020  ✕</text>
+<text x="440" y="79" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >Od</text>
+<rect x="468" y="60" width="128" height="28" rx="4" fill="#ffffff" stroke="#2563eb" />
+<text x="480" y="79" font-size="13" fill="#1f2933" text-anchor="start" >01/2018</text>
+<rect x="572" y="67" width="15" height="14" rx="2" fill="#ffffff" stroke="#1f2933" />
+<line x1="572" y1="71" x2="587" y2="71" stroke="#1f2933" stroke-width="2" />
+<text x="610" y="79" font-size="13" fill="#1f2933" text-anchor="start" font-weight="bold" >do</text>
+<rect x="638" y="60" width="128" height="28" rx="4" fill="#ffffff" stroke="#2563eb" />
+<text x="650" y="79" font-size="13" fill="#1f2933" text-anchor="start" >12/2020</text>
+<rect x="742" y="67" width="15" height="14" rx="2" fill="#ffffff" stroke="#1f2933" />
+<line x1="742" y1="71" x2="757" y2="71" stroke="#1f2933" stroke-width="2" />
 <rect x="16" y="100" width="784" height="440" rx="0" fill="#eef1f4" stroke="#c9d0d8" />
-<clipPath id="clip22"><rect x="16" y="100" width="784" height="440"/></clipPath><g clip-path="url(#clip22)">
+<clipPath id="clip26"><rect x="16" y="100" width="784" height="440"/></clipPath><g clip-path="url(#clip26)">
 <path d="M10.1,459.0L18.4,451.6L24.2,458.1L15.8,465.5L10.1,459.0Z" fill="#2f9e44" stroke="#1e6b2e" stroke-width="0.8"/>
 <path d="M114.9,378.6L118.1,384.6L108.4,389.7L105.2,383.8L114.9,378.6Z" fill="#2f9e44" stroke="#1e6b2e" stroke-width="0.8"/>
 <circle cx="139.4" cy="438.1" r="3.5" fill="#2f9e44" stroke="#1e6b2e" stroke-width="2"/>
@@ -700,42 +704,41 @@
 <line x1="693.0909090909091" y1="530" x2="784" y2="530" stroke="#1f2933" stroke-width="2" />
 <text x="738.5454545454545" y="524" font-size="10" fill="#1f2933" text-anchor="middle" >100 m</text>
 <rect x="28" y="112" width="160" height="84" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<rect x="40" y="124" width="16" height="13" rx="2" fill="#2f9e44" stroke="#c9d0d8" />
-<text x="66" y="135" font-size="12" fill="#1f2933" text-anchor="start" >nová v registru</text>
-<rect x="40" y="147" width="16" height="13" rx="2" fill="url(#hatch)" stroke="#c9d0d8" />
-<text x="66" y="158" font-size="12" fill="#1f2933" text-anchor="start" >zaniklá</text>
-<rect x="40" y="170" width="16" height="13" rx="2" fill="#f59e0b" stroke="#c9d0d8" />
-<text x="66" y="181" font-size="12" fill="#1f2933" text-anchor="start" >změněná</text>
+<rect x="40" y="124" width="16" height="13" rx="2" fill="#2f9e44" stroke="#1e6b2e" />
+<text x="66" y="135" font-size="12" fill="#1f2933" text-anchor="start" >nové v registru</text>
+<rect x="40" y="147" width="16" height="13" rx="2" fill="url(#hatch)" stroke="#c92a2a" />
+<text x="66" y="158" font-size="12" fill="#1f2933" text-anchor="start" >zaniklé stavby</text>
+<rect x="40" y="170" width="16" height="13" rx="2" fill="#f59e0b" stroke="#92600a" />
+<text x="66" y="181" font-size="12" fill="#1f2933" text-anchor="start" >změněné stavby</text>
 <rect x="812" y="60" width="372" height="480" rx="4" fill="#ffffff" stroke="#c9d0d8" />
 <text x="826" y="86" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Seznam změn</text>
 <text x="826" y="108" font-size="12" fill="#1f2933" text-anchor="start" >77 nových · 60 zaniklých · 23 změn využití</text>
-<text x="826" y="126" font-size="11" fill="#66727f" text-anchor="start" >změny: jen se známou hodnotou před i po</text>
-<rect x="826" y="140" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="838" y="162" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Využití: objekt k bydlení → rodinný dům</text>
-<text x="838" y="182" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · č.p./č.ev. 1146</text>
-<text x="1158" y="172" font-size="18" fill="#66727f" text-anchor="end" >›</text>
-<rect x="826" y="202" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="838" y="224" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Podlaží: 1 → 2</text>
-<text x="838" y="244" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · č.p./č.ev. 1146</text>
-<text x="1158" y="234" font-size="18" fill="#66727f" text-anchor="end" >›</text>
-<rect x="826" y="264" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="838" y="286" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Nová – stavba pro výrobu a…</text>
-<text x="838" y="306" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · č.p./č.ev. 2039</text>
-<text x="1158" y="296" font-size="18" fill="#66727f" text-anchor="end" >›</text>
-<rect x="826" y="326" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="838" y="348" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Nová – stavba technického …</text>
-<text x="838" y="368" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · kód 103147233</text>
-<text x="1158" y="358" font-size="18" fill="#66727f" text-anchor="end" >›</text>
-<rect x="826" y="388" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="838" y="410" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Zaniklá – jiná stavba</text>
-<text x="838" y="430" font-size="11" fill="#66727f" text-anchor="start" >11/2020 · č.p./č.ev. 1388</text>
-<text x="1158" y="420" font-size="18" fill="#66727f" text-anchor="end" >›</text>
-<rect x="826" y="450" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="838" y="472" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Využití: objekt k bydlení → rodinný dům</text>
-<text x="838" y="492" font-size="11" fill="#66727f" text-anchor="start" >10/2020 · č.p./č.ev. 121</text>
-<text x="1158" y="482" font-size="18" fill="#66727f" text-anchor="end" >›</text>
+<rect x="826" y="124" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="838" y="146" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Využití: objekt k bydlení → rodinný dům</text>
+<text x="838" y="166" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · č.p./č.ev. 1146</text>
+<text x="1158" y="156" font-size="18" fill="#66727f" text-anchor="end" >›</text>
+<rect x="826" y="186" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="838" y="208" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Podlaží: 1 → 2</text>
+<text x="838" y="228" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · č.p./č.ev. 1146</text>
+<text x="1158" y="218" font-size="18" fill="#66727f" text-anchor="end" >›</text>
+<rect x="826" y="248" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="838" y="270" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Nová – stavba pro výrobu a…</text>
+<text x="838" y="290" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · č.p./č.ev. 2039</text>
+<text x="1158" y="280" font-size="18" fill="#66727f" text-anchor="end" >›</text>
+<rect x="826" y="310" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="838" y="332" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Nová – stavba technického …</text>
+<text x="838" y="352" font-size="11" fill="#66727f" text-anchor="start" >12/2020 · kód 103147233</text>
+<text x="1158" y="342" font-size="18" fill="#66727f" text-anchor="end" >›</text>
+<rect x="826" y="372" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="838" y="394" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Zaniklá – jiná stavba</text>
+<text x="838" y="414" font-size="11" fill="#66727f" text-anchor="start" >11/2020 · č.p./č.ev. 1388</text>
+<text x="1158" y="404" font-size="18" fill="#66727f" text-anchor="end" >›</text>
+<rect x="826" y="434" width="344" height="54" rx="4" fill="#ffffff" stroke="#c9d0d8" />
+<text x="838" y="456" font-size="11" fill="#1f2933" text-anchor="start" font-weight="bold" >Využití: objekt k bydlení → rodinný dům</text>
+<text x="838" y="476" font-size="11" fill="#66727f" text-anchor="start" >10/2020 · č.p./č.ev. 121</text>
+<text x="1158" y="466" font-size="18" fill="#66727f" text-anchor="end" >›</text>
 <rect x="16" y="552" width="784" height="184" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="30" y="576" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Časová osa oblasti – nové a zaniklé po měsících</text>
+<text x="30" y="576" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Časová osa oblasti – nové a zaniklé stavby po měsících</text>
 <rect x="191.0909090909091" y="588" width="204.54545454545453" height="120" rx="0" fill="#dbe7fd" stroke="#2563eb" />
 <rect x="32.0" y="668.0" width="4.181818181818182" height="0.0" rx="0" fill="#2f9e44" stroke="none" />
 <rect x="32.0" y="669" width="4.181818181818182" height="0.0" rx="0" fill="#c92a2a" stroke="none" />
@@ -1008,7 +1011,7 @@
 <text x="600.1818181818181" y="724" font-size="10" fill="#66727f" text-anchor="middle" >2024</text>
 <text x="736.5454545454545" y="724" font-size="10" fill="#66727f" text-anchor="middle" >2026</text>
 <rect x="812" y="552" width="372" height="184" rx="4" fill="#ffffff" stroke="#c9d0d8" />
-<text x="826" y="576" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Náhled: nejčastější změny využití</text>
+<text x="826" y="576" font-size="14" fill="#1f2933" text-anchor="start" font-weight="bold" >Nejčastější změny využití</text>
 <text x="962" y="614" font-size="10" fill="#1f2933" text-anchor="end" >objekt k bydlení</text>
 <line x1="968" y1="610" x2="1032" y2="610" stroke="#0b559f" stroke-width="18" />
 <text x="1038" y="614" font-size="10" fill="#1f2933" text-anchor="start" >rodinný dům</text>

@@ -119,7 +119,7 @@ def shell(title, tab, query=None, caption=True):
     return s
 
 
-def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None):
+def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None, scale_bar=100):
     """Draw the buildings in `rows` in a window `metres` wide; `style(row)` returns (fill, stroke)."""
     s.rect(x, y, w, h, MAP, LINE, 0)
     metres = metres or w * METRES_PER_PIXEL
@@ -145,9 +145,9 @@ def draw_map(s, x, y, w, h, rows, style, centre=VIEW, metres=None):
             path += "M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in points) + "Z"
         s.raw(f'<path d="{path}" fill="{fill}" stroke="{stroke}" stroke-width="{outline[0] if outline else 0.8}"/>')
     s.raw("</g>")
-    bar = 100 * scale
+    bar = scale_bar * scale
     s.line(x + w - 16 - bar, y + h - 10, x + w - 16, y + h - 10, INK, 2)
-    s.text(x + w - 16 - bar / 2, y + h - 16, "100 m", 10, anchor="middle")
+    s.text(x + w - 16 - bar / 2, y + h - 16, f"{scale_bar} m", 10, anchor="middle")
 
 
 def slider(s, x, y, w, pos=0.59, label="březen 2019", compare=True):
@@ -860,15 +860,47 @@ def changes(df):
     return pd.concat(events, ignore_index=True), previous
 
 
+def s6_frame(title, view):
+    """Header, view switch and period selection shared by the S6 views."""
+    s = shell(title, "Změny", query="Kuřim", caption=False)
+    for i, name in enumerate(["Rozdíl v mapě", "Ohniska růstu"]):
+        s.button(16 + i * 134, 60, 128, name, i == view)
+    for x, word, month in [(440, "Od", f"{PERIOD[0]:%m/%Y}"), (610, "do", f"{PERIOD[1]:%m/%Y}")]:
+        s.text(x, 79, word, 13, bold=True)
+        s.rect(x + 28, 60, 128, 28, PANEL, ACC)
+        s.text(x + 40, 79, month, 13)
+        s.rect(x + 132, 67, 15, 14, PANEL, INK, 2)
+        s.line(x + 132, 71, x + 147, 71, INK, 2)
+    return s
+
+
+def monthly_timeline(s, events):
+    """New and removed buildings by month, with the selected period highlighted."""
+    s.rect(16, 552, 784, 184)
+    s.text(30, 576, "Časová osa oblasti – nové a zaniklé stavby po měsících", 14, bold=True)
+    # events after a missing snapshot are dated on day 2-3, so they are grouped by month
+    monthly = events.assign(month=events["date"].dt.to_period("M").dt.to_timestamp()).groupby(["month", "kind"]).size()
+    ups = [int(monthly.get((m, "new"), 0)) for m in MONTHS]
+    downs = [int(monthly.get((m, "removed"), 0)) for m in MONTHS]
+    step = 750 / len(MONTHS)
+    left = 32 + step * MONTHS.get_loc(PERIOD[0])
+    right = 32 + step * (MONTHS.get_loc(PERIOD[1]) + 1)
+    s.rect(left, 588, right - left, 120, ACC_LIGHT, ACC, 0)
+    unit = 66 / max(ups + downs + [1])
+    for i, (up, down) in enumerate(zip(ups, downs)):
+        x = 32 + i * step
+        s.rect(x, 668 - up * unit, step - 1.5, up * unit, "#2f9e44", "none", 0)
+        s.rect(x, 669, step - 1.5, min(down * unit, 36), "#c92a2a", "none", 0)
+    peak = int(np.argmax(ups))
+    s.text(min(32 + peak * step + 8, 640), 600, f"{MONTHS[peak]:%m/%Y}: {ups[peak]} nových", 11, WARN)
+    for year in [2016, 2018, 2021, 2024, 2026]:
+        s.text(32 + step * MONTHS.get_loc(pd.Timestamp(year, 1, 1)), 724, str(year), 10, MUTED, anchor="middle")
+
+
 def s6():
-    s = shell("S6 – Co a kde se měnilo (návrh)", "Změny")
+    s = s6_frame("S6 – Co a kde se měnilo (návrh)", 0)
     events, previous = changes(KURIM)
     period = events[events["date"].between(*PERIOD)]
-    for i, name in enumerate(["Rozdíl v mapě", "Ohniska růstu", "Změny využití"]):
-        s.button(16 + i * 134, 60, 128, name, i == 0)
-    s.chip(440, 63, "Kuřim")
-    s.chip(520, 63, "01/2018 – 12/2020")
-
     codes = {kind: set(KURIM.loc[group["row"], "code"]) for kind, group in period.groupby("kind")}
     new, removed = codes.get("new", set()), codes.get("removed", set())
     changed = (codes.get("usage", set()) | codes.get("floors", set())) - new - removed
@@ -885,15 +917,16 @@ def s6():
 
     draw_map(s, 16, 100, 784, 440, rows, style)
     s.rect(28, 112, 160, 84)
-    for i, (c, name) in enumerate([("#2f9e44", "nová v registru"), ("url(#hatch)", "zaniklá"), ("#f59e0b", "změněná")]):
-        s.rect(40, 124 + i * 23, 16, 13, c, LINE, 2)
+    for i, (c, edge, name) in enumerate([("#2f9e44", "#1e6b2e", "nové v registru"),
+                                         ("url(#hatch)", "#c92a2a", "zaniklé stavby"),
+                                         ("#f59e0b", "#92600a", "změněné stavby")]):
+        s.rect(40, 124 + i * 23, 16, 13, c, edge, 2)
         s.text(66, 135 + i * 23, name, 12)
 
     s.rect(812, 60, 372, 480)
     s.text(826, 86, "Seznam změn", 14, bold=True)
     usage_changes = period[period["kind"] == "usage"]
     s.text(826, 108, f"{len(new)} nových · {len(removed)} zaniklých · {len(usage_changes)} změn využití", 12)
-    s.text(826, 126, "změny: jen se známou hodnotou před i po", 11, MUTED)
 
     def use(code):
         text = data.value_text("usage_type_code", code)
@@ -913,34 +946,16 @@ def s6():
             what = f"Podlaží: {before['floor_count']:.0f} → {row['floor_count']:.0f}"
         numbers = row["house_numbers"]
         where = f"č.p./č.ev. {numbers[0]}" if numbers is not None and len(numbers) else f"kód {row['code']}"
-        y = 140 + i * 62
+        y = 124 + i * 62
         s.rect(826, y, 344, 54)
         s.text(838, y + 22, what, 11, bold=True)
         s.text(838, y + 42, f"{event.date:%m/%Y} · {where}", 11, MUTED)
         s.text(1158, y + 32, "›", 18, MUTED, anchor="end")
 
-    s.rect(16, 552, 784, 184)
-    s.text(30, 576, "Časová osa oblasti – nové a zaniklé po měsících", 14, bold=True)
-    # events after a missing snapshot are dated on day 2-3, so they are grouped by month
-    monthly = events.assign(month=events["date"].dt.to_period("M").dt.to_timestamp()).groupby(["month", "kind"]).size()
-    ups = [int(monthly.get((m, "new"), 0)) for m in MONTHS]
-    downs = [int(monthly.get((m, "removed"), 0)) for m in MONTHS]
-    step = 750 / len(MONTHS)
-    left = 32 + step * MONTHS.get_loc(PERIOD[0])
-    right = 32 + step * (MONTHS.get_loc(PERIOD[1]) + 1)
-    s.rect(left, 588, right - left, 120, ACC_LIGHT, ACC, 0)
-    unit = 66 / max(ups + downs + [1])
-    for i, (up, down) in enumerate(zip(ups, downs)):
-        x = 32 + i * step
-        s.rect(x, 668 - up * unit, step - 1.5, up * unit, "#2f9e44", "none", 0)
-        s.rect(x, 669, step - 1.5, min(down * unit, 36), "#c92a2a", "none", 0)
-    peak = int(np.argmax(ups))
-    s.text(min(32 + peak * step + 8, 640), 600, f"{MONTHS[peak]:%m/%Y}: {ups[peak]} nových", 11, WARN)
-    for year in [2016, 2018, 2021, 2024, 2026]:
-        s.text(32 + step * MONTHS.get_loc(pd.Timestamp(year, 1, 1)), 724, str(year), 10, MUTED, anchor="middle")
+    monthly_timeline(s, events)
 
     s.rect(812, 552, 372, 184)
-    s.text(826, 576, "Náhled: nejčastější změny využití", 14, bold=True)
+    s.text(826, 576, "Nejčastější změny využití", 14, bold=True)
     pairs = pd.Series([(use(previous.loc[i, "usage_type_code"]), use(KURIM.loc[i, "usage_type_code"]))
                        for i in usage_changes["row"]], dtype=object).value_counts().head(3)
     for i, ((before, after), count) in enumerate(pairs.items()):
@@ -950,6 +965,94 @@ def s6():
         s.text(1038, y + 4, after, 10)
         s.text(1000, y + 20, str(count), 10, MUTED, anchor="middle")
     s.text(826, 724, f"{len(usage_changes)} změn využití v období", 11, MUTED)
+    return s
+
+
+HOTSPOT_CLASSES = [(1, "1", "#d3f9d8"), (2, "2–4", "#8ce99a"), (5, "5–9", "#40c057"), (10, "10 a více", "#2b8a3e")]
+
+
+def hexagon_of(x, y, radius):
+    """Axial coordinates of the pointy-topped hexagon of the given radius that holds each point."""
+    q, r = (np.sqrt(3) / 3 * x - y / 3) / radius, (2 / 3 * y) / radius
+    cube = np.c_[q, r, -q - r]
+    rounded = np.round(cube)
+    worst = np.abs(rounded - cube).argmax(axis=1)
+    for axis in range(3):
+        wrong = worst == axis
+        rounded[wrong, axis] = -np.delete(rounded[wrong], axis, axis=1).sum(axis=1)
+    return rounded[:, :2].astype(int)
+
+
+def s6_hotspots():
+    """Where buildings new in the register appeared in the period, counted in a hexagonal grid."""
+    s = s6_frame("S6 – Ohniska růstu (návrh)", 1)
+    events, _ = changes(KURIM)
+    period = events[events["date"].between(*PERIOD)]
+    new = KURIM.loc[period.loc[period["kind"] == "new", "row"]].drop_duplicates("code")
+    new = new[new["reference_point"].notna()]
+    valid = at(KURIM, PERIOD[1])
+
+    radius = 150
+    spot = new["reference_point"]
+    cells = hexagon_of(spot.x.to_numpy(), spot.y.to_numpy(), radius)
+    map_x, map_y, width, height = 16, 100, 784, 440
+    hex_x = radius * np.sqrt(3) * (cells[:, 0] + cells[:, 1] / 2)
+    hex_y = radius * 1.5 * cells[:, 1]
+    x0, x1, y0, y1 = hex_x.min(), hex_x.max(), hex_y.min(), hex_y.max()
+    centre = ((x0 + x1) / 2, (y0 + y1) / 2)
+    metres = max(x1 - x0 + 3 * radius, (y1 - y0 + 3 * radius) * width / height)
+    scale = width / metres
+    draw_map(s, map_x, map_y, width, height, valid, lambda r: ("#c3cad2", "#c3cad2"), centre, metres, 500)
+
+    new = new.assign(q=cells[:, 0], r=cells[:, 1])
+    counts = new.groupby(["q", "r"]).size().sort_values(ascending=False, kind="stable")
+    ranked = list(counts.index[:5])
+    s.raw(f'<clipPath id="hexes"><rect x="{map_x}" y="{map_y}" width="{width}" height="{height}"/></clipPath>'
+          '<g clip-path="url(#hexes)">')
+    for (q, r), count in counts.items():
+        cx = map_x + width / 2 + (radius * np.sqrt(3) * (q + r / 2) - centre[0]) * scale
+        cy = map_y + height / 2 - (radius * 1.5 * r - centre[1]) * scale
+        corners = " ".join(f"{cx + radius * scale * np.cos(a):.1f},{cy + radius * scale * np.sin(a):.1f}"
+                           for a in np.radians(range(30, 390, 60)))
+        colour = [c for low, _, c in HOTSPOT_CLASSES if count >= low][-1]
+        s.raw(f'<polygon points="{corners}" fill="{colour}" fill-opacity="0.82" stroke="#2b8a3e"/>')
+        if radius * scale >= 9:
+            s.text(round(cx, 1), round(cy + 4, 1), str(count), 11, "#fff" if count >= 10 else INK, True, "middle")
+    s.raw("</g>")
+
+    s.rect(28, 112, 184, 128)
+    s.text(40, 132, "Nové stavby v buňce", 12, bold=True)
+    for i, (_, name, colour) in enumerate(HOTSPOT_CLASSES):
+        s.rect(40, 144 + i * 23, 16, 13, colour, "#2b8a3e", 2)
+        s.text(66, 155 + i * 23, name, 12)
+
+    s.rect(812, 60, 372, 480)
+    s.text(826, 86, "Největší ohniska", 14, bold=True)
+    s.text(826, 108, f"{num(len(new))} nových v registru v období", 12)
+    for i, key in enumerate(ranked):
+        inside = new[(new["q"] == key[0]) & (new["r"] == key[1])]
+        usage = inside["usage_type_code"].map(data.CODELISTS["usage_type_code"]).value_counts()
+        y = 124 + i * 62
+        s.rect(826, y, 344, 54)
+        noun = "nová stavba" if len(inside) == 1 else "nové stavby" if len(inside) < 5 else "nových staveb"
+        s.text(838, y + 22, f"{i + 1}. {len(inside)} {noun}", 12, bold=True)
+        if len(usage):
+            name = usage.index[0] if len(usage.index[0]) <= 28 else usage.index[0][:27] + "…"
+            s.text(838, y + 42, f"nejčastěji: {name} ({usage.iloc[0]})", 11, MUTED)
+        s.text(1158, y + 32, "›", 18, MUTED, anchor="end")
+    s.text(826, 456, "Klik na ohnisko přiblíží mapu.", 11, MUTED)
+
+    monthly_timeline(s, events)
+
+    # the same map, one year after another
+    s.rect(812, 552, 372, 184)
+    s.text(826, 576, "Animace po letech", 14, bold=True)
+    s.button(826, 596, 34, "▶")
+    s.button(866, 596, 34, "‹")
+    s.button(904, 596, 34, "›")
+    s.text(952, 615, f"{PERIOD[0]:%Y} – {PERIOD[1]:%Y}", 13, bold=True)
+    s.text(826, 656, "Přehrávání posouvá období po jednom roce;", 12)
+    s.text(826, 674, "mapa a seznam se přepočítají.", 12)
     return s
 
 
@@ -1003,7 +1106,7 @@ def s7():
 OUTPUT.mkdir(parents=True, exist_ok=True)
 for name, make, title in [
     ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_obarveni", s2_colours, "S2"), ("s2_filtry", s2_filters, "S2"), ("s2_kombinace", s2_combined, "S2"), ("s3_analyza_oblasti", s3, "S3"),
-    ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s7_sdileni", s7, "S7"),
+    ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s6_ohniska", s6_hotspots, "S6"), ("s7_sdileni", s7, "S7"),
 ]:
     make().save(OUTPUT / f"{name}.svg", title)
     print(name)
