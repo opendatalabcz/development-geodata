@@ -179,15 +179,6 @@ def point_legend(s, y):
     s.text(948, y, "bod = budova bez polygonu", 12)
 
 
-def densest(points, radius):
-    """The point with the most other points around it, to centre a map on."""
-    if points.empty:
-        return VIEW
-    xy = np.c_[points.x, points.y]
-    best = xy[np.argmax([(np.abs(xy - p).max(axis=1) < radius).sum() for p in xy])]
-    return (best[0], best[1])
-
-
 PLAIN = ("#8795a6", "#5f6c7b")
 FADED = ("#dde1e6", "#c3cad2")
 NO_YEAR = ("#d3d7dd", "#8b95a1")
@@ -1056,57 +1047,10 @@ def s6_hotspots():
     return s
 
 
-def s7():
-    s = shell("S7 – Předvolby, sdílení a export (návrh)", "Mapa")
-    s.text(16, 82, "Předvolby", 16, bold=True)
-    latest = KURIM[KURIM["valid_to"].isna()]
-    presets = [
-        ("Panelové domy 1970–1989", "Bytové domy z panelů",
-         (latest["usage_type_code"] == "6") & latest["construction_type_code"].isin(["4", "41", "42", "43"])
-         & latest["completion_year"].between(1970, 1989)),
-        ("Nové rodinné domy od 2015", "Kde přibývaly rodinné domy",
-         (latest["usage_type_code"] == "7") & (latest["completion_year"] >= 2015)),
-        ("Administrativní budovy", "Jen administrativa", latest["usage_type_code"] == "14"),
-    ]
-    for i, (name, description, mask) in enumerate(presets):
-        mask = mask.fillna(False).astype(bool)
-        hits = set(latest.index[mask])
-        y = 100 + i * 214
-        s.rect(16, y, 360, 200, PANEL, ACC if i == 0 else LINE)
-        points = latest.loc[mask, "reference_point"]
-        centre = densest(points, 200)
-        draw_map(s, 28, y + 12, 336, 112, latest,
-                 lambda r, hits=hits: (SEQ[4], SEQ[4]) if r.name in hits else FADED, centre, 600)
-        s.text(30, y + 148, name, 14, bold=True)
-        s.text(30, y + 168, f"{description} ({len(hits)} budov v obci)", 12, MUTED)
-        s.text(30, y + 188, "Otevřít ›", 12, ACC, True)
-
-    draw_map(s, 392, 48, 808, 690, latest, lambda r: ("#9aa5b1", "#7b8794"))
-    s.rect(392, 48, 808, 690, "#1f2933", "none", 0, 'opacity="0.45"')
-    s.rect(560, 150, 480, 460)
-    s.text(584, 186, "Sdílet / exportovat pohled", 17, bold=True)
-    s.text(1016, 186, "✕", 16, MUTED, anchor="end")
-    s.text(584, 224, "Trvalý odkaz", 13, bold=True)
-    s.rect(584, 234, 336, 28, MAP)
-    s.text(594, 252, "…/mapa?datum=2019-03&obec=…&barva=podlazi", 12, MUTED)
-    s.button(928, 234, 88, "Kopírovat", True)
-    s.text(584, 290, "Obsahuje: datum, oblast, filtry, barevný atribut.", 11, MUTED)
-    s.line(584, 312, 1016, 312)
-    s.text(584, 340, "Export", 13, bold=True)
-    s.check(588, 372, "Mapa (PNG)", True)
-    s.check(588, 400, "Aktuální graf (PNG)", False)
-    s.check(588, 428, "Vyfiltrované budovy (CSV)", True)
-    s.check(588, 456, "Agregovaná tabulka (CSV)", False)
-    s.rect(584, 482, 432, 44, "#fff7ed", WARN)
-    s.text(596, 509, "Export obsahuje počet vstupních i chybějících hodnot.", 12)
-    s.button(884, 556, 132, "Stáhnout", True, 34)
-    return s
-
-
 OUTPUT.mkdir(parents=True, exist_ok=True)
 for name, make, title in [
     ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_obarveni", s2_colours, "S2"), ("s2_filtry", s2_filters, "S2"), ("s2_kombinace", s2_combined, "S2"), ("s3_analyza_oblasti", s3, "S3"),
-    ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s6_ohniska", s6_hotspots, "S6"), ("s7_sdileni", s7, "S7"),
+    ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s6_ohniska", s6_hotspots, "S6"),
 ]:
     make().save(OUTPUT / f"{name}.svg", title)
     print(name)
