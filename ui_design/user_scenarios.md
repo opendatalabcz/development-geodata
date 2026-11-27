@@ -148,47 +148,45 @@ pod sebou, každý na celou šířku. Vpravo je **obsah** s odkazy na jednotliv�
 posouvání zůstává na místě.
 
 1. **Rozdělení atributů** – jeden graf pro každý atribut.
-2. **Výstavba v čase** – tempo výstavby, konstrukce podle období dokončení, vývoj typů využití.
-3. **Úplnost dat** – podíl známých hodnot pro každý atribut.
-4. **Vztahy mezi atributy** – jeden graf pro dvojici atributů.
+2. **Výstavba v čase** – vývoj typů využití, konstrukce podle období dokončení, tempo výstavby.
+3. **Vztahy mezi atributy** – jeden graf pro dvojici atributů.
+4. **Úplnost dat** – podíl známých hodnot pro každý atribut.
 
 **Výběr**
 - Celá obec nebo její část (`district_code`) – klikem v mapě nebo ze seznamu; případně celá datová sada.
   Volné kreslení oblasti aplikace nenabízí.
 - **Aktuální výřez mapy**: posuvník (S1) a filtrování (S2) vždy fungují nad tím, co je právě zobrazeno –
   počty shod a známých hodnot se vztahují k výřezu, není-li vybraná obec nebo její část.
-  *(návrh)* Souhrny a grafy nad výřezem jen tehdy, pokud nebudou pomalé nebo náročné na implementaci
+  *(návrh, zatím není v drátěném modelu)* Souhrny a grafy nad výřezem jen tehdy, pokud nebudou pomalé nebo náročné na implementaci
   (výřez nelze předagregovat jako obce a jejich části).
 - Vše níže je omezené na vybranou oblast + datum posuvníku (nebo zvolené období) + aktivní filtry (S2).
 
 **Souhrnné karty**
-- počet budov, celková a průměrná `built_up_area`, medián podlaží, celkem bytů (`unit_count`);
-- **rychlost výstavby**: nové budovy za rok (podle roku `completion_date` *nebo* prvního `valid_from` — uživatel přepíná), posledních 5 / 10 let, s trendovou čarou;
-- **zbourání / zánik** za rok (z `end_reason`), čistý přírůstek;
-- podíl nových budov podle využití (kolik nových budov jsou rodinné domy × bytové);
-- věková struktura (histogram dekád dokončení), průměrné stáří;
+- počet budov, průměrná zastavěná plocha, medián podlaží, bytů celkem a nové / zaniklé za posledních
+  12 měsíců (například „+ 21 / − 8“, pod tím čistý přírůstek);
 - změna oproti loňsku jako malé ▲▼ rozdíly na kartách;
-- u každé karty počet budov, ze kterých je hodnota spočítaná („medián podlaží z N z M budov“);
-- přehled úplnosti: podíl budov se známou hodnotou pro každý atribut ve vybrané oblasti.
+- pokud hodnota nevychází ze všech budov, karta to uvádí („vyplněno v 795 z 3 573“).
 
 **Grafy atributů**
-- U každého grafu je uvedeno, kolik budov do něj vstupuje a kolik jich chybí kvůli nevyplněné hodnotě.
+- U každého grafu je uvedena vyplněnost: kolik budov do něj vstupuje a kolik jich chybí kvůli
+  nevyplněné hodnotě.
+- Procenta v grafech doplňuje počet budov, například „35 % (1 228)“.
 - kategoriální → sloupcový graf s nejčastějšími hodnotami a třídou „ostatní“;
   druh konstrukce je sloučený do skupin materiálů (zdivo, stěnové panely, dřevo, monolit, jiné);
 - číselný → rozdělení do tříd (počet podlaží, počet bytů, zastavěná plocha, rok dokončení).
 - Propojení graf ↔ mapa: klik na sloupec vyfiltruje/zvýrazní dané budovy na mapě.
 
 **Grafy výstavby v čase** (podle analytické části)
-- **Tempo výstavby podle roku dokončení**: počet dokončených budov za rok, rozdělený podle využití
-  (rodinný dům, bytový dům, garáž, ostatní). Jde o budovy platné k vybranému datu, takže dříve
-  zaniklé v grafu nejsou.
+- **Vývoj v čase – typy využití**: počet dokončených budov za rok, skládané sloupce podle využití
+  (rodinný dům, bytový dům, garáž, ostatní).
 - **Druh konstrukce podle období dokončení**: 100% skládané sloupce, u každého období počet budov.
-- **Vývoj typů využití**: stav registru po letech od 2015-09.
+- **Tempo výstavby podle roku dokončení**: spojnicový graf všech dokončených budov za rok.
+- Všechny tři vycházejí z budov platných k vybranému datu, takže dříve zaniklé v nich nejsou.
 
 **Porovnání**
 - Každý graf atributu má vlastní volbu **„Porovnat s“** (jiná oblast nebo celá datová sada).
-  Porovnání se zobrazí přímo v grafu v procentech, s uvedenou úplností atributu v obou oblastech,
-  protože se může výrazně lišit.
+  Porovnání se zobrazí přímo v grafu: u každé hodnoty dva sloupce a vpravo na dvou řádcích procenta
+  s počty. Pod grafem je na dvou řádcích vyplněnost obou oblastí, protože se může výrazně lišit.
 - *(návrh)* Žebříček obcí podle zvoleného ukazatele (růst za posledních 5 let, průměrný počet
   podlaží, …) s malou kartogramovou mapou a úplností použitého atributu u každé obce.
 
@@ -197,19 +195,24 @@ posouvání zůstává na místě.
 
 Navazuje na analytickou část. Není to samostatná obrazovka, ale poslední oddíl stránky analýzy
 s jedním grafem: uživatel vybere dva atributy (X, Y) nebo jeden z připravených příkladů a aplikace
-zvolí graf:
+zvolí graf. Typ grafu se nepřepíná ručně:
 
 | X | Y | Graf | Příklad otázky |
 |---|---|---|---|
-| kategoriální | kategoriální | heatmapa / 100% skládané sloupce (+ počty) | druh konstrukce × způsob využití |
+| kategoriální | kategoriální | heatmapa (procenta + počty) | druh konstrukce × způsob využití |
 | číselný | kategoriální | boxplot / violin podle kategorie | počet podlaží podle využití |
 | kategoriální (téměř binární) | číselný | seskupené sloupce podílu | přítomnost výtahu podle počtu podlaží (1, 2, …, 10+) |
 | číselný | číselný | 2D hustota (hexbin) | zastavěná plocha × počet podlaží |
 
 - Používá oblast, datum a filtry zvolené nahoře na stránce, nevybírají se znovu.
 - Zobrazit velikost vzorku a podíl chybějících hodnot pro dvojici (počítají se jen řádky s oběma hodnotami).
-- Volitelně míra asociace vedle grafu (Cramérovo V pro kategoriální dvojice,
-  Spearman pro číselné) s popiskem v běžném jazyce, bez žargonu o p-hodnotách.
+- Volitelně míra asociace vedle grafu s popiskem v běžném jazyce, bez žargonu o p-hodnotách.
+  Míra závisí na typech atributů a u grafu je uveden její název:
+  - kategorie × kategorie: Cramérovo V;
+  - číslo × číslo: Spearmanův koeficient (zachytí jen monotónní vztah);
+  - číslo × kategorie: korelační poměr η.
+- Hodnoty různých měr nejsou navzájem porovnatelné. Při malém počtu budov se míra nezobrazí nebo
+  je u ní upozornění.
 
 ![Drátěný model S3](wireframes/s3_analyza_oblasti.svg)
 
