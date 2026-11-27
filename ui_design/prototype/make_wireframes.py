@@ -102,7 +102,7 @@ def shell(title, tab, query=None, caption=True):
     s = Svg()
     s.rect(0, 0, W, 48, INK, INK, 0)
     s.text(16, 30, "Vývoj zástavby", 16, "#fff", True)
-    for i, name in enumerate(["Mapa", "Analýza oblasti", "Vztahy", "Změny"]):
+    for i, name in enumerate(["Mapa", "Analýza oblasti", "Změny"]):
         x = 310 + i * 120
         if name == tab:
             s.rect(x, 10, 112, 28, ACC, ACC)
@@ -493,19 +493,146 @@ def s2_combined():
     return s
 
 
-def bars(s, x, y, w, labels, values, compare=None, row=26):
-    top = max(values + (compare or []) + [1])
-    for i, (name, v) in enumerate(zip(labels, values)):
-        yy = y + i * row
-        s.text(x + 112, yy + 12, name, 12, anchor="end")
-        s.rect(x + 120, yy, (w - 165) * v / top, 10 if compare else 16, ACC, ACC, 2)
-        if compare:
-            s.rect(x + 120, yy + 11, (w - 165) * compare[i] / top, 7, "#f59e0b", "#f59e0b", 2)
-        s.text(x + w, yy + 12, f"{v} %", 11, MUTED, anchor="end")
+MINE, THEIRS = ACC, "#f59e0b"
+MATERIALS = {"zdivo (cihly, kámen)": ["1", "2", "3", "10"], "stěnové panely": ["4", "41", "42", "43"],
+             "dřevo": ["6", "61", "62", "63", "64", "65", "66"], "monolit": ["11"], "jiné": ["5", "7"]}
+MATERIAL_COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#a9a8a3"]
+USAGE_GROUPS = [("7", "rodinný dům"), ("6", "bytový dům"), ("18", "garáž")]
+GROUP_COLOURS = ["#2a78d6", "#eb6834", "#1baf7a", "#a9a8a3"]
+
+
+def material_of(codes):
+    """Construction material group of each code; filled in but unlisted codes are "nezjištěno"."""
+    names = codes.map({code: name for name, group in MATERIALS.items() for code in group})
+    return names.where(names.notna() | codes.isna(), "nezjištěno")
+
+
+def distribution(attr, mine, other):
+    """Class names of one attribute with their share (%) among the known values in both areas."""
+    if attr == "construction_type_code":
+        a, b = material_of(mine[attr]).dropna(), material_of(other[attr]).dropna()
+        names = [*MATERIALS, "nezjištěno"]
+    elif attr in data.NUMERIC:
+        a, legend = data.classes(mine, attr)
+        b, _ = data.classes(other, attr)
+        a, b = a[a != data.UNKNOWN], b[b != data.UNKNOWN]
+        names = [name for name in legend if name != data.UNKNOWN]
+    else:
+        a, b = (frame[attr].map(data.CODELISTS[attr]).dropna() for frame in (mine, other))
+        names = list(a.value_counts().head(5).index)
+        if (~a.isin(names)).any():
+            a, b = (values.where(values.isin(names), data.OTHER) for values in (a, b))
+            names.append(data.OTHER)
+    shares = [[pct((values == name).sum(), len(values)) for name in names] for values in (a, b)]
+    return names, shares, (len(a), len(b))
+
+
+def card(s, y, height, title, note):
+    s.rect(16, y, 868, height)
+    s.text(32, y + 28, title, 15, bold=True)
+    s.text(32, y + height - 14, note, 11, MUTED)
+
+
+def legend_row(s, x, y, entries):
+    for name, colour in entries:
+        s.rect(x, y - 10, 11, 11, colour, colour, 1)
+        s.text(x + 17, y, name, 11)
+        x += len(name) * 6.2 + 40
+
+
+def attribute_card(s, y, attr, mine, other=None):
+    """Distribution of one attribute with its own "compare with" selector; returns the card height."""
+    compared = other is not None
+    names, shares, known = distribution(attr, mine, other if compared else mine)
+    row = 30 if compared else 24
+    height = 56 + (22 if compared else 0) + len(names) * row + 34
+    note = f"Vstupuje {num(known[0])} z {num(len(mine))} budov, {num(len(mine) - known[0])} nevyplněno."
+    if compared:
+        note += f" Brno: úplnost {pct(known[1], len(other))} %."
+    card(s, y, height, data.LABELS[attr], note)
+    s.text(624, y + 27, "Porovnat s", 12, MUTED, anchor="end")
+    s.select(636, y + 9, 232, "Brno" if compared else "— bez porovnání —")
+    top = max(shares[0] + (shares[1] if compared else []) + [1])
+    first = y + 52
+    if compared:
+        legend_row(s, 280, y + 58, [("Kuřim", MINE), ("Brno", THEIRS)])
+        first += 22
+    for i, name in enumerate(names):
+        yy = first + i * row
+        s.text(268, yy + 13, name if len(name) <= 40 else name[:39] + "…", 12, anchor="end")
+        s.rect(280, yy + (1 if compared else 3), 490 * shares[0][i] / top, 11 if compared else 14, MINE, MINE, 2)
+        if compared:
+            s.rect(280, yy + 14, 490 * shares[1][i] / top, 9, THEIRS, THEIRS, 2)
+            s.text(868, yy + 15, f"{shares[0][i]} % · {shares[1][i]} %", 11, MUTED, anchor="end")
+        else:
+            s.text(868, yy + 14, f"{shares[0][i]} %", 11, MUTED, anchor="end")
+    return height
+
+
+def stacked_columns(s, xs, base, width, table, colours, unit):
+    """Stacked columns of `table` (rows = columns of the chart), `unit` pixels per value."""
+    for x, values in zip(xs, table):
+        top = base
+        for value, colour in zip(values, colours):
+            top -= value * unit
+            s.rect(x, round(top, 1), width, round(value * unit, 1), colour, "#fff", 0, 'stroke-width="0.5"')
+
+
+def relation_card(s, y, valid):
+    """The attribute relation chart with its X and Y selectors, drawn for one example; returns its height."""
+    usages = {"rodinný dům": "7", "bytový dům": "6", "administrativa": "14", "výroba a sklad": "12", "garáž": "18"}
+    materials = list(MATERIALS)
+    usage = valid["usage_type_code"].map({code: name for name, code in usages.items()})
+    material = material_of(valid["construction_type_code"]).where(lambda m: m.isin(materials))
+    table = pd.crosstab(usage, material).reindex(index=list(usages), columns=materials, fill_value=0)
+    used, in_scope = int(table.values.sum()), int(usage.notna().sum())
+    height = 580
+    card(s, y, height, "Druh konstrukce × způsob využití",
+         "Procenta po řádcích; jen zobrazené kategorie, „nezjištěno“ je vynecháno.")
+
+    s.text(32, y + 62, "Příklady", 12, MUTED)
+    x = 100
+    for name, width, active in [("Konstrukce × využití", 160, True), ("Výtah podle podlaží", 150, False),
+                                ("Plocha × podlaží", 130, False)]:
+        s.button(x, y + 44, width, name, active, 26)
+        x += width + 8
+    s.text(32, y + 104, "X", 13, bold=True)
+    s.select(50, y + 86, 230, "Druh konstrukce")
+    s.button(290, y + 86, 34, "⇄")
+    s.text(338, y + 104, "Y", 13, bold=True)
+    s.select(356, y + 86, 230, "Způsob využití")
+    s.button(656, y + 86, 104, "Heatmapa", True)
+    s.button(764, y + 86, 104, "100% sloupce")
+
+    for i, name in enumerate(materials):
+        s.text(238 + i * 140, y + 142, name, 12, anchor="middle")
+    for r, name in enumerate(usages):
+        top = y + 154 + r * 56
+        row_total = int(table.loc[name].sum())
+        s.text(158, top + 25, name, 12, anchor="end")
+        s.text(158, top + 42, f"n = {num(row_total)}", 11, MUTED, anchor="end")
+        for c, column in enumerate(materials):
+            value = pct(table.loc[name, column], row_total)
+            s.rect(168 + c * 140, top, 138, 54, SEQ[min(4, value // 20)], "#fff", 0)
+            s.text(238 + c * 140, top + 32, f"{value} %", 13, "#fff" if value >= 60 else INK, anchor="middle")
+
+    counts = table.loc[table.sum(axis=1) > 0, table.sum(axis=0) > 0].to_numpy(dtype=float)
+    expected = np.outer(counts.sum(axis=1), counts.sum(axis=0)) / counts.sum()
+    cramer = np.sqrt(((counts - expected) ** 2 / expected).sum() / counts.sum() / (min(counts.shape) - 1))
+    strength = "Slabý" if cramer < 0.2 else "Středně silný" if cramer < 0.4 else "Silný"
+    s.text(32, y + 466, f"{strength} vztah", 14, bold=True)
+    s.rect(168, y + 456, 300, 10, ACC_LIGHT, LINE)
+    s.rect(168, y + 456, round(300 * cramer), 10, ACC, ACC)
+    s.text(480, y + 466, f"Cramérovo V = {cramer:.2f}".replace(".", ","), 12, MUTED)
+    s.text(32, y + 498, f"Vstupuje {num(used)} z {num(in_scope)} budov těchto využití; "
+                        f"{pct(in_scope - used, in_scope)} % nemá použitelný druh konstrukce.", 12, bold=True)
+    s.text(32, y + 522, "Typ grafu se zvolí podle atributů: kategorie × kategorie → heatmapa, "
+                        "číslo × kategorie → boxplot, číslo × číslo → 2D hustota.", 11, MUTED)
+    return height
 
 
 def s3():
-    s = shell("S3 – Analýza vybrané oblasti", "Analýza oblasti")
+    s = shell("S3 – Analýza vybrané oblasti", "Analýza oblasti", caption=False)
     valid, brno = at(KURIM, DATE), at(BRNO, DATE)
     year_ago = at(KURIM, DATE - pd.DateOffset(years=1))
     total = len(valid)
@@ -516,9 +643,7 @@ def s3():
     s.button(194, 60, 116, "Celá sada")
     s.button(314, 60, 130, "Výřez (návrh)")
     s.select(454, 60, 190, "Kuřim")
-    s.text(664, 78, "Porovnat s", 13, bold=True)
-    s.select(750, 60, 190, "Brno")
-    s.text(1184, 78, "k datu 03/2019", 12, MUTED, anchor="end")
+    s.text(884, 78, "k datu 03/2019", 12, MUTED, anchor="end")
 
     def basis(column):
         return f"z {num(valid[column].notna().sum())} z {num(total)}"
@@ -538,149 +663,116 @@ def s3():
         ("Nové / zaniklé", f"{len(new)} / {len(lost)}", f"čistě {len(new) - len(lost):+d}", "za posledních 12 měsíců"),
     ]
     for i, (name, value, change, note) in enumerate(cards):
-        x = 16 + i * 236
-        s.rect(x, 100, 224, 106)
-        s.text(x + 12, 122, name, 12, MUTED)
-        s.text(x + 12, 154, value, 24, bold=True)
-        s.text(x + 12, 175, change, 12)
-        s.text(x + 12, 195, note, 11, MUTED)
+        x = 16 + i * 175
+        s.rect(x, 102, 168, 106)
+        s.text(x + 12, 124, name, 12, MUTED)
+        s.text(x + 12, 156, value, 24, bold=True)
+        s.text(x + 12, 177, change, 12)
+        s.text(x + 12, 197, note, 11, MUTED)
 
-    s.rect(16, 220, 580, 262)
-    s.text(30, 244, "Rychlost výstavby – nové budovy za rok", 14, bold=True)
-    s.button(360, 228, 110, "Dokončeno", True, 24)
-    s.button(474, 228, 108, "Zapsáno", False, 24)
-    years = list(range(2009, 2019))
-    built = [int((valid["completion_year"] == year).sum()) for year in years]
-    unit = 165 / max(built + [1])
-    for i, (year, value) in enumerate(zip(years, built)):
-        x = 46 + i * 54
-        s.rect(x, 444 - value * unit, 32, value * unit, ACC, ACC, 2)
-        s.text(x + 16, 438 - value * unit, str(value), 10, anchor="middle")
-        s.text(x + 16, 462, str(year), 10, MUTED, anchor="middle")
-    slope, offset = np.polyfit(range(len(built)), built, 1)
-    s.line(62, 444 - offset * unit, 62 + 9 * 54, 444 - (offset + 9 * slope) * unit, WARN, 2, 'stroke-dasharray="6 4"')
+    contents = []
 
-    s.rect(608, 220, 576, 262)
-    s.text(622, 244, "Graf atributu", 14, bold=True)
-    s.select(730, 228, 200, "Způsob využití")
-    s.rect(946, 233, 10, 10, ACC, ACC, 1)
-    s.text(961, 243, "Kuřim", 11)
-    s.rect(1016, 233, 10, 10, "#f59e0b", "#f59e0b", 1)
-    s.text(1031, 243, "Brno", 11)
-    names = {"7": "rodinný dům", "18": "garáž", "6": "bytový dům", "12": "výroba a sklad", "14": "administrativa"}
+    def heading(y, title):
+        s.text(16, y + 22, title, 17, bold=True)
+        contents.append((title, []))
+        return y + 36
 
-    def shares(frame):
-        known = frame["usage_type_code"].dropna()
-        values = [pct((known == code).sum(), len(known)) for code in names]
-        return values + [max(0, 100 - sum(values))], len(known)
+    def entry(title):
+        contents[-1][1].append(title)
 
-    mine, mine_known = shares(valid)
-    other, other_known = shares(brno)
-    bars(s, 622, 270, 540, [*names.values(), "ostatní"], mine, other, 29)
-    s.text(622, 468, f"Vstupuje {num(mine_known)} z {num(total)} budov, {num(total - mine_known)} nevyplněno "
-                     f"(Brno: úplnost {pct(other_known, len(brno))} %). Čísla vpravo = Kuřim.", 11, MUTED)
+    y = heading(224, "Rozdělení atributů")
+    for attr in ["usage_type_code", "building_type_code", "construction_type_code", "floor_count", "unit_count",
+                 "built_up_area", "completion_year", "heating_type_code", "elevator_code", "water_connection_code",
+                 "sewage_connection_code", "gas_connection_code"]:
+        entry(data.LABELS[attr])
+        y += attribute_card(s, y, attr, valid, brno if attr == "usage_type_code" else None) + 12
 
-    s.rect(16, 496, 384, 240)
-    s.text(30, 520, "Věková struktura (dekáda dokončení)", 14, bold=True)
-    decades = list(range(1930, 2020, 10))
-    ages = [int(valid["completion_year"].between(d, d + 9).sum()) for d in decades]
-    for i, (decade, value) in enumerate(zip(decades, ages)):
-        x = 36 + i * 39
-        height = 135 * value / max(ages + [1])
-        s.rect(x, 690 - height, 30, height, SEQ[3], SEQ[3], 1)
-        s.text(x + 15, 684 - height, str(value), 10, anchor="middle")
-        s.text(x + 15, 706, str(decade), 10, MUTED, anchor="middle")
-    s.text(30, 726, f"{basis('completion_year')} budov; graf od roku 1930", 11, MUTED)
+    y = heading(y + 8, "Výstavba v čase")
 
-    s.rect(412, 496, 384, 240)
-    s.text(426, 520, "Vývoj v čase – typy využití", 14, bold=True)
+    # completions per year, split by usage
+    entry("Tempo výstavby")
+    years = list(range(2001, 2019))
+    group = valid["usage_type_code"].map(dict(USAGE_GROUPS)).fillna(data.OTHER)
+    group_names = [name for _, name in USAGE_GROUPS] + [data.OTHER]
+    table = pd.crosstab(valid["completion_year"], group).reindex(index=years, columns=group_names, fill_value=0)
+    card(s, y, 340, "Tempo výstavby podle roku dokončení",
+         f"Budovy platné k vybranému datu; rok dokončení je vyplněný {basis('completion_year')} z nich.")
+    legend_row(s, 32, y + 54, zip(group_names, GROUP_COLOURS))
+    xs = [44 + i * 46 for i in range(len(years))]
+    unit = 195 / max(table.sum(axis=1).max(), 1)
+    stacked_columns(s, xs, y + 286, 32, table.to_numpy(), GROUP_COLOURS, unit)
+    for x, year, value in zip(xs, years, table.sum(axis=1)):
+        s.text(x + 16, round(y + 280 - value * unit, 1), str(value), 10, anchor="middle")
+        s.text(x + 16, y + 302, str(year), 10, MUTED, anchor="middle")
+    y += 352
+
+    # construction material shares by completion period
+    entry("Konstrukce podle období")
+    edges = [0, 1920, 1946, 1961, 1971, 1981, 1991, 2001, 2011, 3000]
+    periods = ["do 1919", "1920–45", "1946–60", "1961–70", "1971–80", "1981–90", "1991–2000", "2001–10", "od 2011"]
+    period = pd.cut(valid["completion_year"].astype("Float64").astype(float), edges, right=False, labels=periods)
+    material_names = [*MATERIALS, "nezjištěno"]
+    counts = pd.crosstab(period, material_of(valid["construction_type_code"])).reindex(
+        index=periods, columns=material_names, fill_value=0)
+    sizes = counts.sum(axis=1)
+    shares = counts.div(sizes.replace(0, 1), axis=0) * 100
+    card(s, y, 360, "Druh konstrukce podle období dokončení",
+         f"Podíly v procentech; vstupuje {num(sizes.sum())} z {num(total)} budov s oběma údaji. n = počet budov v období.")
+    legend_row(s, 32, y + 54, zip(material_names, MATERIAL_COLOURS))
+    xs = [48 + i * 92 for i in range(len(periods))]
+    stacked_columns(s, xs, y + 292, 70, shares.to_numpy(), MATERIAL_COLOURS, 2.2)
+    for x, name, size, row in zip(xs, periods, sizes, shares.to_numpy()):
+        if row[0] >= 8:
+            s.text(x + 35, round(y + 296 - row[0] * 1.1, 1), f"{row[0]:.0f} %", 11, "#fff", anchor="middle")
+        s.text(x + 35, y + 308, name, 11, MUTED, anchor="middle")
+        s.text(x + 35, y + 324, f"n = {num(size)}", 10, MUTED, anchor="middle")
+    y += 372
+
+    # state of the register at the start of each year
+    entry("Vývoj typů využití")
+    card(s, y, 300, "Vývoj v čase – typy využití", "Stav registru vždy k lednu; známý od 09/2015.")
+    legend_row(s, 32, y + 54, zip(group_names[:3], GROUP_COLOURS))
     dates = [pd.Timestamp(year, 1, 1) for year in range(2016, 2027)]
-    series = np.array([[(at(KURIM, d)["usage_type_code"] == code).sum() for d in dates] for code in ["7", "18", "6"]])
+    series = np.array([[(at(KURIM, d)["usage_type_code"] == code).sum() for d in dates] for code, _ in USAGE_GROUPS])
     stacked = np.vstack([np.zeros(len(dates)), series.cumsum(axis=0)])
-    scale = 140 / stacked[-1].max()
-    xs = [430 + i * 35 for i in range(len(dates))]
-    for i, (colour, name) in enumerate(zip([SEQ[4], SEQ[2], SEQ[1]], ["rodinný dům", "garáž", "bytový dům"])):
-        upper = [f"{x},{700 - v * scale:.1f}" for x, v in zip(xs, stacked[i + 1])]
-        lower = [f"{x},{700 - v * scale:.1f}" for x, v in zip(xs, stacked[i])]
+    scale = 175 / stacked[-1].max()
+    xs = [60 + i * 80 for i in range(len(dates))]
+    for i, colour in enumerate(GROUP_COLOURS[:3]):
+        upper = [f"{x},{y + 250 - v * scale:.1f}" for x, v in zip(xs, stacked[i + 1])]
+        lower = [f"{x},{y + 250 - v * scale:.1f}" for x, v in zip(xs, stacked[i])]
         s.raw(f'<polygon points="{" ".join(upper + lower[::-1])}" fill="{colour}"/>')
-        s.rect(430 + i * 112, 532, 10, 10, colour, colour, 1)
-        s.text(445 + i * 112, 542, name, 11)
-    s.text(430, 716, "2016", 10, MUTED)
-    s.text(780, 716, "2026", 10, MUTED, anchor="end")
+    for x, date in zip(xs, dates):
+        s.text(x, y + 266, str(date.year), 10, MUTED, anchor="middle")
+    y += 312
 
-    s.rect(808, 496, 376, 240)
-    s.text(822, 520, "Úplnost atributů v oblasti", 14, bold=True)
-    columns = {"využití": "usage_type_code", "podlaží": "floor_count", "dokončení": "completion_year",
-               "konstrukce": "construction_type_code", "plocha": "built_up_area", "výtah": "elevator_code"}
-    bars(s, 822, 540, 346, list(columns), [pct(valid[c].notna().sum(), total) for c in columns.values()], row=30)
-    return s
+    y = heading(y + 8, "Úplnost dat")
+    entry("Úplnost atributů")
+    height = 56 + len(data.LABELS) * 24 + 20
+    card(s, y, height, "Úplnost atributů v oblasti", f"Podíl z {num(total)} budov se známou hodnotou.")
+    for i, (attr, label) in enumerate(data.LABELS.items()):
+        yy, share = y + 46 + i * 24, pct(valid[attr].notna().sum(), total)
+        s.text(268, yy + 12, label, 12, anchor="end")
+        s.rect(280, yy + 2, 490, 13, MAP, MAP, 2)
+        s.rect(280, yy + 2, 4.9 * share, 13, ACC, ACC, 2)
+        s.text(868, yy + 13, f"{share} %", 11, MUTED, anchor="end")
+    y += height + 12
 
+    y = heading(y + 8, "Vztahy mezi atributy")
+    entry("Dva atributy proti sobě")
+    y += relation_card(s, y, valid)
+    s.height = y + 20
 
-def s4():
-    s = shell("S4 – Vztahy mezi atributy", "Vztahy")
-    valid = at(KURIM, DATE)
-    s.text(16, 78, "X", 13, bold=True)
-    s.select(34, 60, 230, "Druh konstrukce")
-    s.button(274, 60, 34, "⇄")
-    s.text(320, 78, "Y", 13, bold=True)
-    s.select(338, 60, 230, "Způsob využití")
-    s.chip(590, 63, "oblast: Kuřim")
-    s.chip(710, 63, "datum: 03/2019")
-    s.rect(16, 104, 770, 560)
-    s.text(30, 130, "Druh konstrukce × způsob využití", 15, bold=True)
-    s.button(560, 114, 104, "Heatmapa", True, 26)
-    s.button(668, 114, 104, "100% sloupce", False, 26)
-    materials = {"cihly a kámen": ["1", "2", "3", "10"], "panely": ["4", "41", "42", "43"], "monolit": ["11"],
-                 "dřevo": ["6", "61", "62", "63", "64", "65", "66"], "jiné": ["5", "7"]}
-    usages = {"rodinný dům": "7", "bytový dům": "6", "administrativa": "14", "výroba a sklad": "12", "garáž": "18"}
-    material = valid["construction_type_code"].map({c: name for name, codes in materials.items() for c in codes})
-    usage = valid["usage_type_code"].map({code: name for name, code in usages.items()})
-    table = pd.crosstab(usage, material).reindex(index=list(usages), columns=list(materials), fill_value=0)
-    for i, name in enumerate(materials):
-        s.text(214 + i * 114, 170, name, 12, anchor="middle")
-    for r, name in enumerate(usages):
-        y = 182 + r * 84
-        row_total = int(table.loc[name].sum())
-        s.text(148, y + 40, name, 12, anchor="end")
-        s.text(148, y + 58, f"n = {num(row_total)}", 11, MUTED, anchor="end")
-        for c, column in enumerate(materials):
-            value = pct(table.loc[name, column], row_total)
-            shade = SEQ[min(4, value // 20)]
-            s.rect(158 + c * 114, y, 112, 82, shade, "#fff", 0)
-            s.text(214 + c * 114, y + 46, f"{value} %", 14, "#fff" if value >= 60 else INK, anchor="middle")
-    used = int(table.values.sum())
-    in_scope = int(usage.notna().sum())
-    s.text(30, 624, "Procenta po řádcích; jen zobrazené kategorie, kódy „nezjištěno“ jsou vynechané.", 11, MUTED)
-    s.text(30, 646, f"Vstupuje {num(used)} z {num(in_scope)} budov těchto využití · {pct(in_scope - used, in_scope)} % "
-                    "nemá použitelný druh konstrukce", 12, bold=True)
-
-    counts = table.loc[table.sum(axis=1) > 0, table.sum(axis=0) > 0].to_numpy(dtype=float)
-    expected = np.outer(counts.sum(axis=1), counts.sum(axis=0)) / counts.sum()
-    cramer = np.sqrt(((counts - expected) ** 2 / expected).sum() / counts.sum() / (min(counts.shape) - 1))
-    strength = "Slabý" if cramer < 0.2 else "Středně silný" if cramer < 0.4 else "Silný"
-    s.rect(800, 104, 384, 150)
-    s.text(814, 130, "Síla vztahu", 14, bold=True)
-    s.text(814, 164, f"Cramérovo V = {cramer:.2f}".replace(".", ","), 20, bold=True)
-    s.rect(814, 178, 356, 10, ACC_LIGHT, LINE)
-    s.rect(814, 178, round(356 * cramer), 10, ACC, ACC)
-    s.text(814, 212, f"{strength} vztah mezi druhem konstrukce", 12)
-    s.text(814, 230, "a způsobem využití.", 12)
-
-    s.rect(800, 268, 384, 396)
-    s.text(814, 294, "Jiný příklad: výtah podle podlaží", 14, bold=True)
-    s.text(814, 314, "podíl budov s výtahem (n = počet budov)", 11, MUTED)
-    known = valid[valid["elevator_code"].isin(["1", "2"]) & (valid["floor_count"] >= 1).fillna(False)]
-    floors = known["floor_count"].astype(int).clip(upper=6)
-    for i, label in enumerate(["1", "2", "3", "4", "5", "6+"]):
-        group = known[floors == i + 1]
-        value = pct((group["elevator_code"] == "1").sum(), len(group))
-        x = 824 + i * 58
-        s.rect(x, 576 - value * 2.2, 40, value * 2.2, ACC, ACC, 2)
-        s.text(x + 20, 568 - value * 2.2, f"{value} %", 10, anchor="middle")
-        s.text(x + 20, 594, label, 11, MUTED, anchor="middle")
-        s.text(x + 20, 612, f"n={len(group)}", 10, MUTED, anchor="middle")
-    s.text(814, 646, f"Vstupuje {num(len(known))} z {num(len(valid))} budov", 11, MUTED)
-    s.text(16, 700, "Typ grafu se zvolí podle atributů: kategorie × kategorie → heatmapa, číslo × kategorie → boxplot, číslo × číslo → 2D hustota.", 12, MUTED)
+    # list of contents; it stays in place while the charts scroll
+    s.rect(900, 48, 300, s.height - 48, PANEL, LINE, 0)
+    s.text(920, 80, "Obsah", 14, bold=True)
+    line = 110
+    for title, entries in contents:
+        s.text(920, line, title, 13, bold=True)
+        line += 22
+        for name in entries:
+            s.text(934, line, name, 12, ACC)
+            line += 21
+        line += 12
     return s
 
 
@@ -901,7 +993,7 @@ def s7():
 OUTPUT.mkdir(parents=True, exist_ok=True)
 for name, make, title in [
     ("s1_mapa_posuvnik", s1, "S1"), ("s1_porovnani_v_case", s1_compare, "S1"), ("s2_obarveni", s2_colours, "S2"), ("s2_filtry", s2_filters, "S2"), ("s2_kombinace", s2_combined, "S2"), ("s3_analyza_oblasti", s3, "S3"),
-    ("s4_vztahy", s4, "S4"), ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s7_sdileni", s7, "S7"),
+    ("s5_detail_budovy", s5, "S5"), ("s6_zmeny", s6, "S6"), ("s7_sdileni", s7, "S7"),
 ]:
     make().save(OUTPUT / f"{name}.svg", title)
     print(name)

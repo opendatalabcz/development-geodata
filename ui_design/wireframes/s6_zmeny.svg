@@ -2,9 +2,8 @@
 <text x="16" y="30" font-size="16" fill="#fff" text-anchor="start" font-weight="bold" >Vývoj zástavby</text>
 <text x="366" y="29" font-size="13" fill="#fff" text-anchor="middle" >Mapa</text>
 <text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>
-<text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Vztahy</text>
-<rect x="670" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
-<text x="726" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
+<rect x="550" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
+<text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
 <rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="2"/>
 <text x="860" y="29" font-size="12" fill="#66727f" text-anchor="start" >Hledat adresu, číslo, kód…</text>
 <rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
@@ -21,7 +20,7 @@
 <rect x="520" y="63" width="138.8" height="22" rx="11" fill="#dbe7fd" stroke="#2563eb" />
 <text x="530" y="78" font-size="11" fill="#1f2933" text-anchor="start" >01/2018 – 12/2020  ✕</text>
 <rect x="16" y="100" width="784" height="440" rx="0" fill="#eef1f4" stroke="#c9d0d8" />
-<clipPath id="clip23"><rect x="16" y="100" width="784" height="440"/></clipPath><g clip-path="url(#clip23)">
+<clipPath id="clip22"><rect x="16" y="100" width="784" height="440"/></clipPath><g clip-path="url(#clip22)">
 <path d="M10.1,459.0L18.4,451.6L24.2,458.1L15.8,465.5L10.1,459.0Z" fill="#2f9e44" stroke="#1e6b2e" stroke-width="0.8"/>
 <path d="M114.9,378.6L118.1,384.6L108.4,389.7L105.2,383.8L114.9,378.6Z" fill="#2f9e44" stroke="#1e6b2e" stroke-width="0.8"/>
 <circle cx="139.4" cy="438.1" r="3.5" fill="#2f9e44" stroke="#1e6b2e" stroke-width="2"/>

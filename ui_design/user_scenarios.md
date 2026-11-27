@@ -140,8 +140,17 @@ Pokud se obsah panelu nevejde na obrazovku, panel se posouvá.
 
 ![Drátěný model S2 – obarvení a filtry dohromady](wireframes/s2_kombinace.svg)
 
-### S3 — Analýza vybrané oblasti: souhrn, grafy a porovnání [jádro]
+### S3 — Analýza vybrané oblasti: souhrn, grafy, porovnání a vztahy [jádro]
 *„Jak vypadá rozdělení typů budov v této části města? Jak rychle se zastavuje?“*
+
+**Rozložení**: jedna dlouhá, posuvná stránka. Nahoře výběr oblasti a souhrnné karty, pod nimi grafy
+pod sebou, každý na celou šířku. Vpravo je **obsah** s odkazy na jednotlivé grafy, který při
+posouvání zůstává na místě.
+
+1. **Rozdělení atributů** – jeden graf pro každý atribut.
+2. **Výstavba v čase** – tempo výstavby, konstrukce podle období dokončení, vývoj typů využití.
+3. **Úplnost dat** – podíl známých hodnot pro každý atribut.
+4. **Vztahy mezi atributy** – jeden graf pro dvojici atributů.
 
 **Výběr**
 - Celá obec nebo její část (`district_code`) – klikem v mapě nebo ze seznamu; případně celá datová sada.
@@ -162,27 +171,33 @@ Pokud se obsah panelu nevejde na obrazovku, panel se posouvá.
 - u každé karty počet budov, ze kterých je hodnota spočítaná („medián podlaží z N z M budov“);
 - přehled úplnosti: podíl budov se známou hodnotou pro každý atribut ve vybrané oblasti.
 
-**Grafy pro zvolený atribut**
+**Grafy atributů**
 - U každého grafu je uvedeno, kolik budov do něj vstupuje a kolik jich chybí kvůli nevyplněné hodnotě.
-- kategoriální → sloupcový graf (např. `usage_type_code`, způsob vytápění, podíl přípojek);
-- číselný → histogram (počet podlaží, zastavěná plocha v log. měřítku, dekáda dokončení).
+- kategoriální → sloupcový graf s nejčastějšími hodnotami a třídou „ostatní“;
+  druh konstrukce je sloučený do skupin materiálů (zdivo, stěnové panely, dřevo, monolit, jiné);
+- číselný → rozdělení do tříd (počet podlaží, počet bytů, zastavěná plocha, rok dokončení).
 - Propojení graf ↔ mapa: klik na sloupec vyfiltruje/zvýrazní dané budovy na mapě.
-- Graf v čase: stejné rozdělení k několika datům (skládaná plocha typů po letech,
-  růst pokrytí kanalizací).
+
+**Grafy výstavby v čase** (podle analytické části)
+- **Tempo výstavby podle roku dokončení**: počet dokončených budov za rok, rozdělený podle využití
+  (rodinný dům, bytový dům, garáž, ostatní). Jde o budovy platné k vybranému datu, takže dříve
+  zaniklé v grafu nejsou.
+- **Druh konstrukce podle období dokončení**: 100% skládané sloupce, u každého období počet budov.
+- **Vývoj typů využití**: stav registru po letech od 2015-09.
 
 **Porovnání**
-- Vybraná oblast × celá datová sada nebo jiná oblast: karty i grafy vedle sebe / jako překryv
-  v procentech — např. Brno × Kuřim: podíl bytů, nejnovější zástavba, podlaží.
-  U každé oblasti je uvedena i úplnost porovnávaného atributu, protože se může výrazně lišit.
+- Každý graf atributu má vlastní volbu **„Porovnat s“** (jiná oblast nebo celá datová sada).
+  Porovnání se zobrazí přímo v grafu v procentech, s uvedenou úplností atributu v obou oblastech,
+  protože se může výrazně lišit.
 - *(návrh)* Žebříček obcí podle zvoleného ukazatele (růst za posledních 5 let, průměrný počet
   podlaží, …) s malou kartogramovou mapou a úplností použitého atributu u každé obce.
 
-![Drátěný model S3](wireframes/s3_analyza_oblasti.svg)
-
-### S4 — Vztahy mezi atributy [jádro]
+#### Vztahy mezi atributy
 *„Mají vyšší budovy výtah? Která konstrukce se pojí s jakým využitím?“*
 
-Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace zvolí graf:
+Navazuje na analytickou část. Není to samostatná obrazovka, ale poslední oddíl stránky analýzy
+s jedním grafem: uživatel vybere dva atributy (X, Y) nebo jeden z připravených příkladů a aplikace
+zvolí graf:
 
 | X | Y | Graf | Příklad otázky |
 |---|---|---|---|
@@ -191,12 +206,12 @@ Navazuje na analytickou část. Uživatel vybere dva atributy (X, Y), aplikace z
 | kategoriální (téměř binární) | číselný | seskupené sloupce podílu | přítomnost výtahu podle počtu podlaží (1, 2, …, 10+) |
 | číselný | číselný | 2D hustota (hexbin) | zastavěná plocha × počet podlaží |
 
-- Funguje na vybrané oblasti/datu/filtrech jako S3.
+- Používá oblast, datum a filtry zvolené nahoře na stránce, nevybírají se znovu.
 - Zobrazit velikost vzorku a podíl chybějících hodnot pro dvojici (počítají se jen řádky s oběma hodnotami).
 - Volitelně míra asociace vedle grafu (Cramérovo V pro kategoriální dvojice,
   Spearman pro číselné) s popiskem v běžném jazyce, bez žargonu o p-hodnotách.
 
-![Drátěný model S4](wireframes/s4_vztahy.svg)
+![Drátěný model S3](wireframes/s3_analyza_oblasti.svg)
 
 ### S5 — Vyhledání budovy, detail a historie [jádro]
 *„Co se s touto budovou dělo?“*
@@ -272,6 +287,6 @@ i počet budov, kde není známý.
 
 1. S1 + S2 (mapa, posuvník, obarvení, filtry) — kostra.
 2. S5 (historie budovy) — hlavní přednost verzovaných dat.
-3. S3 (souhrn a grafy oblasti), pak S4 (vztahy).
+3. S3 (souhrn a grafy oblasti), pak jeho oddíl o vztazích atributů.
 4. Pak podle poměru práce/přínosu: S6 (začít časovou osou a vrstvou „rozdíl“);
    S7 a části označené *(návrh)* jako rozšíření.

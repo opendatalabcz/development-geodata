@@ -3,8 +3,7 @@
 <rect x="310" y="10" width="112" height="28" rx="4" fill="#2563eb" stroke="#2563eb" />
 <text x="366" y="29" font-size="13" fill="#fff" text-anchor="middle" >Mapa</text>
 <text x="486" y="29" font-size="13" fill="#fff" text-anchor="middle" >Analýza oblasti</text>
-<text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Vztahy</text>
-<text x="726" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
+<text x="606" y="29" font-size="13" fill="#fff" text-anchor="middle" >Změny</text>
 <rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#fff" stroke-width="2"/>
 <text x="860" y="29" font-size="12" fill="#66727f" text-anchor="start" >Hledat adresu, číslo, kód…</text>
 <rect x="1082" y="10" width="104" height="28" rx="4" fill="#ffffff" stroke="#c9d0d8" />
@@ -13,7 +12,7 @@
 <rect x="850" y="10" width="220" height="28" rx="4" fill="#fff" stroke="#2563eb" stroke-width="2"/>
 <text x="860" y="29" font-size="12" fill="#1f2933" text-anchor="start" >Kuřim 69|</text>
 <rect x="0" y="48" width="600" height="590" rx="0" fill="#eef1f4" stroke="#c9d0d8" />
-<clipPath id="clip15"><rect x="0" y="48" width="600" height="590"/></clipPath><g clip-path="url(#clip15)">
+<clipPath id="clip14"><rect x="0" y="48" width="600" height="590"/></clipPath><g clip-path="url(#clip14)">
 <path d="M6.9,401.6L10.1,407.6L0.4,412.7L-2.8,406.8L6.9,401.6Z" fill="#8795a6" stroke="#5f6c7b" stroke-width="0.8"/>
 <circle cx="31.4" cy="461.1" r="3.5" fill="#8795a6" stroke="#5f6c7b" stroke-width="2"/>
 <path d="M298.2,387.5L302.4,377.1L309.1,379.9L304.9,390.2L298.2,387.5Z" fill="#8795a6" stroke="#5f6c7b" stroke-width="0.8"/>
