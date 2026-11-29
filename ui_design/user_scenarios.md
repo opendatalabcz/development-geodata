@@ -44,7 +44,7 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
   volby zobrazení v mapě a legenda.
 - Dvě volby zobrazení v mapě:
   - **Zaniklé budovy** – zapnuto: budovy zaniklé k datu `t` jsou světle červené, v poslední známé podobě,
-    a lze na ně kliknout (detail S5). Vypnuto (výchozí): budova po zániku z mapy zmizí. Zaniklé budovy
+    a lze na ně kliknout (detail S4). Vypnuto (výchozí): budova po zániku z mapy zmizí. Zaniklé budovy
     se nezapočítávají do počtů a grafů platných budov. 
   - **Neznámý rok dokončení** – zapnuto: budovy bez `completion_date` jsou světle šedé. Platné budovy
     jsou v mapě i při vypnuté volbě, jen bez odlišení. Před 2015-09 zapnutá volba navíc ukáže budovy bez
@@ -210,7 +210,7 @@ zvolí graf. Typ grafu se nepřepíná ručně:
   - **časová osa verzí**: jeden řádek na verzi s `valid_from`–`valid_to` a informací, které atributy se změnily;
 - Klik na jiný řádek vybere danou verzi: atributy ukážou její hodnoty a posuvník mapy se přesune na její začátek.
 
-![Drátěný model S5](wireframes/s4_detail_budovy.svg)
+![Drátěný model S4](wireframes/s4_detail_budovy.svg)
 
 
 
@@ -229,7 +229,7 @@ i počet budov, kde není známý.
 - **Rozdíl v mapě**: stavby ve zvoleném období (z `end_reason` a začátků verzí) ve třech třídách:
   **nové v registru**, **zaniklé stavby** a **změněné stavby**.
 - **Seznam změn**: nové, zaniklé, změněné využití/podlaží, řazené podle data; klik → přiblížení
-  na budovu a její detail (S5). K tomu souhrn (N nových, N zaniklých, N překlasifikovaných).
+  na budovu a její detail (S4). K tomu souhrn (N nových, N zaniklých, N překlasifikovaných).
   Užitečné pro plánovače a novináře.
 - **Časová osa pod mapou**: nové a zaniklé stavby po měsících s vyznačeným zvoleným obdobím; výběr
   tažením = nastavení období. Zviditelní hromadné aktualizace a díru 2016-05, aby uživatele

@@ -32,7 +32,7 @@ Vrátí počty budov k vybranému datu v oblasti i ve výřezu, rozdělené pro 
 
 Vrátí třídy pro obarvení mapy: meze kvantilů nebo nejčastější kategorie.
 
-## Detail budovy (S5)
+## Detail budovy (S4)
 
 ### `GET /api/buildings/{code}`
 
@@ -60,7 +60,7 @@ Vrátí data pro graf vztahu dvou atributů a míru jejich souvislosti.
 
 Vrátí podíl známých hodnot pro každý atribut.
 
-## Změny (S6, návrh)
+## Změny (S5)
 
 ### `GET /api/changes/map?from={date}&to={date}`
 
