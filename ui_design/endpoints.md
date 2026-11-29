@@ -1,0 +1,83 @@
+# Návrh endpointů API
+
+## Společné
+
+### `GET /api/meta`
+
+Vrátí rozsah dat pro časový posuvník.
+
+### `GET /api/attributes`
+
+Vrátí seznam atributů s českými popisky, hodnotami číselníků a pevnými intervaly.
+
+### `GET /api/areas`
+
+Vrátí seznam obcí a jejich částí s jejich rozsahem v mapě.
+
+### `GET /api/search?q={text}`
+
+Vrátí budovy a oblasti odpovídající hledanému textu.
+
+## Mapa (S1, S2)
+
+### `GET /api/tiles/{z}/{x}/{y}.mvt`
+
+Vrátí mapovou dlaždici s geometrií budov, atributy a platností jejich verzí.
+
+### `GET /api/map/counts`
+
+Vrátí počty budov k vybranému datu v oblasti i ve výřezu, rozdělené pro legendu a filtry.
+
+### `GET /api/map/classes?attribute={attribute}`
+
+Vrátí třídy pro obarvení mapy: meze kvantilů nebo nejčastější kategorie.
+
+## Detail budovy (S5)
+
+### `GET /api/buildings/{code}`
+
+Vrátí vše pro detail budovy: všechny verze, jejich atributy, změny mezi nimi, geometrii a případný zánik.
+
+## Analýza oblasti (S3)
+
+### `GET /api/stats/summary`
+
+Vrátí hodnoty pro souhrnné karty.
+
+### `GET /api/stats/distribution?attribute={attribute}`
+
+Vrátí rozdělení jednoho atributu, volitelně i pro porovnávanou oblast.
+
+### `GET /api/stats/construction`
+
+Vrátí data pro grafy výstavby v čase.
+
+### `GET /api/stats/relation?x={attribute}&y={attribute}`
+
+Vrátí data pro graf vztahu dvou atributů a míru jejich souvislosti.
+
+### `GET /api/stats/completeness`
+
+Vrátí podíl známých hodnot pro každý atribut.
+
+## Změny (S6, návrh)
+
+### `GET /api/changes/map?from={date}&to={date}`
+
+Vrátí nové, zaniklé a změněné stavby ve zvoleném období pro zobrazení v mapě.
+
+### `GET /api/changes/list?from={date}&to={date}`
+
+Vrátí seznam změn ve zvoleném období a jejich souhrnné počty.
+
+### `GET /api/changes/timeline`
+
+Vrátí počty nových a zaniklých staveb po měsících.
+
+### `GET /api/changes/usage?from={date}&to={date}`
+
+Vrátí nejčastější změny využití ve zvoleném období.
+
+### `GET /api/changes/hotspots?from={date}&to={date}`
+
+Vrátí šestiúhelníkovou mřížku s počty nových staveb a seznam největších ohnisek.
