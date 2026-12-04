@@ -8,7 +8,7 @@ Schéma je v [`app/db/schema.sql`]
 |---|---|
 | `building_version` | jedna řádka na verzi budovy, všechny atributy, platnost a geometrie |
 | `building` | jedna řádka na budovu (`code`, obec) |
-| `municipality`, `district` | obce a jejich části s názvy |
+| `region`, `municipality`, `district` | kraje, obce a části obcí s názvy a hranicemi |
 | `codelist_value` | názvy hodnot číselníků (využití, konstrukce, …) |
 | `dataset_info` | první a poslední zpracovaný snapshot |
 
@@ -22,6 +22,30 @@ kódování `cp1250`).
 Budovy bez čísla popisného či evidenčního (`building_type_code` 3) v RÚIAN kód části obce nemají.
 Doplňuje ho [čištění dat](../src/ruian_history/cleaning/README.md#doplňování-district_code) a takové
 řádky označuje `district_inferred`.
+
+## Hranice
+
+Zdrojem jsou shapefily RÚIAN od ČÚZK v EPSG:5514
+([stát](https://services.cuzk.gov.cz/shp/stat/epsg-5514/),
+[jednotlivé obce](https://services.cuzk.gov.cz/shp/obec/epsg-5514/)). Import je stáhne do `data/`,
+do repozitáře se neukládají.
+
+| Úroveň | Vrstva | Poznámka |
+|---|---|---|
+| kraj | `VUSC_P` | |
+| obec | `OBCE_P` | `VUSC_KOD` přiřazuje obec ke kraji |
+| část obce | `KATUZE_P` (katastrální území) | části obcí mají v RÚIAN jen definiční bod |
+
+- Část obce dostane polygon katastrálního území, ve kterém leží většina jejích budov se zapsaným kódem
+  (ne odhadnutým). Obec s jedinou částí použije hranici obce. Pokud vztah částí a katastrálních území
+  není 1 : 1, hranice zůstane prázdná. V datech Brna a okolí 1 : 1 vychází u všech tří obcí s více
+  částmi (Brno, Mokrá-Horákov, Šlapanice); jinde je to potřeba ověřit.
+- Hranice se zjednoduší pro zobrazení, a to společně za celou úroveň (`shapely.coverage_simplify`), aby
+  mezi sousedy nevznikly mezery a překryvy. Toleranci pro každou úroveň je potřeba vyzkoušet.
+- Budovy se k oblastem přiřazují podle kódů, ne podle polygonů.
+- Data jsou pod licencí CC BY 4.0
+  ([podmínky ČÚZK](https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx));
+  v aplikaci je nutné uvést zdroj „ČÚZK, [rok]“.
 
 ## Čas
 
@@ -70,7 +94,6 @@ verze se rovná `end_month` té předchozí.
 
 ## Otevřené otázky
 
-1. Který zdroj použít pro hranice částí obce a obcí?
-2. Zobrazovat v S4 a S5 verze beze změny viditelného atributu (15 960 z 153 604 pozdějších verzí)?
-3. Který ze dvou předpisů pro začátek první verze platí: `completion_date` první verze (scénáře), nebo nejstarší datum
+1. Zobrazovat v S4 a S5 verze beze změny viditelného atributu (15 960 z 153 604 pozdějších verzí)?
+2. Který ze dvou předpisů pro začátek první verze platí: `completion_date` první verze (scénáře), nebo nejstarší datum
    ze všech verzí (`prototype_data.py`)? Liší se u 189 verzí.

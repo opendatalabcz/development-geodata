@@ -13,16 +13,28 @@ CREATE TABLE codelist_value (
     PRIMARY KEY (attribute, code)
 );
 
+-- Boundaries of areas come from the ČÚZK RÚIAN shapefiles, simplified for display. They are only
+-- used to draw areas and to zoom to them; buildings are assigned to areas by their codes.
+CREATE TABLE region (
+    code          integer PRIMARY KEY,                       -- VUSC code
+    name          text    NOT NULL,
+    boundary_3857 geometry(MultiPolygon, 3857) NOT NULL
+);
+
+-- All municipalities of the loaded boundaries, including those without building data.
 CREATE TABLE municipality (
-    code integer PRIMARY KEY,
-    name text NOT NULL
+    code          integer PRIMARY KEY,
+    name          text    NOT NULL,
+    region_code   integer REFERENCES region,                 -- NULL until boundaries are imported
+    boundary_3857 geometry(MultiPolygon, 3857)
 );
 
 -- Parts of municipalities. The source data only has the code; names come from codelists/UI_CAST_OBCE.csv.
 CREATE TABLE district (
     code              integer PRIMARY KEY,
     municipality_code integer NOT NULL REFERENCES municipality,
-    name              text
+    name              text,
+    boundary_3857     geometry(MultiPolygon, 3857)           -- NULL if no matching polygon is known
 );
 
 CREATE TABLE building (

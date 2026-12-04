@@ -40,6 +40,10 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
   Obarvení, filtry a volby zobrazení platí pro obě mapy; postranní panel ukazuje počty platných budov
   k oběma datům (v oblasti i ve výřezu) a kolik budov je jen v jednom z nich.
 - **Vyhledávání** je v horní liště a ukazuje, co je vyhledáno.
+- **Přiblížení kliknutím na oblast**: při malém přiblížení mapa ukazuje hranice krajů. Klik na kraj mapu
+  přiblíží a ukáže jeho obce, klik na obec ji přiblíží a ukáže budovy; u obce s více částmi lze stejně
+  přiblížit i část obce. Oblasti, pro které aplikace nemá data o budovách, jsou zašedlé a nelze na ně
+  kliknout.
 - **Postranní panel vpravo**: informace o tom, co je zobrazeno (např. „obec
   Kuřim“, počet platných budov v obci a z toho ve výřezu mapy, k jakému datu), obarvení a filtry (S2),
   volby zobrazení v mapě a legenda.
