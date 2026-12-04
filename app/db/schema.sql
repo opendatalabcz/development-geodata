@@ -36,6 +36,7 @@ CREATE TABLE building_version (
     code              bigint  NOT NULL REFERENCES building,
     municipality_code integer NOT NULL REFERENCES municipality,   -- copy of building.municipality_code
     district_code     integer REFERENCES district,
+    district_inferred boolean NOT NULL DEFAULT false,            -- filled by the cleaning, not recorded in RÚIAN
 
     -- validity as recorded in the registry snapshots
     valid_from        date NOT NULL,

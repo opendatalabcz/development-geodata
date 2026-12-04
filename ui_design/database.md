@@ -17,8 +17,11 @@ Zdrojem je `data/clean_output/*_history_clean.parquet`.
 Názvy částí obcí (`district.name`) doplní import z číselníku ČÚZK
 [`UI_CAST_OBCE.csv`](../src/ruian_history/cleaning/codelists/UI_CAST_OBCE.csv)
 ([zdroj](https://services.cuzk.cz/sestavy/cis/UI_CAST_OBCE.zip), staženo 2026-12-04; oddělovač `;`,
-kódování `cp1250`). Číselník pokrývá všech 79 kódů v datech Brna a okolí. Budovy bez čísla popisného
-či evidenčního (`building_type_code` 3) kód části obce nemají, takže součet za části nedá celou obec.
+kódování `cp1250`).
+
+Budovy bez čísla popisného či evidenčního (`building_type_code` 3) v RÚIAN kód části obce nemají.
+Doplňuje ho [čištění dat](../src/ruian_history/cleaning/README.md#doplňování-district_code) a takové
+řádky označuje `district_inferred`.
 
 ## Čas
 
@@ -55,8 +58,15 @@ verze se rovná `end_month` té předchozí.
 
 ## Indexy
 
-GiST na obou geometriích, jedinečná otevřená verze na budovu a B-stromy `(obec, start_month, end_month)` a
-`(část obce, start_month, end_month)` pro počty „platné v měsíci“.
+- **GiST** (prostorové), jen pro řádky s geometrií:
+  - `geom_3857` – budovy v mapové dlaždici,
+  - `location_5514` – body v oblasti nebo v šestiúhelníkové mřížce.
+- **Jedinečné**:
+  - `(code)` jen pro otevřené verze (`valid_to IS NULL`) – budova má nejvýše jednu platnou verzi,
+  - `(code, valid_from)` – žádné duplicitní verze; zároveň slouží pro historii budovy.
+- **B-strom** pro počty „platné v měsíci“:
+  - `(municipality_code, start_month, end_month)` – v obci,
+  - `(district_code, start_month, end_month)` – v části obce.
 
 ## Otevřené otázky
 
