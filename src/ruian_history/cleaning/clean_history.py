@@ -22,6 +22,7 @@ import shapely
 
 from ..paths import CLEAN_OUTPUT_DIR, CLEANING_LOG_DIR, OUTPUT_DIR
 from ..pipeline.export_parquet import write_geoparquet
+from .cadastral import districts_of_points, load_cadastral_areas, match_areas_to_districts
 
 CODELIST_DIR = Path(__file__).resolve().parent / "codelists"
 
@@ -245,7 +246,7 @@ def _representative_points(df: pd.DataFrame) -> np.ndarray:
 
 
 def fill_district_code(df: pd.DataFrame, log: CleaningLog) -> pd.DataFrame:
-    """Return `df` with missing district_code values filled from other versions of the same object or estimated from the nearest object, and a `district_inferred` column marking the filled rows."""
+    """Return `df` with missing district_code values filled from other versions of the same object, from the cadastral area it lies in or from the nearest object, and a `district_inferred` column marking the filled rows."""
     col = "district_code"
     # buildings without a house or registration number have no district in RÚIAN
     missing = df[col].isna()
@@ -273,6 +274,21 @@ def fill_district_code(df: pd.DataFrame, log: CleaningLog) -> pd.DataFrame:
         targets = rows["code"].map(object_point).dropna()
         if known.empty or targets.empty:
             continue
+
+        areas = load_cadastral_areas(municipality)
+        mapping = match_areas_to_districts(known["point"].to_numpy(), known[col].to_numpy(), areas)
+        if mapping is None:
+            print(f"warning: cadastral areas of municipality {municipality} do not match its districts, "
+                  f"using the nearest object")
+        else:
+            found = districts_of_points(targets.to_numpy(), mapping, areas)
+            index = targets.index[found.index]
+            filled[index] = found.to_numpy()
+            reasons[index] = "district_code of the cadastral area the object lies in"
+            targets = targets.drop(index)
+            if targets.empty:
+                continue
+
         tree = shapely.STRtree(known["point"].to_numpy())
         (source, nearest), distance = tree.query_nearest(
             targets.to_numpy(), all_matches=False, return_distance=True)
