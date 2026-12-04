@@ -18,6 +18,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import shapely
 
 from ..paths import CLEAN_OUTPUT_DIR, CLEANING_LOG_DIR, OUTPUT_DIR
 from ..pipeline.export_parquet import write_geoparquet
@@ -237,6 +238,58 @@ def fill_completion_date_across_versions(df: pd.DataFrame, log: CleaningLog) -> 
     return df.assign(**{col: df[col].where(~(missing & fits), candidate)})
 
 
+def _representative_points(df: pd.DataFrame) -> np.ndarray:
+    """One point per row: the definition point, otherwise the centroid of the polygon, otherwise `None`."""
+    points = df["reference_point"].to_numpy()
+    return np.where(shapely.is_missing(points), shapely.centroid(df["geometry"].to_numpy()), points)
+
+
+def fill_district_code(df: pd.DataFrame, log: CleaningLog) -> pd.DataFrame:
+    """Return `df` with missing district_code values filled from other versions of the same object or estimated from the nearest object, and a `district_inferred` column marking the filled rows."""
+    col = "district_code"
+    # buildings without a house or registration number have no district in RÚIAN
+    missing = df[col].isna()
+    ordered = df.sort_values(["code", "valid_from"])
+    by_object = ordered.groupby("code")[col]
+    filled = by_object.ffill().fillna(by_object.bfill()).reindex(df.index)
+    reasons = pd.Series(None, index=df.index, dtype=object)
+    reasons[missing & filled.notna()] = "district_code taken from another version of this object"
+
+    points = pd.Series(_representative_points(df), index=df.index)
+    located = ordered.assign(point=points.reindex(ordered.index)).dropna(subset=["point"])
+    object_point = located.drop_duplicates("code", keep="last").set_index("code")["point"]
+    recorded = ordered.dropna(subset=[col]).drop_duplicates("code", keep="last")
+    recorded = recorded.assign(point=recorded["code"].map(object_point))
+
+    for municipality, rows in df[filled.isna()].groupby("municipality_code"):
+        known = recorded[recorded["municipality_code"] == municipality]
+        if known.empty:
+            continue
+        if known[col].nunique() == 1:
+            filled[rows.index] = known[col].iloc[0]
+            reasons[rows.index] = "district_code of the only district in the municipality"
+            continue
+        known = known.dropna(subset=["point"])
+        targets = rows["code"].map(object_point).dropna()
+        if known.empty or targets.empty:
+            continue
+        tree = shapely.STRtree(known["point"].to_numpy())
+        (source, nearest), distance = tree.query_nearest(
+            targets.to_numpy(), all_matches=False, return_distance=True)
+        index = targets.index[source]
+        filled[index] = known[col].to_numpy()[nearest]
+        reasons[index] = [f"district_code estimated from the nearest object ({d:.0f} m)" for d in distance]
+
+    inferred = missing & filled.notna()
+    for idx in df.index[inferred]:
+        log.add(df.at[idx, "code"], idx, col, None, filled[idx], "filled_value", reasons[idx])
+    for idx in df.index[missing & ~inferred]:
+        log.add(df.at[idx, "code"], idx, col, None, None, "left_null",
+                "no location or no object with a known district_code in the municipality")
+
+    return df.assign(**{col: df[col].where(~inferred, filled), "district_inferred": inferred})
+
+
 def clean_history(in_path: Path, out_path: Path, log_path: Path) -> None:
     """Run all cleaning steps on one history file and write the cleaned GeoParquet and the log CSV."""
     df = load_history(in_path)
@@ -249,6 +302,7 @@ def clean_history(in_path: Path, out_path: Path, log_path: Path) -> None:
     df = null_out_of_range(df, log)
     df = null_implausible_completion_dates(df, log)
     df = fill_completion_date_across_versions(df, log)
+    df = fill_district_code(df, log)
 
     for col in GEOMETRY_COLS:
         df[f"{col}_wgs84"] = df[col].to_crs(WGS84_EPSG)

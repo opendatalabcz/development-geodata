@@ -96,6 +96,21 @@ Příklad:
   -> 1990, 1990, 1990, 1985, 1985 (oprava na 1985 platí až od verze, kde byla
   zjištěna, dřívější prázdné verze zůstávají u původní hodnoty 1990)
 
+## Doplňování `district_code`
+
+Budovy bez čísla popisného či evidenčního nemají v RÚIAN kód části obce. Doplňuje se v tomto
+pořadí:
+
+1. z **jiné verze téhož objektu** (nejbližší starší, jinak nejbližší novější);
+2. v obci s **jedinou částí** tato část;
+3. jinak část **nejbližšího objektu téže obce**, který má kód zapsaný v registru. Vzdálenost se
+   měří v EPSG:5514 mezi definičními body (bez bodu od těžiště polygonu); z objektu se bere
+   poslední známá poloha, takže všechny jeho verze dostanou stejnou část.
+
+Bez polohy (v obci s více částmi) nebo bez jediného zapsaného kódu v obci zůstává `NA`. Doplněné
+řádky mají `district_inferred = true`. Kód z bodu 3 je **odhad**, hlavně na hranicích částí; důvod
+v logu obsahuje vzdálenost k použitému objektu.
+
 ## Log
 
 CSV se záznamem každého zásahu. Sloupce:
