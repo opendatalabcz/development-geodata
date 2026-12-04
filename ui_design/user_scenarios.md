@@ -23,7 +23,8 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
 ### S1 — Mapa s časovým posuvníkem 
 *„Zobrazit budovy, jak vypadaly v březnu 2019, možnost procházet časem.“*
 
-- Mapa budov (polygon, pokud existuje, jinak definiční bod) zobrazených k vybranému datu `t`:
+- Mapa budov (polygon, pokud existuje, jinak definiční bod) zobrazených k vybranému datu `t`
+  (porovnává se po celých měsících, viz [`database.md`](database.md#čas)):
   `začátek <= t < valid_to` (nebo `valid_to` null).
   - **první verze objektu**: `začátek = min(completion_date, valid_from)`; pokud `completion_date`
     chybí, `začátek = valid_from`. 
@@ -47,9 +48,11 @@ pro sdílení jsou jen ukázky. Interaktivní mapa je v notebooku
     a lze na ně kliknout (detail S4). Vypnuto (výchozí): budova po zániku z mapy zmizí. Zaniklé budovy
     se nezapočítávají do počtů a grafů platných budov. 
   - **Neznámý rok dokončení** – zapnuto: budovy bez `completion_date` jsou světle šedé. Platné budovy
-    jsou v mapě i při vypnuté volbě, jen bez odlišení. Před 2015-09 zapnutá volba navíc ukáže budovy bez
-    `completion_date`, které jsou v registru už od prvního snapshotu (jinak by v tom období chyběly);
-    budovy zapsané později se zpětně nezobrazují, protože mohou být nově postavené.
+    jsou v mapě i při vypnuté volbě, jen bez odlišení. Zapnutá volba navíc ukáže budovy bez `completion_date`
+    i v době před jejich prvním záznamem v registru: ty z prvního snapshotu před 2015-09, později
+    zapsané až do jejich zápisu. U žádné z nich není známo, jestli v té době stála, takže některé mohou
+    být ve skutečnosti novější. Takto doplněné budovy se od 2015-09 nezapočítávají do počtů a grafů
+    platných budov, protože je registr v té době neevidoval.
 - Období před 2015-09 je **rekonstrukce**, ne záznam registru, znázorněno v  rozhraní 
   (např. odlišené pozadí posuvníku a poznámka u mapy):
   - atributy (využití, podlaží, …) se přebírají z první známé verze; dřívější podoba budovy není známa,

@@ -1,0 +1,66 @@
+# Návrh databáze
+
+Schéma je v [`app/db/schema.sql`]
+
+## Tabulky
+
+| Tabulka | Obsah |
+|---|---|
+| `building_version` | jedna řádka na verzi budovy, všechny atributy, platnost a geometrie |
+| `building` | jedna řádka na budovu (`code`, obec) |
+| `municipality`, `district` | obce a jejich části s názvy |
+| `codelist_value` | názvy hodnot číselníků (využití, konstrukce, …) |
+| `dataset_info` | první a poslední zpracovaný snapshot |
+
+Zdrojem je `data/clean_output/*_history_clean.parquet`.
+
+Názvy částí obcí (`district.name`) doplní import z číselníku ČÚZK
+[`UI_CAST_OBCE.csv`](../src/ruian_history/cleaning/codelists/UI_CAST_OBCE.csv)
+([zdroj](https://services.cuzk.cz/sestavy/cis/UI_CAST_OBCE.zip), staženo 2026-12-04; oddělovač `;`,
+kódování `cp1250`). Číselník pokrývá všech 79 kódů v datech Brna a okolí. Budovy bez čísla popisného
+či evidenčního (`building_type_code` 3) kód části obce nemají, takže součet za části nedá celou obec.
+
+## Čas
+
+Data v databázi zůstávají tak, jak jsou ve zdroji (`valid_from`, `valid_to`, `completion_date`). Pro mapu
+a počty se pracuje po celých měsících: číslo měsíce je `rok * 12 + měsíc - 1` (leden = 0), takže
+květen 2010 je 24124.
+
+Každá verze má `start_month` a `end_month` (`end_month` je `NULL` u platné verze). Verze je v měsíci `m`
+platná, když `start_month <= m` a (`end_month` je `NULL` nebo `m < end_month`).
+
+- `start_month` plní import podle pravidla ze scénáře S1:
+  - **první verze budovy**: měsíc z `min(completion_date, valid_from)`, bez `completion_date` z `valid_from`;
+  - **další verze**: měsíc z `valid_from`.
+- `end_month` počítá databáze sama z `valid_to`.
+- Co začne nebo skončí během měsíce, platí pro celý měsíc: budova dokončená 20. 5. je vidět už v květnu.
+  Snapshoty s `valid_from` ve dnech 2–3 (2018-12-02, 2019-03-02, 2021-03-03, 2021-06-02) tak nepotřebují
+  zvláštní úpravu.
+- Posuvník před 2015-09 chodí po letech; rok znamená jeho prosinec.
+- `start_unknown`: první verze budovy bez data dokončení. Při zapnuté volbě „Neznámý rok dokončení“
+  se zobrazí i v měsících `m < start_month`, tedy dřív, než se budova objevila v registru (u budov
+  z prvního snapshotu před 2015-09, u později zapsaných až do jejich zápisu).
+- **zaniklá budova** (volba „Zaniklé budovy“): poslední verze s `end_reason = 'removed'` a
+  `end_month <= m`.
+
+Import musí zkontrolovat, že v jednom měsíci je nejvýše jeden snapshot a že `start_month` každé další
+verze se rovná `end_month` té předchozí.
+
+## Souřadnice
+
+- `geom_3857` je to, co jde do dlaždic (polygon, jinak bod); převod z S-JTSK se dělá jednou při importu.
+- `location_5514` je těžiště nebo definiční bod v metrech; slouží pro šestiúhelníkovou mřížku v S5, aby
+  měly buňky stejnou skutečnou velikost.
+- Původní polygon v S-JTSK se do databáze neukládá; je-li potřeba, načte se znovu z Parquetu.
+
+## Indexy
+
+GiST na obou geometriích, jedinečná otevřená verze na budovu a B-stromy `(obec, start_month, end_month)` a
+`(část obce, start_month, end_month)` pro počty „platné v měsíci“.
+
+## Otevřené otázky
+
+1. Který zdroj použít pro hranice částí obce a obcí?
+2. Zobrazovat v S4 a S5 verze beze změny viditelného atributu (15 960 z 153 604 pozdějších verzí)?
+3. Který ze dvou předpisů pro začátek první verze platí: `completion_date` první verze (scénáře), nebo nejstarší datum
+   ze všech verzí (`prototype_data.py`)? Liší se u 189 verzí.
