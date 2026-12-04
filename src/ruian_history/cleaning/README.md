@@ -103,13 +103,22 @@ pořadí:
 
 1. z **jiné verze téhož objektu** (nejbližší starší, jinak nejbližší novější);
 2. v obci s **jedinou částí** tato část;
-3. jinak část **nejbližšího objektu téže obce**, který má kód zapsaný v registru. Vzdálenost se
-   měří v EPSG:5514 mezi definičními body (bez bodu od těžiště polygonu); z objektu se bere
-   poslední známá poloha, takže všechny jeho verze dostanou stejnou část.
+3. v obci s více částmi část podle **katastrálního území**, ve kterém objekt leží;
+4. jinak (katastrální území částem neodpovídají, nebo objekt leží mimo ně) část **nejbližšího
+   objektu téže obce**, který má kód zapsaný v registru.
+
+Části obcí nemají v RÚIAN vlastní hranice. Katastrální území se proto k částem přiřadí podle objektů
+se zapsaným kódem a použijí se jen tehdy, když si odpovídají 1 : 1 a každá dvojice sdílí alespoň 95 %
+objektů. Hranice (vrstva `KATUZE_P` ze
+[shapefilů ČÚZK po obcích](https://services.cuzk.gov.cz/shp/obec/epsg-5514/), CC BY 4.0) se stáhnou
+při prvním použití do `data/boundaries/`; už stažený soubor se znovu nestahuje.
+
+Poloha se bere v EPSG:5514 z definičního bodu (bez něj z těžiště polygonu), a to poslední známá, takže
+všechny verze objektu dostanou stejnou část.
 
 Bez polohy (v obci s více částmi) nebo bez jediného zapsaného kódu v obci zůstává `NA`. Doplněné
-řádky mají `district_inferred = true`. Kód z bodu 3 je **odhad**, hlavně na hranicích částí; důvod
-v logu obsahuje vzdálenost k použitému objektu.
+řádky mají `district_inferred = true` a způsob doplnění je v logu. Kód z bodu 4 je **odhad**, hlavně
+na hranicích částí; důvod v logu obsahuje vzdálenost k použitému objektu.
 
 ## Log
 

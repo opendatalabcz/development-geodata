@@ -11,3 +11,4 @@ HISTORY_DIR = DATA_DIR / "history"              # per-municipality history state
 OUTPUT_DIR = DATA_DIR / "output"                # exports of build_region
 CLEAN_OUTPUT_DIR = DATA_DIR / "clean_output"    # cleaned exports
 CLEANING_LOG_DIR = DATA_DIR / "cleaning_logs"   # logs of the cleaning steps
+BOUNDARIES_DIR = DATA_DIR / "boundaries"        # downloaded ČÚZK boundary archives
