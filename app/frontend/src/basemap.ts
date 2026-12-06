@@ -1,6 +1,13 @@
-import type { FilterSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
+import type { FilterSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
 
 export const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
+
+// The credits OpenFreeMap sends with its tiles, separated like the other credits on the map.
+const ATTRIBUTION = [
+  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>',
+  '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>',
+  'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+].join(" | ");
 
 const LAND = "#f3f5f7";
 const WATER = "#d9e3eb";
@@ -48,5 +55,6 @@ function quietLayer(layer: LayerSpecification): LayerSpecification[] {
 }
 
 export function quietStyle(style: StyleSpecification): StyleSpecification {
-  return { ...style, layers: style.layers.flatMap(quietLayer) };
+  const openmaptiles = { ...style.sources.openmaptiles, attribution: ATTRIBUTION } as SourceSpecification;
+  return { ...style, sources: { openmaptiles }, layers: style.layers.flatMap(quietLayer) };
 }
