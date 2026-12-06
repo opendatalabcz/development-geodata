@@ -8,9 +8,12 @@ import type { Month } from "./timeline";
 setWorkerUrl(workerUrl);
 
 const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
-// buildings are only requested from this zoom; tiles of smaller zooms are too large (see step 4)
+// buildings are only requested from this zoom; tiles of smaller zooms are too large
 const BUILDINGS_MIN_ZOOM = 13;
 const BRNO: [number, number] = [16.608, 49.195];
+// Required by CC BY 4.0: source with the year the data is current to, the conditions, and a note of changes.
+const CUZK_ATTRIBUTION =
+  '<a href="https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx" target="_blank" rel="noopener">ČÚZK, 2026</a> (upraveno)';
 
 /** A version is shown in month m when start_month <= m and (it has no end_month or m < end_month). */
 function validIn(m: Month): ExpressionSpecification {
@@ -48,7 +51,7 @@ export default function BuildingsMap({ month }: { month: Month }) {
         tiles: [`${window.location.origin}/api/tiles/{z}/{x}/{y}.mvt`],
         minzoom: BUILDINGS_MIN_ZOOM,
         maxzoom: 16,
-        attribution: "© ČÚZK 2026",
+        attribution: CUZK_ATTRIBUTION,
       });
       instance.addLayer({
         id: "buildings-fill",

@@ -19,3 +19,17 @@ Podrobnosti k pipelině (rozsah měsíců, navazování běhů, výstupy) jsou v
 - `analysis/` – analytická část práce (`analyticka_cast/`) a profiling zdrojových dat (`data_profiling/`)
 - `ui_design/` – návrh aplikace: [uživatelské scénáře](ui_design/user_scenarios.md), drátěné modely (`wireframes/`) a prototyp mapy (`prototype/`)
 - `research/` – poznámky ke zdrojům a datovým sadám
+
+## Licence
+
+Zdrojový kód je pod licencí [Apache 2.0](LICENSE). Ta se nevztahuje na data třetích stran.
+
+**Data ČÚZK.** Zdroj: ČÚZK, 2026, licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs)
+([podmínky poskytování prostorových dat ČÚZK](https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx)).
+Týká se to i ukázkových souborů VFR v `analysis/data_profiling/`, číselníků v
+`src/ruian_history/cleaning/codelists/` a výstupů odvozených z dat RÚIAN. Pipeline data upravuje:
+z měsíčních snapshotů sestavuje historii verzí, čistí je a pro zobrazení zjednodušuje hranice území.
+
+**Mapový podklad aplikace.** Dlaždice poskytuje [OpenFreeMap](https://openfreemap.org), schéma a styl
+vycházejí z [OpenMapTiles](https://openmaptiles.org/), data jsou z
+[OpenStreetMap](https://www.openstreetmap.org/copyright) (© přispěvatelé OpenStreetMap, licence ODbL).
