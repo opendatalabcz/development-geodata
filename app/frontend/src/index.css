@@ -7,13 +7,15 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .timebar .label { min-width: 5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hint { position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); background: #fffd; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.9rem; z-index: 1; }
 
-.detail { width: min(32rem, 50%); box-sizing: border-box; overflow-y: auto; padding: 1rem; border-left: 1px solid #ccc; background: #fff; color: #1f2933; font-size: 0.875rem; }
+.panel { box-sizing: border-box; overflow-y: auto; padding: 1rem; border-left: 1px solid #ccc; background: #fff; color: #1f2933; font-size: 0.875rem; }
+.detail { width: min(32rem, 50%); }
+.coloring { width: min(20rem, 50%); }
 .detail header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
 .detail h2 { margin: 0; font-size: 1.1rem; }
 .detail h3 { margin: 1.25rem 0 0.5rem; font-size: 0.95rem; }
-.detail .muted { color: #66727f; }
+.panel .muted { color: #66727f; }
 .detail .close { border: 0; background: none; font-size: 1.1rem; cursor: pointer; color: #66727f; }
-.detail .notice { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: #fef3c7; border-radius: 4px; }
+.panel .notice { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: #fef3c7; border-radius: 4px; }
 .detail dl { display: grid; grid-template-columns: 9rem 1fr; gap: 0.35rem 0.75rem; margin: 0; }
 .detail dt { color: #66727f; }
 .detail dd { margin: 0; overflow-wrap: anywhere; }
@@ -25,3 +27,16 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .versions tbody tr:hover { background: #f3f5f7; }
 .versions tbody tr.current { background: #dbeafe; }
 .versions ul { margin: 0; padding: 0; list-style: none; }
+
+.coloring p { margin: 0.5rem 0; }
+.coloring .summary { margin: 0 0 1rem; padding: 0.6rem 0.75rem; background: #f3f5f7; border-radius: 4px; }
+.coloring select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.4rem; font: inherit; }
+.coloring fieldset { display: flex; gap: 1rem; margin: 0.75rem 0; padding: 0; border: 0; }
+.coloring fieldset legend { padding: 0; margin-bottom: 0.25rem; }
+.legend { width: 100%; margin-top: 1rem; border-collapse: collapse; }
+.legend th { font-weight: 600; text-align: left; }
+.legend th, .legend td { padding: 0.2rem 0; vertical-align: top; }
+.legend th + th, .legend td + td { padding-left: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.legend button { display: flex; gap: 0.5rem; border: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.legend .swatch { flex: none; width: 0.9rem; height: 0.9rem; margin-top: 0.1rem; box-sizing: border-box; border: 1px solid #66727f; border-radius: 2px; }
+.legend .hidden { color: #66727f; text-decoration: line-through; }

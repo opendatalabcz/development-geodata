@@ -1,0 +1,154 @@
+"""Classes for colouring the map by an attribute, and counts of buildings in them.
+
+Numeric attributes are divided into intervals: fixed ones, the same in all data, or quantiles of the
+buildings valid in the chosen month. Categorical attributes have the most frequent values and
+"ostatní". Values the registry records as not determined have their own class, separate from values
+that are not filled in.
+"""
+
+from typing import Literal
+
+import psycopg
+
+Method = Literal["fixed", "quantiles"]
+
+# attribute -> label; the keys are also the names of the attributes in map tiles
+CATEGORICAL = {
+    "usage_type_code": "Způsob využití",
+    "building_type_code": "Typ objektu",
+    "construction_type_code": "Druh konstrukce",
+    "heating_type_code": "Způsob vytápění",
+    "elevator_code": "Výtah",
+    "water_connection_code": "Vodovod",
+    "sewage_connection_code": "Kanalizace",
+    "gas_connection_code": "Plyn",
+}
+NUMERIC = {
+    "floor_count": "Počet podlaží",
+    "unit_count": "Počet bytů",
+    "built_up_area": "Zastavěná plocha (m²)",
+    "completion_year": "Rok dokončení",
+}
+LABELS = {**NUMERIC, **CATEGORICAL}
+
+SQL_VALUES = {
+    **{attribute: attribute for attribute in LABELS},
+    "built_up_area": "built_up_area::integer",
+    "completion_year": "EXTRACT(YEAR FROM completion_date)::integer",
+}
+
+# lower bounds of the classes; None = the first class is open
+FIXED_BOUNDS = {
+    "floor_count": [0, 2, 3, 5, 10],
+    "unit_count": [0, 1, 2, 3, 11],
+    "built_up_area": [0, 50, 100, 200, 500],
+    "completion_year": [None, 1945, 1970, 1990, 2010],
+}
+QUANTILES = [0.2, 0.4, 0.6, 0.8]
+TOP_VALUES = 6  # more colours cannot be told apart on a map by people with colour blindness
+UNDETERMINED = ("Nezjištěno", "Nedefinováno")
+
+VALID = "start_month <= %(month)s AND (end_month IS NULL OR %(month)s < end_month)"
+
+
+def interval_label(low: int | None, next_low: int | None) -> str:
+    if next_low is None:
+        return f"{low}+"
+    if low is None:
+        return f"do {next_low - 1}"
+    return str(low) if next_low == low + 1 else f"{low}–{next_low - 1}"
+
+
+def quantile_bounds(conn: psycopg.Connection, attribute: str, month: int) -> list[int]:
+    """Equal bounds are merged, so attributes with few different values have fewer classes."""
+    minimum, quantiles = conn.execute(
+        f"""SELECT min(v), percentile_disc(%(quantiles)s::float8[]) WITHIN GROUP (ORDER BY v)
+            FROM (SELECT {SQL_VALUES[attribute]} AS v FROM building_version WHERE {VALID}) t""",
+        {"quantiles": QUANTILES, "month": month},
+    ).fetchone()
+    return [] if minimum is None else sorted({minimum, *quantiles})
+
+
+def numeric_classes(conn: psycopg.Connection, attribute: str, method: Method, month: int) -> dict:
+    bounds = FIXED_BOUNDS[attribute] if method == "fixed" else quantile_bounds(conn, attribute, month)
+    classes = [
+        {"role": "interval", "label": interval_label(low, next_low)}
+        for low, next_low in zip(bounds, [*bounds[1:], None])
+    ]
+    return {"breaks": bounds[1:], "classes": [*classes, {"role": "missing", "label": "nevyplněno"}]}
+
+
+def categorical_classes(conn: psycopg.Connection, attribute: str) -> dict:
+    """The most frequent values are chosen from all versions, so colours do not change with time."""
+    values = conn.execute(
+        f"""SELECT c.code, c.name
+            FROM building_version v JOIN codelist_value c ON c.attribute = %s AND c.code = v.{attribute}
+            GROUP BY c.code, c.name ORDER BY count(*) DESC, c.code""",
+        (attribute,),
+    ).fetchall()
+    undetermined = [(code, name) for code, name in values if name in UNDETERMINED]
+    known = [(code, name) for code, name in values if name not in UNDETERMINED]
+    classes = [{"role": "value", "label": name, "codes": [code]} for code, name in known[:TOP_VALUES]]
+    if known[TOP_VALUES:]:
+        classes.append({"role": "other", "label": "ostatní", "codes": [code for code, _ in known[TOP_VALUES:]]})
+    if undetermined:
+        label = " / ".join(name.lower() for _, name in undetermined)
+        classes.append({"role": "undetermined", "label": label, "codes": [code for code, _ in undetermined]})
+    return {"breaks": None, "classes": [*classes, {"role": "missing", "label": "nevyplněno"}]}
+
+
+def map_classes(conn: psycopg.Connection, attribute: str, method: Method, month: int) -> dict:
+    """`breaks` are the lower bounds of the second and later intervals, None for a categorical
+    attribute. The last class is always for values that are not filled in."""
+    if attribute in NUMERIC:
+        return numeric_classes(conn, attribute, method, month)
+    return categorical_classes(conn, attribute)
+
+
+def class_counts(
+    conn: psycopg.Connection,
+    month: int,
+    bbox: tuple[float, float, float, float],
+    attribute: str | None,
+    classes: dict | None,
+) -> dict:
+    """Buildings valid in `month`, in all data and in the map view (`bbox`: west, south, east, north
+    in degrees); with an attribute also in each of its classes."""
+    params = {"month": month, "west": bbox[0], "south": bbox[1], "east": bbox[2], "north": bbox[3]}
+    if attribute is None:
+        bucket = "NULL::integer"
+    elif classes["breaks"]:
+        bucket = f"width_bucket({SQL_VALUES[attribute]}, %(breaks)s::integer[])"
+        params["breaks"] = classes["breaks"]
+    elif classes["breaks"] is not None:  # a single interval
+        bucket = f"CASE WHEN {SQL_VALUES[attribute]} IS NOT NULL THEN 0 END"
+    else:
+        bucket = SQL_VALUES[attribute]
+    rows = conn.execute(
+        f"""WITH view AS (
+                SELECT ST_Transform(ST_MakeEnvelope(%(west)s, %(south)s, %(east)s, %(north)s, 4326), 3857) AS box
+            )
+            SELECT {bucket} AS bucket, count(*),
+                   count(*) FILTER (WHERE geom_3857 && view.box),
+                   count(*) FILTER (WHERE geom_3857 IS NULL)
+            FROM building_version, view
+            WHERE {VALID}
+            GROUP BY 1""",
+        params,
+    ).fetchall()
+    result = {
+        "total": sum(row[1] for row in rows),
+        "in_view": sum(row[2] for row in rows),
+        "without_location": sum(row[3] for row in rows),
+        "classes": None,
+    }
+    if attribute is not None:
+        position = {None: len(classes["classes"]) - 1}
+        for i, c in enumerate(classes["classes"][:-1]):
+            position.update({code: i for code in c.get("codes", [i])})
+        counts = [{"total": 0, "in_view": 0} for _ in classes["classes"]]
+        for bucket_value, total, in_view, _ in rows:
+            counts[position[bucket_value]]["total"] += total
+            counts[position[bucket_value]]["in_view"] += in_view
+        result["classes"] = counts
+    return result

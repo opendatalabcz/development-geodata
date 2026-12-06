@@ -2,6 +2,8 @@ import { Map as MapLibreMap, setWorkerUrl, type ExpressionSpecification, type Fi
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
+import { colorExpression, notHidden, type Coloring } from "./coloring";
+import type { View } from "./ColoringPanel";
 import type { Month } from "./timeline";
 
 // Vite serves dependencies from its own cache, where MapLibre cannot find its worker file by itself.
@@ -24,8 +26,8 @@ function validIn(m: Month): ExpressionSpecification {
   ];
 }
 
-function layerFilter(geometry: "Polygon" | "Point", m: Month): FilterSpecification {
-  return ["all", ["==", ["geometry-type"], geometry], validIn(m)];
+function layerFilter(geometry: "Polygon" | "Point", m: Month, coloring: Coloring | null): FilterSpecification {
+  return ["all", ["==", ["geometry-type"], geometry], validIn(m), notHidden(coloring)];
 }
 
 /** Outline of the selected building in the version valid in month m; nothing without a selection. */
@@ -33,23 +35,29 @@ function selectionFilter(geometry: "Polygon" | "Point", m: Month, code: number |
   return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "code"], code ?? -1], validIn(m)];
 }
 
+const OUTLINE_COLOR = "rgba(31, 41, 51, 0.5)";
+const SELECTION_COLOR = "#d6006e"; // not used by any colouring
 const BUILDING_LAYERS = ["buildings-fill", "buildings-point"];
 
 interface Props {
   month: Month;
   dataYear: number;
+  coloring: Coloring | null;
   selectedCode: number | null;
+  onView: (view: View) => void;
   onSelect: (code: number) => void;
 }
 
-export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }: Props) {
+export default function BuildingsMap({ month, dataYear, coloring, selectedCode, onView, onSelect }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const monthRef = useRef(month);
+  const coloringRef = useRef(coloring);
   const selectedRef = useRef(selectedCode);
   const [zoomedOut, setZoomedOut] = useState(false);
 
   monthRef.current = month;
+  coloringRef.current = coloring;
   selectedRef.current = selectedCode;
 
   useEffect(() => {
@@ -58,7 +66,13 @@ export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }
       style: BASEMAP_STYLE,
       center: BRNO,
       zoom: 14,
+      // counts in the map view are for a rectangle with north up
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
     });
+    instance.touchZoomRotate.disableRotation();
+    instance.keyboard.disableRotation();
     map.current = instance;
 
     instance.on("load", () => {
@@ -75,8 +89,8 @@ export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }
         source: "buildings",
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
-        filter: layerFilter("Polygon", monthRef.current),
-        paint: { "fill-color": "#d95f0e", "fill-opacity": 0.75, "fill-outline-color": "#7f3b08" },
+        filter: layerFilter("Polygon", monthRef.current, coloringRef.current),
+        paint: { "fill-color": colorExpression(coloringRef.current), "fill-opacity": 0.85, "fill-outline-color": OUTLINE_COLOR },
       });
       instance.addLayer({
         id: "buildings-point",
@@ -84,8 +98,8 @@ export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }
         source: "buildings",
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
-        filter: layerFilter("Point", monthRef.current),
-        paint: { "circle-color": "#d95f0e", "circle-radius": 3, "circle-stroke-color": "#7f3b08", "circle-stroke-width": 0.5 },
+        filter: layerFilter("Point", monthRef.current, coloringRef.current),
+        paint: { "circle-color": colorExpression(coloringRef.current), "circle-radius": 3, "circle-stroke-color": OUTLINE_COLOR, "circle-stroke-width": 0.5 },
       });
       instance.addLayer({
         id: "selected-outline",
@@ -94,7 +108,7 @@ export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
         filter: selectionFilter("Polygon", monthRef.current, selectedRef.current),
-        paint: { "line-color": "#1d4ed8", "line-width": 3 },
+        paint: { "line-color": SELECTION_COLOR, "line-width": 3 },
       });
       instance.addLayer({
         id: "selected-point",
@@ -103,9 +117,16 @@ export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
         filter: selectionFilter("Point", monthRef.current, selectedRef.current),
-        paint: { "circle-color": "#d95f0e", "circle-radius": 5, "circle-stroke-color": "#1d4ed8", "circle-stroke-width": 3 },
+        paint: { "circle-color": "#fff", "circle-radius": 5, "circle-stroke-color": SELECTION_COLOR, "circle-stroke-width": 3 },
       });
     });
+
+    const reportView = () => {
+      const bounds = instance.getBounds();
+      onView({ west: bounds.getWest(), south: bounds.getSouth(), east: bounds.getEast(), north: bounds.getNorth() });
+    };
+    reportView();
+    instance.on("moveend", reportView);
 
     let clicked: LngLat | null = null;
     instance.on("click", BUILDING_LAYERS, (event) => {
@@ -125,13 +146,15 @@ export default function BuildingsMap({ month, dataYear, selectedCode, onSelect }
     return () => instance.remove();
   }, []);
 
-  // Changing the month only changes the filter: the tiles stay as they are.
+  // Changing the month or colouring only changes the style: the tiles stay as they are.
   useEffect(() => {
     const instance = map.current;
     if (!instance?.getLayer("buildings-fill")) return;
-    instance.setFilter("buildings-fill", layerFilter("Polygon", month));
-    instance.setFilter("buildings-point", layerFilter("Point", month));
-  }, [month]);
+    instance.setFilter("buildings-fill", layerFilter("Polygon", month, coloring));
+    instance.setFilter("buildings-point", layerFilter("Point", month, coloring));
+    instance.setPaintProperty("buildings-fill", "fill-color", colorExpression(coloring));
+    instance.setPaintProperty("buildings-point", "circle-color", colorExpression(coloring));
+  }, [month, coloring]);
 
   useEffect(() => {
     const instance = map.current;

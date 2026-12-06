@@ -1,4 +1,4 @@
-"""FastAPI backend: map tiles of building versions and building detail."""
+"""FastAPI backend: map tiles of building versions, their colouring, and building detail."""
 
 import gzip
 import hashlib
@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from psycopg_pool import ConnectionPool
 
 from building_detail import building_detail
+from coloring import LABELS, NUMERIC, SQL_VALUES, Method, class_counts, map_classes
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -19,6 +20,7 @@ TILE_CACHE_SIZE = 4096  # gzipped tiles in memory; Brno and its surroundings hav
 
 # Every version of every building in the tile is sent. The browser decides what is shown in the
 # chosen month from start_month and end_month (end_month is missing for an open version).
+TILE_ATTRIBUTES = ",\n        ".join(f"{sql} AS {name}" for name, sql in SQL_VALUES.items())
 TILE_QUERY = f"""
 WITH env AS (SELECT ST_TileEnvelope(%(z)s, %(x)s, %(y)s) AS box)
 SELECT ST_AsMVT(tile, 'buildings', {TILE_EXTENT}, 'geom', 'id')
@@ -30,9 +32,7 @@ FROM (
         bv.end_month,
         bv.start_unknown,
         bv.geom_kind,
-        bv.building_type_code,
-        bv.usage_type_code,
-        bv.floor_count,
+        {TILE_ATTRIBUTES},
         ST_AsMVTGeom(bv.geom_3857, env.box, {TILE_EXTENT}, {TILE_BUFFER}, true) AS geom
     FROM building_version bv, env
     WHERE bv.geom_3857 && env.box
@@ -108,3 +108,40 @@ def building(code: int) -> dict:
     if detail is None:
         raise HTTPException(status_code=404, detail="unknown building")
     return detail
+
+
+@app.get("/api/attributes")
+def attributes() -> list[dict]:
+    """Attributes the map can be coloured by."""
+    return [{"name": name, "label": label, "numeric": name in NUMERIC} for name, label in LABELS.items()]
+
+
+def check_attribute(attribute: str) -> None:
+    if attribute not in LABELS:
+        raise HTTPException(status_code=404, detail="unknown attribute")
+
+
+@app.get("/api/map/classes")
+def classes(attribute: str, month: int, method: Method = "fixed") -> dict:
+    check_attribute(attribute)
+    with pool.connection() as conn:
+        return map_classes(conn, attribute, method, month)
+
+
+@app.get("/api/map/counts")
+def counts(
+    month: int,
+    west: float,
+    south: float,
+    east: float,
+    north: float,
+    attribute: str | None = None,
+    method: Method = "fixed",
+) -> dict:
+    # a zoomed out map can reach beyond the edges of the world, which cannot be projected
+    bbox = (max(west, -179.9), max(south, -85.0), min(east, 179.9), min(north, 85.0))
+    if attribute is not None:
+        check_attribute(attribute)
+    with pool.connection() as conn:
+        attribute_classes = map_classes(conn, attribute, method, month) if attribute else None
+        return class_counts(conn, month, bbox, attribute, attribute_classes)

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { formatMonth, type DatasetRange, type Month } from "./timeline";
+import { useJson } from "./useJson";
 
 type Value = string | number | string[] | null;
 
@@ -101,22 +101,8 @@ interface Props {
 }
 
 export default function BuildingDetail({ code, month, range, onGoToMonth, onClose }: Props) {
-  const [building, setBuilding] = useState<Building | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const request = new AbortController();
-    fetch(`/api/buildings/${code}`, { signal: request.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json() as Promise<Building>;
-      })
-      .then(setBuilding)
-      .catch(() => {
-        if (!request.signal.aborted) setFailed(true);
-      });
-    return () => request.abort();
-  }, [code]);
+  const { loaded, failed } = useJson<Building>(`/api/buildings/${code}`);
+  const building = loaded?.data;
 
   // the version shown on the map in the chosen month
   const current = building?.versions.find(
@@ -126,7 +112,7 @@ export default function BuildingDetail({ code, month, range, onGoToMonth, onClos
   const filled = current ? Object.keys(LABELS).filter((a) => current.attributes[a] !== null).length : 0;
 
   return (
-    <aside className="detail" aria-label="Detail budovy">
+    <aside className="panel detail" aria-label="Detail budovy">
       <header>
         <div>
           <h2>{building ? title(building) : "Budova"}</h2>
