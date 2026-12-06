@@ -18,7 +18,7 @@ export default function App() {
   const current = index ?? timeline.length - 1;
   return (
     <div className="app">
-      <BuildingsMap month={timeline[current]} />
+      <BuildingsMap month={timeline[current]} dataYear={Math.floor(range.last_snapshot_month / 12)} />
       <div className="timebar">
         <span className="label">{formatMonth(timeline[current], range)}</span>
         <input
