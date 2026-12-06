@@ -1,0 +1,7 @@
+html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+.app { height: 100%; display: flex; flex-direction: column; }
+.map { flex: 1; position: relative; }
+.timebar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-top: 1px solid #ccc; }
+.timebar input { flex: 1; }
+.timebar .label { min-width: 5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hint { position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); background: #fffd; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.9rem; z-index: 1; }

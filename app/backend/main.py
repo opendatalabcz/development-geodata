@@ -54,3 +54,19 @@ def tile(z: int, x: int, y: int) -> Response:
     if not content:
         return Response(status_code=204)
     return Response(content=bytes(content), media_type="application/vnd.mapbox-vector-tile")
+
+
+@app.get("/api/dataset")
+def dataset() -> dict:
+    """Range of the time slider: first month shown on the map and the first and last snapshot months."""
+    with pool.connection() as conn:
+        first_month, first_snapshot, last_snapshot = conn.execute(
+            """SELECT (SELECT min(start_month) FROM building_version),
+                      first_snapshot, last_snapshot FROM dataset_info"""
+        ).fetchone()
+    month = lambda d: d.year * 12 + d.month - 1
+    return {
+        "first_month": first_month,
+        "first_snapshot_month": month(first_snapshot),
+        "last_snapshot_month": month(last_snapshot),
+    }

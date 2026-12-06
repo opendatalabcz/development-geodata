@@ -33,3 +33,8 @@ def test_empty_tile_is_204(client):
 
 def test_tile_outside_the_grid_is_404(client):
     assert client.get("/api/tiles/2/4/0.mvt").status_code == 404
+
+
+def test_dataset_range(client):
+    data = client.get("/api/dataset").json()
+    assert data["first_month"] < data["first_snapshot_month"] < data["last_snapshot_month"]
