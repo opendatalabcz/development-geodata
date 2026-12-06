@@ -2,7 +2,7 @@ import { Map as MapLibreMap, setWorkerUrl, type ExpressionSpecification, type Fi
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import { BASEMAP_STYLE, quietStyle } from "./basemap";
+import { BASEMAP_STYLE } from "./basemap";
 import { colorExpression, notHidden, outlineColor, type Coloring } from "./coloring";
 import type { View } from "./ColoringPanel";
 import type { Month } from "./timeline";
@@ -62,6 +62,7 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
   useEffect(() => {
     const instance = new MapLibreMap({
       container: container.current!,
+      style: BASEMAP_STYLE,
       center: BRNO,
       zoom: 14,
       // counts in the map view are for a rectangle with north up
@@ -71,10 +72,10 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
     });
     instance.touchZoomRotate.disableRotation();
     instance.keyboard.disableRotation();
-    instance.setStyle(BASEMAP_STYLE, { transformStyle: (_, style) => quietStyle(style) });
     map.current = instance;
 
-    instance.on("load", () => {
+    // not "load", which also waits for the tiles of the base map
+    instance.on("style.load", () => {
       const firstLabel = instance.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
       instance.addSource("buildings", {
         type: "vector",

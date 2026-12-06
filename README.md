@@ -50,3 +50,6 @@ z měsíčních snapshotů sestavuje historii verzí, čistí je a pro zobrazen�
 **Mapový podklad aplikace.** Dlaždice poskytuje [OpenFreeMap](https://openfreemap.org), schéma a styl
 vycházejí z [OpenMapTiles](https://openmaptiles.org/), data jsou z
 [OpenStreetMap](https://www.openstreetmap.org/copyright) (© přispěvatelé OpenStreetMap, licence ODbL).
+Upravená část stylu Positron od OpenMapTiles je v `app/frontend/src/positron/` (kód BSD 3-Clause, vzhled
+CC BY 4.0, viz [LICENSE.md](app/frontend/src/positron/LICENSE.md)). Bez připojení k OpenFreeMap se budovy
+zobrazí na prázdném pozadí bez ulic a názvů.
