@@ -1,6 +1,10 @@
-"""The database counts must equal what the UI prototype (ui_design/prototype/prototype_data.py)
-shows at the last day of the month. Expected values were taken from the prototype; they cover the
-months before the first snapshot, the first snapshot, and snapshots dated the 2nd or 3rd."""
+"""The database counts must equal counts computed directly from
+data/clean_output/brno_area_history_clean.parquet with the rule from ui_design/database.md ("Čas"):
+a version is shown in month m when start_month <= m < end_month, where the first version of a
+building starts in the month of min(completion_date, valid_from), later versions in the month of
+valid_from, and end_month is the month of valid_to (open when there is none).
+The months cover the time before the first snapshot, the first snapshot, snapshots dated the 2nd
+or 3rd, and the last month."""
 
 import os
 
