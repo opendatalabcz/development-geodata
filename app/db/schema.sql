@@ -1,5 +1,5 @@
 -- Draft schema of the application database (PostgreSQL + PostGIS).
--- Rules and reasoning: ui_design/database.md. Not yet run against a real database.
+-- Rules and reasoning: ui_design/database.md. Runs without errors on PostGIS 17-3.5 (docker-compose.yml); not yet tested with data.
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
