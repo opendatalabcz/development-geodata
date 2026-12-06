@@ -1,6 +1,7 @@
 """FastAPI backend: map tiles of building versions."""
 
 import gzip
+import hashlib
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -12,7 +13,7 @@ from psycopg_pool import ConnectionPool
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
 TILE_BUFFER = 64   # pixels around the tile, so outlines are not cut at the edge
-TILE_CACHE_SIZE = 1024  # tiles kept in memory, gzipped
+TILE_CACHE_SIZE = 4096  # gzipped tiles in memory; Brno and its surroundings have about 2,700 (20 MB)
 
 # Every version of every building in the tile is sent. The browser decides what is shown in the
 # chosen month from start_month and end_month (end_month is missing for an open version).
@@ -50,12 +51,15 @@ app = FastAPI(title="RUIAN history", lifespan=lifespan)
 
 
 @lru_cache(maxsize=TILE_CACHE_SIZE)
-def render_tile(z: int, x: int, y: int, imported_at: datetime) -> bytes:
-    """Gzipped tile, or b"" if it has no buildings. `imported_at` is only part of the cache key,
+def render_tile(z: int, x: int, y: int, imported_at: datetime) -> tuple[bytes, str]:
+    """Gzipped tile and its ETag; the tile is b"" if it has no buildings. `imported_at` is only part of the cache key,
     so tiles of a previous import are not served after the data is replaced."""
     with pool.connection() as conn:
         content = conn.execute(TILE_QUERY, {"z": z, "x": x, "y": y}).fetchone()[0]
-    return gzip.compress(bytes(content), compresslevel=6) if content else b""
+    if not content:
+        return b"", ""
+    compressed = gzip.compress(bytes(content), compresslevel=6, mtime=0)
+    return compressed, f'W/"{hashlib.blake2b(compressed, digest_size=16).hexdigest()}"'
 
 
 @app.get("/api/tiles/{z}/{x}/{y}.mvt")
@@ -64,10 +68,13 @@ def tile(z: int, x: int, y: int, request: Request) -> Response:
         raise HTTPException(status_code=404, detail="tile outside the tile grid")
     with pool.connection() as conn:
         row = conn.execute("SELECT imported_at FROM dataset_info").fetchone()
-    content = render_tile(z, x, y, row[0]) if row else b""
+    content, etag = render_tile(z, x, y, row[0]) if row else (b"", "")
     if not content:
         return Response(status_code=204)
-    headers = {"Vary": "Accept-Encoding"}
+    # the browser keeps the tile, but asks every time whether it is still current
+    headers = {"Vary": "Accept-Encoding", "Cache-Control": "no-cache", "ETag": etag}
+    if etag in request.headers.get("if-none-match", ""):
+        return Response(status_code=304, headers=headers)
     if "gzip" in request.headers.get("accept-encoding", ""):
         headers["Content-Encoding"] = "gzip"
     else:

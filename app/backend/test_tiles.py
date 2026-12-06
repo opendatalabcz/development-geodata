@@ -36,6 +36,13 @@ def test_tile_is_gzipped_only_if_the_client_accepts_it(client):
     assert compressed.content == plain.content  # the test client decompresses
 
 
+def test_unchanged_tile_is_304(client):
+    url = "/api/tiles/{}/{}/{}.mvt".format(*BRNO_TILE)
+    etag = client.get(url).headers["etag"]
+    assert client.get(url, headers={"If-None-Match": etag}).status_code == 304
+    assert client.get(url, headers={"If-None-Match": 'W/"other"'}).status_code == 200
+
+
 def test_empty_tile_is_204(client):
     assert client.get("/api/tiles/14/0/0.mvt").status_code == 204
 
