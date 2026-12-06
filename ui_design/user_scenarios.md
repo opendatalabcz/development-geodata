@@ -214,7 +214,9 @@ zvolí graf. Typ grafu se nepřepíná ručně:
 - Klik na budovu → boční panel:
   - atributy **vybrané verze** (typ, využití, konstrukce, podlaží, byty, plocha, datum dokončení, vybavení, čísla domů, parcely);
     nevyplněné se neskrývají, ale jsou označené „nevyplněno“, a je vidět, kolik atributů je známých;
-  - **časová osa verzí**: jeden řádek na verzi s `valid_from`–`valid_to` a informací, které atributy se změnily;
+  - **časová osa verzí**: jeden řádek na verzi s `valid_from`–`valid_to` a informací, které atributy se změnily.
+    Ukazují se všechny verze; ta, u které se nezměnil žádný zobrazený atribut ani geometrie, má
+    poznámku „beze změny zobrazených údajů“ ([`database.md`](database.md#verze-v-historii-budovy));
 - Klik na jiný řádek vybere danou verzi: atributy ukážou její hodnoty a posuvník mapy se přesune na její začátek.
 
 ![Drátěný model S4](wireframes/s4_detail_budovy.svg)

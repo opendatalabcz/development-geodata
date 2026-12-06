@@ -73,6 +73,18 @@ platná, když `start_month <= m` a (`end_month` je `NULL` nebo `m < end_month`)
 Import musí zkontrolovat, že v jednom měsíci je nejvýše jeden snapshot a že `start_month` každé další
 verze se rovná `end_month` té předchozí.
 
+## Verze v historii budovy
+
+Časová osa v detailu budovy (S4) ukazuje všechny verze, jeden řádek na verzi, bez slučování.
+
+- **Zobrazené atributy** (14): typ, využití, konstrukce, podlaží, byty, zastavěná plocha, datum dokončení,
+  přípojky vody, kanalizace a plynu, výtah, vytápění, čísla domů a parcely.
+- **Nezobrazené**: obrys a bod budovy (vidět jsou na mapě), kód části obce, `iskn_building_id` a technické
+  sloupce (`record_valid_from`, `change_proposal_global_id`, `transaction_id`).
+- U každé verze se ukáže, které zobrazené atributy nebo jaká geometrie se oproti předchozí změnily.
+  Verze, u které se nezměnilo nic z toho (jen ISKN id, kód části obce, nebo nic viditelného), má
+  u řádku poznámku „beze změny zobrazených údajů“.
+
 ## Souřadnice
 
 - `geom_3857` je to, co jde do dlaždic (polygon, jinak bod); převod z S-JTSK se dělá jednou při importu.
@@ -94,6 +106,5 @@ verze se rovná `end_month` té předchozí.
 
 ## Otevřené otázky
 
-1. Zobrazovat v S4 a S5 verze beze změny viditelného atributu (15 960 z 153 604 pozdějších verzí)?
-2. Který ze dvou předpisů pro začátek první verze platí: `completion_date` první verze (scénáře), nebo nejstarší datum
+1. Který ze dvou předpisů pro začátek první verze platí: `completion_date` první verze (scénáře), nebo nejstarší datum
    ze všech verzí (`prototype_data.py`)? Liší se u 189 verzí.
