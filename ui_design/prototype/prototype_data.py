@@ -58,11 +58,10 @@ def load(municipality):
     df = df.sort_values(["code", "valid_from"]).reset_index(drop=True)
     df["completion_year"] = df["completion_date"].dt.year.astype("Int32")
 
-    # only the first version reaches back to the oldest completion date of the building
+    # only the first version reaches back to its own completion date
     first = ~df.duplicated("code")
-    completed = df.groupby("code")["completion_date"].transform("min")
-    earlier = first & (completed < df["valid_from"])
-    df["start"] = df["valid_from"].mask(earlier, completed)
+    earlier = first & (df["completion_date"] < df["valid_from"])
+    df["start"] = df["valid_from"].mask(earlier, df["completion_date"])
     return df
 
 

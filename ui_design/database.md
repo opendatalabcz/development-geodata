@@ -57,7 +57,9 @@ Každá verze má `start_month` a `end_month` (`end_month` je `NULL` u platné v
 platná, když `start_month <= m` a (`end_month` je `NULL` nebo `m < end_month`).
 
 - `start_month` plní import podle pravidla ze scénáře S1:
-  - **první verze budovy**: měsíc z `min(completion_date, valid_from)`, bez `completion_date` z `valid_from`;
+  - **první verze budovy**: měsíc z `min(completion_date, valid_from)` (jen její vlastní datum dokončení,
+    ne datum z pozdějších verzí; dokumentace RÚIAN o zpětném přepisu opravených dat nic neříká), bez
+    `completion_date` z `valid_from`;
   - **další verze**: měsíc z `valid_from`.
 - `end_month` počítá databáze sama z `valid_to`.
 - Co začne nebo skončí během měsíce, platí pro celý měsíc: budova dokončená 20. 5. je vidět už v květnu.
@@ -103,8 +105,3 @@ verze se rovná `end_month` té předchozí.
 - **B-strom** pro počty „platné v měsíci“:
   - `(municipality_code, start_month, end_month)` – v obci,
   - `(district_code, start_month, end_month)` – v části obce.
-
-## Otevřené otázky
-
-1. Který ze dvou předpisů pro začátek první verze platí: `completion_date` první verze (scénáře), nebo nejstarší datum
-   ze všech verzí (`prototype_data.py`)? Liší se u 189 verzí.
