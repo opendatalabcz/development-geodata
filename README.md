@@ -20,6 +20,23 @@ Podrobnosti k pipelině (rozsah měsíců, navazování běhů, výstupy) jsou v
 - `ui_design/` – návrh aplikace: [uživatelské scénáře](ui_design/user_scenarios.md), drátěné modely (`wireframes/`) a prototyp mapy (`prototype/`)
 - `research/` – poznámky ke zdrojům a datovým sadám
 
+## Aplikace
+
+Potřebuje jen Docker a vyčištěná data v `data/clean_output/brno_area_history_clean.parquet` (data v
+repozitáři nejsou).
+
+```
+docker compose up --build
+```
+
+Aplikace pak běží na http://localhost:5173. Při prvním spuštění se data naimportují do databáze,
+další spuštění import přeskočí. Změny v kódu backendu a frontendu se projeví za běhu; po změně
+závislostí je nutné znovu `--build`. Zastavení: Ctrl+C.
+
+- nový import dat: `docker compose run --rm import python app/backend/import_data.py`
+- testy backendu (za běhu aplikace): `docker compose exec backend pytest app/backend`
+- smazání databáze (např. po změně `app/db/schema.sql`): `docker compose down -v`
+
 ## Licence
 
 Zdrojový kód je pod licencí [Apache 2.0](LICENSE). Ta se nevztahuje na data třetích stran.

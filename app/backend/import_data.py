@@ -1,8 +1,8 @@
 """Load cleaned history Parquet files into the application database.
 
-Usage: python app/backend/import_data.py [parquet file ...]
+Usage: python app/backend/import_data.py [--if-empty] [parquet file ...]
 Default file: data/clean_output/brno_area_history_clean.parquet. The import replaces all data in
-the database. Connection: $DATABASE_URL, default postgresql://ruian:ruian@127.0.0.1:5433/ruian.
+the database; with --if-empty it does nothing when data is already loaded. Connection: $DATABASE_URL, default postgresql://ruian:ruian@127.0.0.1:5433/ruian.
 """
 
 import os
@@ -151,8 +151,19 @@ def load_buildings_and_versions(cur: psycopg.Cursor, df: pd.DataFrame) -> None:
     )
 
 
+def has_data() -> bool:
+    with psycopg.connect(DATABASE_URL) as conn:
+        return conn.execute("SELECT EXISTS (SELECT FROM dataset_info)").fetchone()[0]
+
+
 def main() -> None:
-    files = [Path(p) for p in sys.argv[1:]] or DEFAULT_FILES
+    args = sys.argv[1:]
+    if "--if-empty" in args:
+        args.remove("--if-empty")
+        if has_data():
+            print("data is already loaded, skipping the import")
+            return
+    files = [Path(p) for p in args] or DEFAULT_FILES
     started = time.time()
     df = read_parquet(files)
     print(f"read {len(df)} rows from {len(files)} file(s) in {time.time() - started:.1f} s")

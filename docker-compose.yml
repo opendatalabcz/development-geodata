@@ -1,3 +1,15 @@
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: app/backend/Dockerfile
+  image: ruian-backend
+  environment:
+    DATABASE_URL: postgresql://ruian:ruian@db:5432/ruian
+  volumes:
+    - ./app/backend:/srv/app/backend
+    - ./src:/srv/src:ro
+    - ./data:/srv/data:ro
+
 services:
   db:
     image: postgis/postgis:17-3.5
@@ -11,9 +23,39 @@ services:
       - db_data:/var/lib/postgresql/data
       - ./app/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ruian -d ruian"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ruian -d ruian"]
       interval: 5s
-      retries: 10
+      retries: 20
+
+  import:
+    <<: *backend
+    command: python app/backend/import_data.py --if-empty
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    command: uvicorn main:app --app-dir app/backend --host 0.0.0.0 --port 8000 --reload --reload-dir app/backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      import:
+        condition: service_completed_successfully
+
+  frontend:
+    build: app/frontend
+    environment:
+      API_URL: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./app/frontend/src:/srv/src
+      - ./app/frontend/index.html:/srv/index.html
+      - ./app/frontend/vite.config.ts:/srv/vite.config.ts
+    depends_on:
+      - backend
 
 volumes:
   db_data:
