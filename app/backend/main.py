@@ -1,4 +1,4 @@
-"""FastAPI backend: map tiles of building versions."""
+"""FastAPI backend: map tiles of building versions and building detail."""
 
 import gzip
 import hashlib
@@ -9,6 +9,8 @@ from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from psycopg_pool import ConnectionPool
+
+from building_detail import building_detail
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -23,6 +25,7 @@ SELECT ST_AsMVT(tile, 'buildings', {TILE_EXTENT}, 'geom', 'id')
 FROM (
     SELECT
         bv.id,
+        bv.code,
         bv.start_month,
         bv.end_month,
         bv.start_unknown,
@@ -96,3 +99,12 @@ def dataset() -> dict:
         "first_snapshot_month": month(first_snapshot),
         "last_snapshot_month": month(last_snapshot),
     }
+
+
+@app.get("/api/buildings/{code}")
+def building(code: int) -> dict:
+    with pool.connection() as conn:
+        detail = building_detail(conn, code)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="unknown building")
+    return detail

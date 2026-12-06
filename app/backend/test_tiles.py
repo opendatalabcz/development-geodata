@@ -1,18 +1,8 @@
 """The tile endpoint returns a decodable vector tile with the attributes the map filters on."""
 
 import mapbox_vector_tile
-import pytest
-from fastapi.testclient import TestClient
-
-from main import app
 
 BRNO_TILE = (14, 8947, 5613)  # city centre
-
-
-@pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as test_client:  # the context manager runs the startup (opens the pool)
-        yield test_client
 
 
 def test_tile_has_buildings_with_validity(client):
@@ -22,7 +12,7 @@ def test_tile_has_buildings_with_validity(client):
     assert response.headers["content-type"] == "application/vnd.mapbox-vector-tile"
     features = mapbox_vector_tile.decode(response.content)["buildings"]["features"]
     assert len(features) > 100
-    assert all("start_month" in f["properties"] for f in features)
+    assert all({"code", "start_month"} <= f["properties"].keys() for f in features)
     assert any("end_month" not in f["properties"] for f in features)  # open versions
     assert {"Polygon", "MultiPolygon", "Point"} >= {f["geometry"]["type"] for f in features}
 

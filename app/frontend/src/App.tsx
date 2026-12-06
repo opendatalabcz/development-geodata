@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import BuildingDetail from "./BuildingDetail";
 import BuildingsMap from "./BuildingsMap";
-import { buildTimeline, formatMonth, type DatasetRange } from "./timeline";
+import { buildTimeline, formatMonth, type DatasetRange, type Month } from "./timeline";
 
 export default function App() {
   const [range, setRange] = useState<DatasetRange | null>(null);
   // the thumb moves through many months while dragging; the map only gets the one it is released on
   const [dragged, setDragged] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
+  const [buildingCode, setBuildingCode] = useState<number | null>(null);
 
   // React's onChange fires on every move; the browser's own "change" event fires on release
   const sliderRef = useCallback((slider: HTMLInputElement | null) => {
@@ -27,9 +29,33 @@ export default function App() {
 
   const last = timeline.length - 1;
   const thumb = dragged ?? last;
+  const month = timeline[selected ?? last];
+  const goToMonth = (m: Month) => {
+    const position = timeline.indexOf(m);
+    if (position < 0) return;
+    setDragged(position);
+    setSelected(position);
+  };
   return (
     <div className="app">
-      <BuildingsMap month={timeline[selected ?? last]} dataYear={Math.floor(range.last_snapshot_month / 12)} />
+      <div className="content">
+        <BuildingsMap
+          month={month}
+          dataYear={Math.floor(range.last_snapshot_month / 12)}
+          selectedCode={buildingCode}
+          onSelect={setBuildingCode}
+        />
+        {buildingCode !== null && (
+          <BuildingDetail
+            key={buildingCode}
+            code={buildingCode}
+            month={month}
+            range={range}
+            onGoToMonth={goToMonth}
+            onClose={() => setBuildingCode(null)}
+          />
+        )}
+      </div>
       <div className="timebar">
         <span className="label">{formatMonth(timeline[thumb], range)}</span>
         <input
