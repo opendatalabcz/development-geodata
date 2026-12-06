@@ -2,14 +2,14 @@ import { Map as MapLibreMap, setWorkerUrl, type ExpressionSpecification, type Fi
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import { colorExpression, notHidden, type Coloring } from "./coloring";
+import { BASEMAP_STYLE, quietStyle } from "./basemap";
+import { colorExpression, notHidden, outlineColor, type Coloring } from "./coloring";
 import type { View } from "./ColoringPanel";
 import type { Month } from "./timeline";
 
 // Vite serves dependencies from its own cache, where MapLibre cannot find its worker file by itself.
 setWorkerUrl(workerUrl);
 
-const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 // buildings are only requested from this zoom; tiles of smaller zooms are too large
 const BUILDINGS_MIN_ZOOM = 13;
 const BRNO: [number, number] = [16.608, 49.195];
@@ -35,7 +35,6 @@ function selectionFilter(geometry: "Polygon" | "Point", m: Month, code: number |
   return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "code"], code ?? -1], validIn(m)];
 }
 
-const OUTLINE_COLOR = "rgba(31, 41, 51, 0.5)";
 const SELECTION_COLOR = "#d6006e"; // not used by any colouring
 const BUILDING_LAYERS = ["buildings-fill", "buildings-point"];
 
@@ -63,7 +62,6 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
   useEffect(() => {
     const instance = new MapLibreMap({
       container: container.current!,
-      style: BASEMAP_STYLE,
       center: BRNO,
       zoom: 14,
       // counts in the map view are for a rectangle with north up
@@ -73,9 +71,11 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
     });
     instance.touchZoomRotate.disableRotation();
     instance.keyboard.disableRotation();
+    instance.setStyle(BASEMAP_STYLE, { transformStyle: (_, style) => quietStyle(style) });
     map.current = instance;
 
     instance.on("load", () => {
+      const firstLabel = instance.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
       instance.addSource("buildings", {
         type: "vector",
         tiles: [`${window.location.origin}/api/tiles/{z}/{x}/{y}.mvt`],
@@ -90,8 +90,8 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
         filter: layerFilter("Polygon", monthRef.current, coloringRef.current),
-        paint: { "fill-color": colorExpression(coloringRef.current), "fill-opacity": 0.85, "fill-outline-color": OUTLINE_COLOR },
-      });
+        paint: { "fill-color": colorExpression(coloringRef.current), "fill-opacity": 0.85, "fill-outline-color": outlineColor(coloringRef.current) },
+      }, firstLabel);
       instance.addLayer({
         id: "buildings-point",
         type: "circle",
@@ -99,8 +99,8 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
         filter: layerFilter("Point", monthRef.current, coloringRef.current),
-        paint: { "circle-color": colorExpression(coloringRef.current), "circle-radius": 3, "circle-stroke-color": OUTLINE_COLOR, "circle-stroke-width": 0.5 },
-      });
+        paint: { "circle-color": colorExpression(coloringRef.current), "circle-radius": 3, "circle-stroke-color": outlineColor(coloringRef.current), "circle-stroke-width": 0.5 },
+      }, firstLabel);
       instance.addLayer({
         id: "selected-outline",
         type: "line",
@@ -109,7 +109,7 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
         minzoom: BUILDINGS_MIN_ZOOM,
         filter: selectionFilter("Polygon", monthRef.current, selectedRef.current),
         paint: { "line-color": SELECTION_COLOR, "line-width": 3 },
-      });
+      }, firstLabel);
       instance.addLayer({
         id: "selected-point",
         type: "circle",
@@ -118,7 +118,7 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
         minzoom: BUILDINGS_MIN_ZOOM,
         filter: selectionFilter("Point", monthRef.current, selectedRef.current),
         paint: { "circle-color": "#fff", "circle-radius": 5, "circle-stroke-color": SELECTION_COLOR, "circle-stroke-width": 3 },
-      });
+      }, firstLabel);
     });
 
     const reportView = () => {
@@ -153,7 +153,9 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
     instance.setFilter("buildings-fill", layerFilter("Polygon", month, coloring));
     instance.setFilter("buildings-point", layerFilter("Point", month, coloring));
     instance.setPaintProperty("buildings-fill", "fill-color", colorExpression(coloring));
+    instance.setPaintProperty("buildings-fill", "fill-outline-color", outlineColor(coloring));
     instance.setPaintProperty("buildings-point", "circle-color", colorExpression(coloring));
+    instance.setPaintProperty("buildings-point", "circle-stroke-color", outlineColor(coloring));
   }, [month, coloring]);
 
   useEffect(() => {
