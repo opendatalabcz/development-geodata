@@ -1,14 +1,18 @@
 """FastAPI backend: map tiles of building versions."""
 
+import gzip
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime
+from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from psycopg_pool import ConnectionPool
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
 TILE_BUFFER = 64   # pixels around the tile, so outlines are not cut at the edge
+TILE_CACHE_SIZE = 1024  # tiles kept in memory, gzipped
 
 # Every version of every building in the tile is sent. The browser decides what is shown in the
 # chosen month from start_month and end_month (end_month is missing for an open version).
@@ -45,15 +49,30 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="RUIAN history", lifespan=lifespan)
 
 
+@lru_cache(maxsize=TILE_CACHE_SIZE)
+def render_tile(z: int, x: int, y: int, imported_at: datetime) -> bytes:
+    """Gzipped tile, or b"" if it has no buildings. `imported_at` is only part of the cache key,
+    so tiles of a previous import are not served after the data is replaced."""
+    with pool.connection() as conn:
+        content = conn.execute(TILE_QUERY, {"z": z, "x": x, "y": y}).fetchone()[0]
+    return gzip.compress(bytes(content), compresslevel=6) if content else b""
+
+
 @app.get("/api/tiles/{z}/{x}/{y}.mvt")
-def tile(z: int, x: int, y: int) -> Response:
+def tile(z: int, x: int, y: int, request: Request) -> Response:
     if not (0 <= z <= 22 and 0 <= x < 2**z and 0 <= y < 2**z):
         raise HTTPException(status_code=404, detail="tile outside the tile grid")
     with pool.connection() as conn:
-        content = conn.execute(TILE_QUERY, {"z": z, "x": x, "y": y}).fetchone()[0]
+        row = conn.execute("SELECT imported_at FROM dataset_info").fetchone()
+    content = render_tile(z, x, y, row[0]) if row else b""
     if not content:
         return Response(status_code=204)
-    return Response(content=bytes(content), media_type="application/vnd.mapbox-vector-tile")
+    headers = {"Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        headers["Content-Encoding"] = "gzip"
+    else:
+        content = gzip.decompress(content)
+    return Response(content=content, media_type="application/vnd.mapbox-vector-tile", headers=headers)
 
 
 @app.get("/api/dataset")

@@ -27,6 +27,15 @@ def test_tile_has_buildings_with_validity(client):
     assert {"Polygon", "MultiPolygon", "Point"} >= {f["geometry"]["type"] for f in features}
 
 
+def test_tile_is_gzipped_only_if_the_client_accepts_it(client):
+    url = "/api/tiles/{}/{}/{}.mvt".format(*BRNO_TILE)
+    compressed = client.get(url, headers={"Accept-Encoding": "gzip"})
+    plain = client.get(url, headers={"Accept-Encoding": "identity"})
+    assert compressed.headers["content-encoding"] == "gzip"
+    assert "content-encoding" not in plain.headers
+    assert compressed.content == plain.content  # the test client decompresses
+
+
 def test_empty_tile_is_204(client):
     assert client.get("/api/tiles/14/0/0.mvt").status_code == 204
 
