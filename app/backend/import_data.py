@@ -2,7 +2,7 @@
 
 Usage: python app/backend/import_data.py [parquet file ...]
 Default file: data/clean_output/brno_area_history_clean.parquet. The import replaces all data in
-the database. Connection: $DATABASE_URL, default postgresql://ruian:ruian@localhost:5433/ruian.
+the database. Connection: $DATABASE_URL, default postgresql://ruian:ruian@127.0.0.1:5433/ruian.
 """
 
 import os
@@ -16,7 +16,7 @@ import psycopg
 ROOT = Path(__file__).resolve().parents[2]
 CODELIST_DIR = ROOT / "src" / "ruian_history" / "cleaning" / "codelists"
 DEFAULT_FILES = [ROOT / "data" / "clean_output" / "brno_area_history_clean.parquet"]
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@localhost:5433/ruian")
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 
 # building_version column -> code list file with the names of its values
 CODELISTS = {
