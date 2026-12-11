@@ -3,8 +3,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BASEMAP_STYLE } from "./basemap";
-import { colorExpression, notHidden, outlineColor, type Coloring } from "./coloring";
-import type { View } from "./ColoringPanel";
+import { fillColor, matchOutlined, MATCH_OUTLINE, pointStrokeWidth, strokeColor, visible, type Styling } from "./mapStyle";
+import type { View } from "./SidePanel";
 import type { Month } from "./timeline";
 
 // Vite serves dependencies from its own cache, where MapLibre cannot find its worker file by itself.
@@ -26,8 +26,12 @@ function validIn(m: Month): ExpressionSpecification {
   ];
 }
 
-function layerFilter(geometry: "Polygon" | "Point", m: Month, coloring: Coloring | null): FilterSpecification {
-  return ["all", ["==", ["geometry-type"], geometry], validIn(m), notHidden(coloring)];
+function layerFilter(geometry: "Polygon" | "Point", m: Month, styling: Styling): FilterSpecification {
+  return ["all", ["==", ["geometry-type"], geometry], validIn(m), visible(styling)];
+}
+
+function outlineFilter(m: Month, styling: Styling): FilterSpecification {
+  return ["all", ["==", ["geometry-type"], "Polygon"], validIn(m), matchOutlined(styling)];
 }
 
 /** Outline of the selected building in the version valid in month m; nothing without a selection. */
@@ -41,7 +45,7 @@ const BUILDING_LAYERS = ["buildings-fill", "buildings-point"];
 interface Props {
   month: Month;
   dataYear: number;
-  coloring: Coloring | null;
+  styling: Styling;
   selectedCode: number | null;
   onView: (view: View) => void;
   onSelect: (code: number) => void;
@@ -49,16 +53,16 @@ interface Props {
   children?: ReactNode;
 }
 
-export default function BuildingsMap({ month, dataYear, coloring, selectedCode, onView, onSelect, children }: Props) {
+export default function BuildingsMap({ month, dataYear, styling, selectedCode, onView, onSelect, children }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const monthRef = useRef(month);
-  const coloringRef = useRef(coloring);
+  const stylingRef = useRef(styling);
   const selectedRef = useRef(selectedCode);
   const [zoomedOut, setZoomedOut] = useState(false);
 
   monthRef.current = month;
-  coloringRef.current = coloring;
+  stylingRef.current = styling;
   selectedRef.current = selectedCode;
 
   useEffect(() => {
@@ -92,8 +96,17 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
         source: "buildings",
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
-        filter: layerFilter("Polygon", monthRef.current, coloringRef.current),
-        paint: { "fill-color": colorExpression(coloringRef.current), "fill-opacity": 0.85, "fill-outline-color": outlineColor(coloringRef.current) },
+        filter: layerFilter("Polygon", monthRef.current, stylingRef.current),
+        paint: { "fill-color": fillColor(stylingRef.current), "fill-opacity": 0.85, "fill-outline-color": strokeColor(stylingRef.current) },
+      }, firstLabel);
+      instance.addLayer({
+        id: "buildings-match-outline",
+        type: "line",
+        source: "buildings",
+        "source-layer": "buildings",
+        minzoom: BUILDINGS_MIN_ZOOM,
+        filter: outlineFilter(monthRef.current, stylingRef.current),
+        paint: { "line-color": MATCH_OUTLINE, "line-width": 1.2 },
       }, firstLabel);
       instance.addLayer({
         id: "buildings-point",
@@ -101,8 +114,13 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
         source: "buildings",
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
-        filter: layerFilter("Point", monthRef.current, coloringRef.current),
-        paint: { "circle-color": colorExpression(coloringRef.current), "circle-radius": 3, "circle-stroke-color": outlineColor(coloringRef.current), "circle-stroke-width": 0.5 },
+        filter: layerFilter("Point", monthRef.current, stylingRef.current),
+        paint: {
+          "circle-color": fillColor(stylingRef.current),
+          "circle-radius": 3,
+          "circle-stroke-color": strokeColor(stylingRef.current),
+          "circle-stroke-width": pointStrokeWidth(stylingRef.current),
+        },
       }, firstLabel);
       instance.addLayer({
         id: "selected-outline",
@@ -149,17 +167,19 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
     return () => instance.remove();
   }, []);
 
-  // Changing the month or colouring only changes the style: the tiles stay as they are.
+  // Changing the month, colouring or filters only changes the style: the tiles stay as they are.
   useEffect(() => {
     const instance = map.current;
     if (!instance?.getLayer("buildings-fill")) return;
-    instance.setFilter("buildings-fill", layerFilter("Polygon", month, coloring));
-    instance.setFilter("buildings-point", layerFilter("Point", month, coloring));
-    instance.setPaintProperty("buildings-fill", "fill-color", colorExpression(coloring));
-    instance.setPaintProperty("buildings-fill", "fill-outline-color", outlineColor(coloring));
-    instance.setPaintProperty("buildings-point", "circle-color", colorExpression(coloring));
-    instance.setPaintProperty("buildings-point", "circle-stroke-color", outlineColor(coloring));
-  }, [month, coloring]);
+    instance.setFilter("buildings-fill", layerFilter("Polygon", month, styling));
+    instance.setFilter("buildings-point", layerFilter("Point", month, styling));
+    instance.setFilter("buildings-match-outline", outlineFilter(month, styling));
+    instance.setPaintProperty("buildings-fill", "fill-color", fillColor(styling));
+    instance.setPaintProperty("buildings-fill", "fill-outline-color", strokeColor(styling));
+    instance.setPaintProperty("buildings-point", "circle-color", fillColor(styling));
+    instance.setPaintProperty("buildings-point", "circle-stroke-color", strokeColor(styling));
+    instance.setPaintProperty("buildings-point", "circle-stroke-width", pointStrokeWidth(styling));
+  }, [month, styling]);
 
   useEffect(() => {
     const instance = map.current;

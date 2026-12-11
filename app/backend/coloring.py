@@ -96,10 +96,14 @@ def class_counts(
     bbox: tuple[float, float, float, float],
     attribute: str | None,
     classes: dict | None,
+    state: str = "0",
+    state_params: dict | None = None,
 ) -> dict:
     """Buildings valid in `month`, in all data and in the map view (`bbox`: west, south, east, north
-    in degrees); with an attribute also in each of its classes."""
-    params = {"month": month, "west": bbox[0], "south": bbox[1], "east": bbox[2], "north": bbox[3]}
+    in degrees). `state` is an SQL expression of the filter state (0 = match, 1 = cannot be
+    determined, 2 = no match); with filters there are counts in each state, and the counts in the
+    classes of an attribute are only of the matching buildings."""
+    params = {"month": month, "west": bbox[0], "south": bbox[1], "east": bbox[2], "north": bbox[3], **(state_params or {})}
     if attribute is None:
         bucket = "NULL::integer"
     elif classes["breaks"]:
@@ -115,10 +119,11 @@ def class_counts(
             )
             SELECT {bucket} AS bucket, count(*),
                    count(*) FILTER (WHERE geom_3857 && view.box),
-                   count(*) FILTER (WHERE geom_3857 IS NULL)
+                   count(*) FILTER (WHERE geom_3857 IS NULL),
+                   {state} AS state
             FROM building_version, view
             WHERE {VALID}
-            GROUP BY 1""",
+            GROUP BY 1, 5""",
         params,
     ).fetchall()
     result = {
@@ -126,13 +131,22 @@ def class_counts(
         "in_view": sum(row[2] for row in rows),
         "without_location": sum(row[3] for row in rows),
         "classes": None,
+        "states": None,
     }
+    if state != "0":
+        states = [{"total": 0, "in_view": 0} for _ in range(3)]
+        for _, total, in_view, _, row_state in rows:
+            states[row_state]["total"] += total
+            states[row_state]["in_view"] += in_view
+        result["states"] = states
     if attribute is not None:
         position = {None: len(classes["classes"]) - 1}
         for i, c in enumerate(classes["classes"][:-1]):
             position.update({code: i for code in c.get("codes", [i])})
         counts = [{"total": 0, "in_view": 0} for _ in classes["classes"]]
-        for bucket_value, total, in_view, _ in rows:
+        for bucket_value, total, in_view, _, row_state in rows:
+            if row_state != 0:
+                continue
             counts[position[bucket_value]]["total"] += total
             counts[position[bucket_value]]["in_view"] += in_view
         result["classes"] = counts

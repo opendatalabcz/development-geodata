@@ -26,11 +26,17 @@ Vrátí mapovou dlaždici s geometrií budov, atributy a platností jejich verz�
 
 ### `GET /api/map/counts`
 
-Vrátí počty budov k vybranému datu v oblasti i ve výřezu, rozdělené pro legendu a filtry.
+Vrátí počty budov k vybranému datu v oblasti i ve výřezu, rozdělené pro legendu: podle tříd obarvení
+a s filtry (parametr `filters`) i podle toho, zda budova filtrům odpovídá, nelze to určit, nebo neodpovídá.
 
 ### `GET /api/map/classes?attribute={attribute}`
 
 Vrátí třídy pro obarvení mapy: pevné intervaly číselného atributu (stejné ve všech datech) nebo nejčastější kategorie.
+
+### `GET /api/filters/options?attribute={attribute}&month={month}`
+
+Vrátí hodnoty, které filtr atributu nebo oblasti (obec, část obce) nabízí, s počty budov k datu;
+u číselného atributu jeho rozsah.
 
 ## Detail budovy (S4)
 

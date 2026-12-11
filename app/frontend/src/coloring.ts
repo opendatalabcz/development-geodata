@@ -4,6 +4,8 @@ export interface Attribute {
   name: string;
   label: string;
   numeric: boolean;
+  /** Areas only filter, they do not colour the map. */
+  colorable: boolean;
 }
 
 export interface ColorClass {
@@ -36,7 +38,9 @@ const SEQUENTIAL = ["#84b9f3", "#519ced", "#2370cd", "#1757ac", "#0e3d7e"];
 const DISTINCT = ["#4a7be0", "#ecd535", "#63c04f", "#ea4a2a", "#1f2f7a", "#801a1a"];
 const NEUTRAL = { other: "#5f666e", undetermined: "#9aa1a9", missing: "#d3d7dc" };
 
-export function classColors(classes: ColorClass[]): string[] {
+/** With filters, a matching building without a value is white, so it is not taken for a grey
+ * building that does not match. */
+export function classColors(classes: ColorClass[], withFilters = false): string[] {
   const intervals = classes.filter((c) => c.role === "interval").length;
   return classes.map((c, i) => {
     if (c.role === "value") return DISTINCT[i];
@@ -44,7 +48,7 @@ export function classColors(classes: ColorClass[]): string[] {
     if (c.role === "interval") {
       return SEQUENTIAL[intervals > 1 ? Math.round((i * (SEQUENTIAL.length - 1)) / (intervals - 1)) : 2];
     }
-    return NEUTRAL[c.role];
+    return withFilters && c.role === "missing" ? "#ffffff" : NEUTRAL[c.role];
   });
 }
 
@@ -62,9 +66,9 @@ function classIndex({ attribute, breaks, classes }: Coloring): ExpressionSpecifi
   return ["case", ["!", ["has", attribute]], missing, known] as ExpressionSpecification;
 }
 
-export function colorExpression(coloring: Coloring | null): string | ExpressionSpecification {
+export function colorExpression(coloring: Coloring | null, withFilters = false): string | ExpressionSpecification {
   if (!coloring) return PLAIN.fill;
-  const colors = classColors(coloring.classes);
+  const colors = classColors(coloring.classes, withFilters);
   return [
     "match",
     classIndex(coloring),
