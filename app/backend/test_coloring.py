@@ -18,11 +18,9 @@ def scalar(sql):
 
 
 @pytest.mark.parametrize("attribute", LABELS)
-@pytest.mark.parametrize("method", ["fixed", "quantiles"])
-def test_class_counts_add_up(client, attribute, method):
-    query = {"attribute": attribute, "method": method, "month": MONTH}
-    classes = client.get("/api/map/classes", params=query).json()["classes"]
-    counts = client.get("/api/map/counts", params={**query, **BRNO_CENTRE}).json()
+def test_class_counts_add_up(client, attribute):
+    classes = client.get("/api/map/classes", params={"attribute": attribute}).json()["classes"]
+    counts = client.get("/api/map/counts", params={"attribute": attribute, "month": MONTH, **BRNO_CENTRE}).json()
     assert len(counts["classes"]) == len(classes)
     assert sum(c["total"] for c in counts["classes"]) == counts["total"]
     assert sum(c["in_view"] for c in counts["classes"]) == counts["in_view"]
@@ -39,7 +37,7 @@ def test_view_of_everything_misses_only_buildings_without_location(client):
 
 def test_fixed_intervals(client):
     query = {"attribute": "floor_count", "month": MONTH}
-    labels = [c["label"] for c in client.get("/api/map/classes", params=query).json()["classes"]]
+    labels = [c["label"] for c in client.get("/api/map/classes", params={"attribute": "floor_count"}).json()["classes"]]
     assert labels == ["0–1", "2", "3–4", "5–9", "10+", "nevyplněno"]
     counts = client.get("/api/map/counts", params={**query, **EVERYWHERE}).json()["classes"]
     assert counts[2]["total"] == scalar(
@@ -49,21 +47,13 @@ def test_fixed_intervals(client):
 
 def test_undetermined_is_separate_from_missing(client):
     query = {"attribute": "elevator_code", "month": MONTH}
-    classes = client.get("/api/map/classes", params=query).json()["classes"]
+    classes = client.get("/api/map/classes", params={"attribute": "elevator_code"}).json()["classes"]
     assert [c["role"] for c in classes] == ["value", "value", "undetermined", "missing"]
     counts = client.get("/api/map/counts", params={**query, **EVERYWHERE}).json()["classes"]
     for condition, count in (("= 9", counts[2]), ("IS NULL", counts[3])):
         assert count["total"] == scalar(
             f"SELECT count(*) FROM building_version WHERE elevator_code {condition} AND {VALID}"
         )
-
-
-def test_quantiles_of_area_have_similar_sizes(client):
-    query = {"attribute": "built_up_area", "method": "quantiles", "month": MONTH}
-    counts = client.get("/api/map/counts", params={**query, **EVERYWHERE}).json()["classes"][:-1]
-    totals = [c["total"] for c in counts]
-    assert len(totals) == 5
-    assert max(totals) < 1.15 * min(totals)
 
 
 def test_interval_labels():
@@ -73,4 +63,4 @@ def test_interval_labels():
 
 
 def test_unknown_attribute_is_404(client):
-    assert client.get("/api/map/classes", params={"attribute": "code", "month": MONTH}).status_code == 404
+    assert client.get("/api/map/classes", params={"attribute": "code"}).status_code == 404

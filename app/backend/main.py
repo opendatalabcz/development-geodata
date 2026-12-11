@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from psycopg_pool import ConnectionPool
 
 from building_detail import building_detail
-from coloring import LABELS, NUMERIC, SQL_VALUES, Method, class_counts, map_classes
+from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -122,10 +122,10 @@ def check_attribute(attribute: str) -> None:
 
 
 @app.get("/api/map/classes")
-def classes(attribute: str, month: int, method: Method = "fixed") -> dict:
+def classes(attribute: str) -> dict:
     check_attribute(attribute)
     with pool.connection() as conn:
-        return map_classes(conn, attribute, method, month)
+        return map_classes(conn, attribute)
 
 
 @app.get("/api/map/counts")
@@ -136,12 +136,11 @@ def counts(
     east: float,
     north: float,
     attribute: str | None = None,
-    method: Method = "fixed",
 ) -> dict:
     # a zoomed out map can reach beyond the edges of the world, which cannot be projected
     bbox = (max(west, -179.9), max(south, -85.0), min(east, 179.9), min(north, 85.0))
     if attribute is not None:
         check_attribute(attribute)
     with pool.connection() as conn:
-        attribute_classes = map_classes(conn, attribute, method, month) if attribute else None
+        attribute_classes = map_classes(conn, attribute) if attribute else None
         return class_counts(conn, month, bbox, attribute, attribute_classes)

@@ -6,8 +6,6 @@ export interface Attribute {
   numeric: boolean;
 }
 
-export type Method = "fixed" | "quantiles";
-
 export interface ColorClass {
   role: "interval" | "value" | "other" | "undetermined" | "missing";
   label: string;
@@ -20,19 +18,16 @@ export interface Classes {
   classes: ColorClass[];
 }
 
-/** Chosen colouring with its classes. Hidden classes are kept by label, because the classes of
- * quantiles change with time. */
+/** Chosen colouring with its classes; hidden classes are kept by label. */
 export interface Coloring extends Classes {
   attribute: string;
   hidden: string[];
   key: string;
 }
 
-/** Identifies the classes a request is about: two URLs with the same key have the same classes. */
+/** The attribute a request is about: two URLs with the same key have the same classes. */
 export function classesKey(url: string): string {
-  const query = new URLSearchParams(url.split("?")[1]);
-  const method = query.get("method");
-  return [query.get("attribute"), method, method === "quantiles" ? query.get("month") : ""].join(" ");
+  return new URLSearchParams(url.split("?")[1]).get("attribute") ?? "";
 }
 
 const PLAIN = { fill: "#9488b8", outline: "#665a8c" };

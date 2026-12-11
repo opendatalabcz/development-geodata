@@ -1,16 +1,12 @@
 """Classes for colouring the map by an attribute, and counts of buildings in them.
 
-Numeric attributes are divided into intervals: fixed ones, the same in all data, or quantiles of the
-buildings valid in the chosen month. Categorical attributes have the most frequent values and
+Numeric attributes are divided into fixed intervals, the same in all data, so colours can be compared
+in time. Categorical attributes have the most frequent values and
 "ostatní". Values the registry records as not determined have their own class, separate from values
 that are not filled in.
 """
 
-from typing import Literal
-
 import psycopg
-
-Method = Literal["fixed", "quantiles"]
 
 # attribute -> label; the keys are also the names of the attributes in map tiles
 CATEGORICAL = {
@@ -44,7 +40,6 @@ FIXED_BOUNDS = {
     "built_up_area": [0, 50, 100, 200, 500],
     "completion_year": [None, 1945, 1970, 1990, 2010],
 }
-QUANTILES = [0.2, 0.4, 0.6, 0.8]
 TOP_VALUES = 6  # more colours cannot be told apart on a map by people with colour blindness
 UNDETERMINED = ("Nezjištěno", "Nedefinováno")
 
@@ -59,18 +54,8 @@ def interval_label(low: int | None, next_low: int | None) -> str:
     return str(low) if next_low == low + 1 else f"{low}–{next_low - 1}"
 
 
-def quantile_bounds(conn: psycopg.Connection, attribute: str, month: int) -> list[int]:
-    """Equal bounds are merged, so attributes with few different values have fewer classes."""
-    minimum, quantiles = conn.execute(
-        f"""SELECT min(v), percentile_disc(%(quantiles)s::float8[]) WITHIN GROUP (ORDER BY v)
-            FROM (SELECT {SQL_VALUES[attribute]} AS v FROM building_version WHERE {VALID}) t""",
-        {"quantiles": QUANTILES, "month": month},
-    ).fetchone()
-    return [] if minimum is None else sorted({minimum, *quantiles})
-
-
-def numeric_classes(conn: psycopg.Connection, attribute: str, method: Method, month: int) -> dict:
-    bounds = FIXED_BOUNDS[attribute] if method == "fixed" else quantile_bounds(conn, attribute, month)
+def numeric_classes(attribute: str) -> dict:
+    bounds = FIXED_BOUNDS[attribute]
     classes = [
         {"role": "interval", "label": interval_label(low, next_low)}
         for low, next_low in zip(bounds, [*bounds[1:], None])
@@ -97,11 +82,11 @@ def categorical_classes(conn: psycopg.Connection, attribute: str) -> dict:
     return {"breaks": None, "classes": [*classes, {"role": "missing", "label": "nevyplněno"}]}
 
 
-def map_classes(conn: psycopg.Connection, attribute: str, method: Method, month: int) -> dict:
+def map_classes(conn: psycopg.Connection, attribute: str) -> dict:
     """`breaks` are the lower bounds of the second and later intervals, None for a categorical
     attribute. The last class is always for values that are not filled in."""
     if attribute in NUMERIC:
-        return numeric_classes(conn, attribute, method, month)
+        return numeric_classes(attribute)
     return categorical_classes(conn, attribute)
 
 

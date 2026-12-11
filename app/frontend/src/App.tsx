@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BuildingDetail from "./BuildingDetail";
 import BuildingsMap from "./BuildingsMap";
-import ColoringPanel, { type View } from "./ColoringPanel";
-import { classesKey, type Classes, type Coloring, type Method } from "./coloring";
-import { buildTimeline, formatMonth, type DatasetRange, type Month } from "./timeline";
+import ColoringPanel, { type Counts, type View } from "./ColoringPanel";
+import { classesKey, type Attribute, type Classes, type Coloring } from "./coloring";
+import MapLegend from "./MapLegend";
+import TimeSlider from "./TimeSlider";
+import { buildTimeline, positionOf, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
 
 export default function App() {
@@ -14,16 +16,7 @@ export default function App() {
   const [buildingCode, setBuildingCode] = useState<number | null>(null);
   const [view, setView] = useState<View | null>(null);
   const [attribute, setAttribute] = useState<string | null>(null);
-  const [method, setMethod] = useState<Method>("fixed");
   const [hidden, setHidden] = useState<string[]>([]);
-
-  // React's onChange fires on every move; the browser's own "change" event fires on release
-  const sliderRef = useCallback((slider: HTMLInputElement | null) => {
-    if (!slider) return;
-    const select = () => setSelected(Number(slider.value));
-    slider.addEventListener("change", select);
-    return () => slider.removeEventListener("change", select);
-  }, []);
 
   useEffect(() => {
     fetch("/api/dataset")
@@ -35,25 +28,29 @@ export default function App() {
   const last = timeline.length - 1;
   const month = timeline[selected ?? last];
 
-  const classes = useJson<Classes>(
-    attribute && month !== undefined ? `/api/map/classes?attribute=${attribute}&method=${method}&month=${month}` : null,
-  );
+  const attributes = useJson<Attribute[]>("/api/attributes");
+  const classes = useJson<Classes>(attribute && `/api/map/classes?attribute=${attribute}`);
   const coloring = useMemo<Coloring | null>(() => {
     if (!attribute || !classes.loaded) return null;
     // classes of the previous attribute stay loaded until the new ones arrive
-    if (new URLSearchParams(classes.loaded.url.split("?")[1]).get("attribute") !== attribute) return null;
+    if (classesKey(classes.loaded.url) !== attribute) return null;
     return { ...classes.loaded.data, attribute, hidden, key: classesKey(classes.loaded.url) };
   }, [attribute, classes.loaded, hidden]);
 
+  const query = new URLSearchParams({ month: String(month) });
+  if (view) for (const [side, degrees] of Object.entries(view)) query.set(side, String(degrees));
+  if (attribute) query.set("attribute", attribute);
+  const counts = useJson<Counts>(view && month !== undefined ? `/api/map/counts?${query}` : null);
+  // the counts and the classes load separately, so for a moment they can belong to different classes
+  const classCounts = coloring && counts.loaded && classesKey(counts.loaded.url) === coloring.key ? counts.loaded.data.classes : null;
+
   if (!range) return <p>Načítání…</p>;
 
-  const thumb = dragged ?? last;
-  const goToMonth = (m: Month) => {
-    const position = timeline.indexOf(m);
-    if (position < 0) return;
+  const select = (position: number) => {
     setDragged(position);
     setSelected(position);
   };
+  const goToMonth = (m: Month) => select(positionOf(m, range));
   return (
     <div className="app">
       <div className="content">
@@ -64,7 +61,18 @@ export default function App() {
           selectedCode={buildingCode}
           onView={setView}
           onSelect={setBuildingCode}
-        />
+        >
+          {coloring && (
+            <MapLegend
+              title={attributes.loaded?.data.find((a) => a.name === attribute)?.label ?? "Legenda"}
+              coloring={coloring}
+              classCounts={classCounts}
+              onToggleClass={(label) =>
+                setHidden((labels) => (labels.includes(label) ? labels.filter((l) => l !== label) : [...labels, label]))
+              }
+            />
+          )}
+        </BuildingsMap>
         {buildingCode !== null ? (
           <BuildingDetail
             key={buildingCode}
@@ -78,36 +86,20 @@ export default function App() {
           <ColoringPanel
             month={month}
             range={range}
-            view={view}
+            attributes={attributes.loaded?.data ?? null}
+            counts={counts.loaded?.data ?? null}
+            classCounts={classCounts}
             attribute={attribute}
-            method={method}
             coloring={coloring}
-            classesFailed={classes.failed}
+            failed={attributes.failed || counts.failed || classes.failed}
             onAttribute={(name) => {
               setAttribute(name);
               setHidden([]);
             }}
-            onMethod={(chosen) => {
-              setMethod(chosen);
-              setHidden([]);
-            }}
-            onToggleClass={(label) =>
-              setHidden((labels) => (labels.includes(label) ? labels.filter((l) => l !== label) : [...labels, label]))
-            }
           />
         )}
       </div>
-      <div className="timebar">
-        <span className="label">{formatMonth(timeline[thumb], range)}</span>
-        <input
-          ref={sliderRef}
-          type="range"
-          min={0}
-          max={timeline.length - 1}
-          value={thumb}
-          onChange={(event) => setDragged(Number(event.target.value))}
-        />
-      </div>
+      <TimeSlider timeline={timeline} range={range} position={dragged ?? last} onDrag={setDragged} onSelect={select} />
     </div>
   );
 }

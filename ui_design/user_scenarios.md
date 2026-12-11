@@ -84,13 +84,9 @@ Pokud se obsah panelu nevejde na obrazovku, panel se posouvá.
 **Obarvení**
 - Výběr atributu pro barevnou vrstvu:
   - číselné (`floor_count`, `built_up_area`, `unit_count`, rok dokončení) →
-    sekvenční třídy, rozdělení je přepínatelné; vysvětlení obou možností se zobrazí
-    po najetí myší na tlačítko:
-    - **pevné intervaly** (výchozí): meze předem dané pro daný atribut, stejné ve všech datech,
-      takže barvy jsou porovnatelné v čase; šířka tříd nemusí být stejná a horní třída je otevřená
-      (např. 10+ podlaží);
-    - **kvantily**: meze podle zobrazených dat, aby v každé třídě byl podobný počet budov
-      (u celočíselných atributů s mnoha stejnými hodnotami, např. podlaží, jen přibližně);
+    sekvenční třídy s pevnými intervaly: meze předem dané pro daný atribut, stejné ve všech
+    datech, takže barvy jsou porovnatelné v čase; šířka tříd nemusí být stejná a horní třída je
+    otevřená (např. 10+ podlaží);
   - kategoriální (`usage_type_code`, `construction_type_code`, `building_type_code`,
     `elevator_code`, `heating_type_code`, přípojky) → odlišné barvy, top N + „ostatní“.
 - Chybějící hodnoty mají vždy vlastní neutrální třídu („nevyplněno“) 

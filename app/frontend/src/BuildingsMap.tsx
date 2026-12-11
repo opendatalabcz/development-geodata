@@ -1,7 +1,7 @@
 import { Map as MapLibreMap, setWorkerUrl, type ExpressionSpecification, type FilterSpecification, type LngLat } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BASEMAP_STYLE } from "./basemap";
 import { colorExpression, notHidden, outlineColor, type Coloring } from "./coloring";
 import type { View } from "./ColoringPanel";
@@ -45,9 +45,11 @@ interface Props {
   selectedCode: number | null;
   onView: (view: View) => void;
   onSelect: (code: number) => void;
+  /** Laid over the map, such as its legend. */
+  children?: ReactNode;
 }
 
-export default function BuildingsMap({ month, dataYear, coloring, selectedCode, onView, onSelect }: Props) {
+export default function BuildingsMap({ month, dataYear, coloring, selectedCode, onView, onSelect, children }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const monthRef = useRef(month);
@@ -169,6 +171,7 @@ export default function BuildingsMap({ month, dataYear, coloring, selectedCode, 
   return (
     <div className="map" ref={container}>
       {zoomedOut && <div className="hint">Přibližte mapu, aby se zobrazily budovy.</div>}
+      {children}
     </div>
   );
 }

@@ -2,9 +2,42 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .app { height: 100%; display: flex; flex-direction: column; }
 .content { flex: 1; min-height: 0; display: flex; }
 .map { flex: 1; min-width: 0; position: relative; }
-.timebar { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-top: 1px solid #ccc; }
-.timebar input { flex: 1; }
-.timebar .label { min-width: 5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.timebar { display: flex; align-items: center; gap: 1.5rem; padding: 0.5rem 1.5rem 0.4rem 1rem; background: #fff; border-top: 1px solid #ccc; color: #1f2933; font-size: 0.875rem; }
+
+.date-picker { position: relative; }
+.date-picker .date { min-width: 6.5rem; padding: 0.4rem 0.6rem; border: 1px solid #2563eb; border-radius: 4px; background: #fff; font: inherit; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.date-picker .date span { float: right; color: #66727f; }
+.popover { position: absolute; bottom: calc(100% + 0.5rem); left: 0; z-index: 2; width: 15rem; padding: 0.75rem; background: #fff; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 4px 16px #0002; }
+.popover .year-row { display: flex; align-items: center; justify-content: space-between; }
+.popover .year { display: flex; gap: 0.25rem; }
+.popover .year input { width: 4.5rem; padding: 0.3rem; font: inherit; text-align: center; }
+.popover button { border: 1px solid #ccc; border-radius: 4px; background: #fff; font: inherit; cursor: pointer; }
+.popover button:disabled { color: #b8c0c8; border-color: #e2e6ea; cursor: default; }
+.popover button[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.popover .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; margin-top: 0.75rem; }
+.popover .months button { padding: 0.35rem 0; }
+.popover p { margin: 0.75rem 0 0; }
+.popover .muted { color: #66727f; }
+
+/* the track is inset by half the thumb so that its ends are reachable */
+.slider { flex: 1; min-width: 0; padding: 0 0.5rem; }
+.slider .parts { display: flex; font-size: 0.75rem; color: #66727f; }
+.slider .parts span { box-sizing: border-box; padding: 0 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slider .parts span + span { text-align: right; }
+.track { position: relative; height: 1.5rem; cursor: pointer; touch-action: none; }
+.track .yearly, .track .monthly { position: absolute; top: 0.45rem; height: 0.6rem; box-sizing: border-box; }
+.track .yearly { left: 0; border: 1px solid #b8c0c8; border-radius: 3px 0 0 3px; background: repeating-linear-gradient(45deg, #fff 0 3px, #dde1e6 3px 5px); }
+.track .monthly { right: 0; border: 1px solid #2563eb; border-radius: 0 3px 3px 0; background: #dbeafe; }
+.track .thumb { position: absolute; top: 0.25rem; width: 1rem; height: 1rem; margin-left: -0.5rem; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: #2563eb; box-shadow: 0 0 0 1px #1e40af; }
+.track .thumb:focus-visible { outline: 2px solid #1e40af; outline-offset: 2px; }
+.slider .ticks { position: relative; height: 1rem; font-size: 0.75rem; color: #66727f; font-variant-numeric: tabular-nums; }
+.slider .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.slider .ticks .boundary { color: #1e40af; font-weight: 600; }
+
+.map-legend { position: absolute; left: 0.75rem; top: 0.75rem; z-index: 1; max-width: 18rem; max-height: calc(100% - 4.5rem); overflow-y: auto; box-sizing: border-box; padding: 0.6rem 0.75rem; background: #fffe; border-radius: 6px; box-shadow: 0 1px 6px #0003; color: #1f2933; font-size: 0.8rem; }
+.map-legend .legend { margin: 0; }
+.map-legend p { margin: 0.4rem 0 0; }
+.map-legend .muted { color: #66727f; }
 .hint { position: absolute; top: 0.75rem; left: 50%; transform: translateX(-50%); background: #fffd; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.9rem; z-index: 1; }
 
 .panel { box-sizing: border-box; overflow-y: auto; padding: 1rem; border-left: 1px solid #ccc; background: #fff; color: #1f2933; font-size: 0.875rem; }
@@ -31,9 +64,7 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .coloring p { margin: 0.5rem 0; }
 .coloring .summary { margin: 0 0 1rem; padding: 0.6rem 0.75rem; background: #f3f5f7; border-radius: 4px; }
 .coloring select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.4rem; font: inherit; }
-.coloring fieldset { display: flex; gap: 1rem; margin: 0.75rem 0; padding: 0; border: 0; }
-.coloring fieldset legend { padding: 0; margin-bottom: 0.25rem; }
-.legend { width: 100%; margin-top: 1rem; border-collapse: collapse; }
+.legend { width: 100%; border-collapse: collapse; }
 .legend th { font-weight: 600; text-align: left; }
 .legend th, .legend td { padding: 0.2rem 0; vertical-align: top; }
 .legend th + th, .legend td + td { padding-left: 0.75rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

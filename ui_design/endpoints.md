@@ -30,7 +30,7 @@ Vrátí počty budov k vybranému datu v oblasti i ve výřezu, rozdělené pro 
 
 ### `GET /api/map/classes?attribute={attribute}`
 
-Vrátí třídy pro obarvení mapy: meze kvantilů nebo nejčastější kategorie.
+Vrátí třídy pro obarvení mapy: pevné intervaly číselného atributu (stejné ve všech datech) nebo nejčastější kategorie.
 
 ## Detail budovy (S4)
 
