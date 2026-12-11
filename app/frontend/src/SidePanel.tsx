@@ -73,13 +73,11 @@ export default function SidePanel(props: Props) {
           Obarvit podle
           <select value={attribute ?? ""} onChange={(event) => props.onAttribute(event.target.value || null)}>
             <option value="">— bez obarvení —</option>
-            {attributes
-              ?.filter((a) => a.colorable)
-              .map((a) => (
-                <option key={a.name} value={a.name}>
-                  {a.label}
-                </option>
-              ))}
+            {attributes?.map((a) => (
+              <option key={a.name} value={a.name}>
+                {a.label}
+              </option>
+            ))}
           </select>
         </label>
         {whole !== undefined && filled !== null && whole > 0 && (

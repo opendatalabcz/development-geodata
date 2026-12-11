@@ -51,14 +51,7 @@ def test_classes_count_only_matching_buildings(client):
     assert sum(c["total"] for c in result["classes"]) == result["states"][0]["total"]
 
 
-def test_area_filter(client):
-    options = client.get("/api/filters/options", params={"attribute": "municipality_code", "month": MONTH}).json()
-    largest = options["values"][0]
-    match = counts(client, [{"attribute": "municipality_code", "codes": [largest["code"]]}])["states"][0]
-    assert match["total"] == largest["count"]
-
-
-@pytest.mark.parametrize("attribute", ["usage_type_code", "district_code"])
+@pytest.mark.parametrize("attribute", ["usage_type_code", "heating_type_code"])
 def test_options_cover_valid_buildings(client, attribute):
     options = client.get("/api/filters/options", params={"attribute": attribute, "month": MONTH}).json()
     assert sum(v["count"] for v in options["values"]) + options["missing"] == scalar(

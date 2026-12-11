@@ -12,7 +12,7 @@ from psycopg_pool import ConnectionPool
 
 from building_detail import building_detail
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
-from filters import AREAS, FILTERABLE, FilterError, filter_options, parse_filters, state_sql
+from filters import FilterError, filter_options, parse_filters, state_sql
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -33,8 +33,6 @@ FROM (
         bv.end_month,
         bv.start_unknown,
         bv.geom_kind,
-        bv.municipality_code,
-        bv.district_code,
         {TILE_ATTRIBUTES},
         ST_AsMVTGeom(bv.geom_3857, env.box, {TILE_EXTENT}, {TILE_BUFFER}, true) AS geom
     FROM building_version bv, env
@@ -115,11 +113,8 @@ def building(code: int) -> dict:
 
 @app.get("/api/attributes")
 def attributes() -> list[dict]:
-    """Attributes the map can be filtered by; all but the areas can also colour it."""
-    return [
-        {"name": name, "label": label, "numeric": name in NUMERIC, "colorable": name not in AREAS}
-        for name, label in FILTERABLE.items()
-    ]
+    """Attributes the map can be coloured and filtered by."""
+    return [{"name": name, "label": label, "numeric": name in NUMERIC} for name, label in LABELS.items()]
 
 
 def check_attribute(attribute: str) -> None:
@@ -162,7 +157,6 @@ def counts(
 @app.get("/api/filters/options")
 def options(attribute: str, month: int) -> dict:
     """Values a filter of `attribute` offers, with counts of buildings valid in `month`."""
-    if attribute not in FILTERABLE:
-        raise HTTPException(status_code=404, detail="unknown attribute")
+    check_attribute(attribute)
     with pool.connection() as conn:
         return filter_options(conn, attribute, month)

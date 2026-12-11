@@ -4,8 +4,6 @@ export interface Attribute {
   name: string;
   label: string;
   numeric: boolean;
-  /** Areas only filter, they do not colour the map. */
-  colorable: boolean;
 }
 
 export interface ColorClass {
@@ -33,7 +31,8 @@ export function classesKey(url: string): string {
 }
 
 const PLAIN = { fill: "#9488b8", outline: "#665a8c" };
-const SEQUENTIAL = ["#84b9f3", "#519ced", "#2370cd", "#1757ac", "#0e3d7e"];
+// light to dark in even steps; the lightest is still bluer than the greys of missing values and other buildings
+const SEQUENTIAL = ["#bcd7f7", "#8ebbf0", "#5f9de6", "#3a7fd6", "#2464bd", "#184b98", "#0e3170"];
 // Every pair, the greys included, can be told apart with red-green colour blindness.
 const DISTINCT = ["#4a7be0", "#ecd535", "#63c04f", "#ea4a2a", "#1f2f7a", "#801a1a"];
 const NEUTRAL = { other: "#5f666e", undetermined: "#9aa1a9", missing: "#d3d7dc" };

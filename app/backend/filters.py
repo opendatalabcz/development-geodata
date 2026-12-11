@@ -1,4 +1,4 @@
-"""Filters of buildings by attributes and by area, and the values a filter can offer.
+"""Filters of buildings by attributes, and the values a filter can offer.
 
 A filter keeps a building whose value is one of the chosen codes, or lies in the chosen range; with
 `missing` also one whose value is not filled in. Filters of different attributes must all hold. A
@@ -11,10 +11,6 @@ import json
 import psycopg
 
 from coloring import LABELS, NUMERIC, SQL_VALUES, VALID
-
-AREAS = {"municipality_code": "Obec", "district_code": "Část obce"}
-FILTERABLE = {**LABELS, **AREAS}
-FILTER_VALUES = {**SQL_VALUES, **{attribute: attribute for attribute in AREAS}}
 
 MATCH, UNDETERMINED, NO_MATCH = 0, 1, 2
 
@@ -35,7 +31,7 @@ def parse_filters(text: str | None) -> list[dict]:
         raise FilterError("filters must be a list")
     filters = []
     for item in raw:
-        if not isinstance(item, dict) or item.get("attribute") not in FILTERABLE:
+        if not isinstance(item, dict) or item.get("attribute") not in LABELS:
             raise FilterError("unknown filter attribute")
         codes, low, high = item.get("codes") or [], item.get("min"), item.get("max")
         if not all(isinstance(code, int) for code in codes):
@@ -53,7 +49,7 @@ def state_sql(filters: list[dict], params: dict) -> str:
         return str(MATCH)
     holds, contradicted = [], []
     for i, f in enumerate(filters):
-        value = FILTER_VALUES[f["attribute"]]
+        value = SQL_VALUES[f["attribute"]]
         if f["attribute"] in NUMERIC:
             bounds = []
             for side, operator in (("min", ">="), ("max", "<=")):
@@ -73,7 +69,7 @@ def state_sql(filters: list[dict], params: dict) -> str:
 def filter_options(conn: psycopg.Connection, attribute: str, month: int) -> dict:
     """Values to choose from, with the number of buildings valid in `month`. Values come from all
     versions and keep their order in time, so the list does not jump while the slider moves."""
-    value = FILTER_VALUES[attribute]
+    value = SQL_VALUES[attribute]
     params = {"month": month, "attribute": attribute}
     missing = conn.execute(
         f"SELECT count(*) FROM building_version WHERE {value} IS NULL AND {VALID}", params
@@ -81,19 +77,10 @@ def filter_options(conn: psycopg.Connection, attribute: str, month: int) -> dict
     if attribute in NUMERIC:
         low, high = conn.execute(f"SELECT min({value}), max({value}) FROM building_version").fetchone()
         return {"min": low, "max": high, "missing": missing}
-    if attribute == "municipality_code":
-        names = "SELECT code, name FROM municipality"
-    elif attribute == "district_code":
-        # names of parts repeat in different municipalities
-        names = """SELECT d.code, CASE WHEN count(*) OVER (PARTITION BY d.name) > 1
-                                       THEN d.name || ' (' || m.name || ')' ELSE d.name END
-                   FROM district d JOIN municipality m ON m.code = d.municipality_code"""
-    else:
-        names = "SELECT code, name FROM codelist_value WHERE attribute = %(attribute)s"
     rows = conn.execute(
         f"""SELECT v.value, coalesce(n.name, v.value::text), count(*) FILTER (WHERE {VALID})
             FROM (SELECT {value} AS value, start_month, end_month FROM building_version) v
-            LEFT JOIN ({names}) n (code, name) ON n.code = v.value
+            LEFT JOIN codelist_value n ON n.attribute = %(attribute)s AND n.code = v.value
             WHERE v.value IS NOT NULL
             GROUP BY v.value, n.name
             ORDER BY count(*) DESC, v.value""",

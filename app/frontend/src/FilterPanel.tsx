@@ -25,15 +25,13 @@ interface Props {
 
 export default function FilterPanel({ month, attributes, filters, onFilters }: Props) {
   const unused = attributes?.filter((a) => !filters.some((f) => f.attribute === a.name)) ?? [];
-  const areas = unused.filter((a) => !a.colorable);
-  const others = unused.filter((a) => a.colorable);
   const replace = (i: number, filter: Filter) => onFilters(filters.map((f, j) => (j === i ? filter : f)));
 
   return (
     <div className="filters">
       {filters.length === 0 && (
         <p className="muted">
-          Filtr zvýrazní budovy podle libovolného atributu nebo oblasti; ostatní zůstanou šedě.
+          Filtr zvýrazní budovy podle libovolného atributu; ostatní zůstanou šedě.
         </p>
       )}
       {filters.map((filter, i) => {
@@ -58,22 +56,11 @@ export default function FilterPanel({ month, attributes, filters, onFilters }: P
         onChange={(event) => event.target.value && onFilters([...filters, emptyFilter(event.target.value)])}
       >
         <option value="">+ přidat filtr</option>
-        {areas.length > 0 && (
-          <optgroup label="Oblast">
-            {areas.map((a) => (
-              <option key={a.name} value={a.name}>
-                {a.label}
-              </option>
-            ))}
-          </optgroup>
-        )}
-        <optgroup label="Atributy budovy">
-          {others.map((a) => (
-            <option key={a.name} value={a.name}>
-              {a.label}
-            </option>
-          ))}
-        </optgroup>
+        {unused.map((a) => (
+          <option key={a.name} value={a.name}>
+            {a.label}
+          </option>
+        ))}
       </select>
       {filters.length > 0 && (
         <button className="link" onClick={() => onFilters([])}>

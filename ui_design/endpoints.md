@@ -35,7 +35,7 @@ Vrátí třídy pro obarvení mapy: pevné intervaly číselného atributu (stej
 
 ### `GET /api/filters/options?attribute={attribute}&month={month}`
 
-Vrátí hodnoty, které filtr atributu nebo oblasti (obec, část obce) nabízí, s počty budov k datu;
+Vrátí hodnoty, které filtr atributu nabízí, s počty budov k datu;
 u číselného atributu jeho rozsah.
 
 ## Detail budovy (S4)

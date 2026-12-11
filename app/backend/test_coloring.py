@@ -38,10 +38,10 @@ def test_view_of_everything_misses_only_buildings_without_location(client):
 def test_fixed_intervals(client):
     query = {"attribute": "floor_count", "month": MONTH}
     labels = [c["label"] for c in client.get("/api/map/classes", params={"attribute": "floor_count"}).json()["classes"]]
-    assert labels == ["0–1", "2", "3–4", "5–9", "10+", "nevyplněno"]
+    assert labels == ["0–1", "2", "3", "4", "5–6", "7–9", "10+", "nevyplněno"]
     counts = client.get("/api/map/counts", params={**query, **EVERYWHERE}).json()["classes"]
-    assert counts[2]["total"] == scalar(
-        f"SELECT count(*) FROM building_version WHERE floor_count BETWEEN 3 AND 4 AND {VALID}"
+    assert counts[4]["total"] == scalar(
+        f"SELECT count(*) FROM building_version WHERE floor_count BETWEEN 5 AND 6 AND {VALID}"
     )
 
 

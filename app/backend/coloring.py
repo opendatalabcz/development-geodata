@@ -35,10 +35,10 @@ SQL_VALUES = {
 
 # lower bounds of the classes; None = the first class is open
 FIXED_BOUNDS = {
-    "floor_count": [0, 2, 3, 5, 10],
-    "unit_count": [0, 1, 2, 3, 11],
-    "built_up_area": [0, 50, 100, 200, 500],
-    "completion_year": [None, 1945, 1970, 1990, 2010],
+    "floor_count": [0, 2, 3, 4, 5, 7, 10],
+    "unit_count": [0, 1, 2, 3, 6, 21, 51],
+    "built_up_area": [0, 20, 50, 100, 150, 300, 1000],
+    "completion_year": [None, 1945, 1960, 1980, 2000, 2010, 2020],
 }
 TOP_VALUES = 6  # more colours cannot be told apart on a map by people with colour blindness
 UNDETERMINED = ("Nezjištěno", "Nedefinováno")
