@@ -1,4 +1,4 @@
-import { Map as MapLibreMap, setWorkerUrl, type ExpressionSpecification, type FilterSpecification, type LngLat } from "maplibre-gl";
+import { Map as MapLibreMap, ScaleControl, setWorkerUrl, type ExpressionSpecification, type FilterSpecification, type LngLat } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -76,6 +76,7 @@ export default function BuildingsMap({ month, dataYear, styling, selectedCode, o
       pitchWithRotate: false,
       touchPitch: false,
     });
+    instance.addControl(new ScaleControl({ unit: "metric" }), "bottom-left");
     instance.touchZoomRotate.disableRotation();
     instance.keyboard.disableRotation();
     map.current = instance;
