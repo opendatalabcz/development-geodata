@@ -1,5 +1,6 @@
 import type { Attribute, Coloring } from "./coloring";
 import FilterPanel from "./FilterPanel";
+import { areaName, type Area } from "./SearchBox";
 import { isActive, MATCH, type Filter } from "./filters";
 import { formatMonth, type DatasetRange, type Month } from "./timeline";
 
@@ -34,13 +35,14 @@ interface Props {
   attribute: string | null;
   coloring: Coloring | null;
   filters: Filter[];
+  area: Area | null;
   failed: boolean;
   onAttribute: (attribute: string | null) => void;
   onFilters: (filters: Filter[]) => void;
 }
 
 export default function SidePanel(props: Props) {
-  const { month, range, attributes, counts, classCounts, attribute, coloring, filters, failed } = props;
+  const { month, range, attributes, counts, classCounts, attribute, coloring, filters, area, failed } = props;
   const activeFilters = filters.filter(isActive).length;
   // with filters the share of filled in values is of the matching buildings
   const whole = activeFilters > 0 ? counts?.states?.[MATCH].total : counts?.total;
@@ -51,7 +53,9 @@ export default function SidePanel(props: Props) {
       <p className="summary">
         {counts ? (
           <>
-            <strong>{number(counts.total)}</strong> platných budov, {number(counts.in_view)} ve výřezu
+            <strong>{number(counts.total)}</strong> platných budov
+            {area && (area.kind === "municipality" ? ` v obci ${area.name}` : ` v části obce ${areaName(area)}`)},{" "}
+            {number(counts.in_view)} ve výřezu
           </>
         ) : (
           "Načítání…"
@@ -91,7 +95,7 @@ export default function SidePanel(props: Props) {
 
       <section aria-labelledby="filters-heading">
         <h2 id="filters-heading">Filtry{activeFilters > 0 && ` (${activeFilters})`}</h2>
-        <FilterPanel month={month} attributes={attributes} filters={filters} onFilters={props.onFilters} />
+        <FilterPanel month={month} area={area} attributes={attributes} filters={filters} onFilters={props.onFilters} />
       </section>
       <p className="muted">Bod na mapě je budova bez obrysu. Klik na budovu otevře její detail.</p>
     </aside>

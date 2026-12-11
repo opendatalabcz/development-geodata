@@ -16,7 +16,8 @@ Vrátí seznam obcí a jejich částí s jejich rozsahem v mapě.
 
 ### `GET /api/search?q={text}`
 
-Vrátí budovy a oblasti odpovídající hledanému textu.
+Vrátí oblasti (obce a jejich části) a budovy podle čísla domu nebo kódu odpovídající hledanému
+textu; diakritika ani velikost písmen nerozhodují. Oblast má rozsah svých budov pro přiblížení mapy.
 
 ## Mapa (S1, S2)
 
@@ -27,7 +28,7 @@ Vrátí mapovou dlaždici s geometrií budov, atributy a platností jejich verz�
 ### `GET /api/map/counts`
 
 Vrátí počty budov k vybranému datu v oblasti i ve výřezu, rozdělené pro legendu: podle tříd obarvení
-a s filtry (parametr `filters`) i podle toho, zda budova filtrům odpovídá, nelze to určit, nebo neodpovídá.
+a s filtry (parametr `filters`) i podle toho, zda budova filtrům odpovídá, nelze to určit, nebo neodpovídá. S parametrem `area` (např. `municipality:583251`) se počítá jen ve vybrané oblasti.
 
 ### `GET /api/map/classes?attribute={attribute}`
 

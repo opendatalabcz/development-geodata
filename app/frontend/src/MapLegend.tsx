@@ -13,6 +13,8 @@ interface Props {
   /** Buildings in each class, null while they load; with filters only the matching ones. */
   classCounts: Count[] | null;
   filtered: boolean;
+  /** Heading of the first count column: the whole data, or the chosen area. */
+  totalLabel: string;
   /** Buildings in each filter state, null while they load. */
   states: Count[] | null;
   hiddenStates: FilterState[];
@@ -56,7 +58,7 @@ function Heading({ label, count }: { label: string; count?: Count | null }) {
 
 /** Legend of the colouring and the filters, laid over a corner of the map. */
 export default function MapLegend(props: Props) {
-  const { title, coloring, classCounts, filtered, states, hiddenStates, onToggleClass, onToggleState } = props;
+  const { title, coloring, classCounts, filtered, totalLabel, states, hiddenStates, onToggleClass, onToggleState } = props;
   const colors = coloring ? classColors(coloring.classes, filtered) : [];
   const classRows = coloring?.classes.map((c, i) => (
     <Row
@@ -88,7 +90,7 @@ export default function MapLegend(props: Props) {
           <tr>
             {/* coloured and filtered: the column labels get a row of their own above the matches */}
             <th>{filtered && coloring ? "" : coloring ? title : "Filtry"}</th>
-            <th>celkem</th>
+            <th>{totalLabel}</th>
             <th>výřez</th>
           </tr>
         </thead>

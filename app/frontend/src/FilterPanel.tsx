@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import type { Attribute } from "./coloring";
 import { emptyFilter, type Filter } from "./filters";
+import type { Area } from "./SearchBox";
 import type { Month } from "./timeline";
 import { useJson } from "./useJson";
 
@@ -18,12 +19,13 @@ interface Options {
 
 interface Props {
   month: Month;
+  area: Area | null;
   attributes: Attribute[] | null;
   filters: Filter[];
   onFilters: (filters: Filter[]) => void;
 }
 
-export default function FilterPanel({ month, attributes, filters, onFilters }: Props) {
+export default function FilterPanel({ month, area, attributes, filters, onFilters }: Props) {
   const unused = attributes?.filter((a) => !filters.some((f) => f.attribute === a.name)) ?? [];
   const replace = (i: number, filter: Filter) => onFilters(filters.map((f, j) => (j === i ? filter : f)));
 
@@ -41,6 +43,7 @@ export default function FilterPanel({ month, attributes, filters, onFilters }: P
             {i > 0 && <p className="and">a zároveň</p>}
             <FilterCard
               month={month}
+              area={area}
               filter={filter}
               label={attribute?.label ?? filter.attribute}
               numeric={attribute?.numeric ?? false}
@@ -73,6 +76,7 @@ export default function FilterPanel({ month, attributes, filters, onFilters }: P
 
 interface CardProps {
   month: Month;
+  area: Area | null;
   filter: Filter;
   label: string;
   numeric: boolean;
@@ -80,8 +84,9 @@ interface CardProps {
   onRemove: () => void;
 }
 
-function FilterCard({ month, filter, label, numeric, onChange, onRemove }: CardProps) {
-  const options = useJson<Options>(`/api/filters/options?attribute=${filter.attribute}&month=${month}`).loaded?.data;
+function FilterCard({ month, area, filter, label, numeric, onChange, onRemove }: CardProps) {
+  const inArea = area ? `&area=${area.kind}:${area.code}` : "";
+  const options = useJson<Options>(`/api/filters/options?attribute=${filter.attribute}&month=${month}${inArea}`).loaded?.data;
   const [expanded, setExpanded] = useState(false);
 
   const missing = (

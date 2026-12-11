@@ -10,7 +10,7 @@ import json
 
 import psycopg
 
-from coloring import LABELS, NUMERIC, SQL_VALUES, VALID
+from coloring import LABELS, NUMERIC, SQL_VALUES, VALID, in_area
 
 MATCH, UNDETERMINED, NO_MATCH = 0, 1, 2
 
@@ -66,20 +66,23 @@ def state_sql(filters: list[dict], params: dict) -> str:
                     WHEN {" OR ".join(contradicted)} THEN {NO_MATCH} ELSE {UNDETERMINED} END"""
 
 
-def filter_options(conn: psycopg.Connection, attribute: str, month: int) -> dict:
-    """Values to choose from, with the number of buildings valid in `month`. Values come from all
-    versions and keep their order in time, so the list does not jump while the slider moves."""
+def filter_options(conn: psycopg.Connection, attribute: str, month: int, area: tuple[str, int] | None = None) -> dict:
+    """Values to choose from, with the number of buildings valid in `month` (in `area` if given).
+    Values come from all versions and keep their order in time, so the list does not jump while
+    the slider moves."""
     value = SQL_VALUES[attribute]
     params = {"month": month, "attribute": attribute}
+    counted = f"{VALID} AND {in_area(area, params)}"
     missing = conn.execute(
-        f"SELECT count(*) FROM building_version WHERE {value} IS NULL AND {VALID}", params
+        f"SELECT count(*) FROM building_version WHERE {value} IS NULL AND {counted}", params
     ).fetchone()[0]
     if attribute in NUMERIC:
         low, high = conn.execute(f"SELECT min({value}), max({value}) FROM building_version").fetchone()
         return {"min": low, "max": high, "missing": missing}
     rows = conn.execute(
-        f"""SELECT v.value, coalesce(n.name, v.value::text), count(*) FILTER (WHERE {VALID})
-            FROM (SELECT {value} AS value, start_month, end_month FROM building_version) v
+        f"""SELECT v.value, coalesce(n.name, v.value::text), count(*) FILTER (WHERE {counted})
+            FROM (SELECT {value} AS value, start_month, end_month, municipality_code, district_code
+                  FROM building_version) v
             LEFT JOIN codelist_value n ON n.attribute = %(attribute)s AND n.code = v.value
             WHERE v.value IS NOT NULL
             GROUP BY v.value, n.name

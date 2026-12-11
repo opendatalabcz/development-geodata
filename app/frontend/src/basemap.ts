@@ -3,13 +3,6 @@ import type { FilterSpecification, LayerSpecification, StyleSpecification } from
 // part of the application so that buildings are shown even when OpenFreeMap is not available.
 import positronLayers from "./positron/layers.json";
 
-// The credits OpenFreeMap sends with its tiles, separated like the other credits on the map.
-const ATTRIBUTION = [
-  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>',
-  '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>',
-  'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
-].join(" | ");
-
 const LAND = "#f3f5f7";
 const WATER = "#d9e3eb";
 const STREET = "#ffffff";
@@ -58,7 +51,8 @@ export const BASEMAP_STYLE: StyleSpecification = {
   version: 8,
   glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
-    openmaptiles: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: ATTRIBUTION },
+    // its credits are in the footer of the page
+    openmaptiles: { type: "vector", url: "https://tiles.openfreemap.org/planet", attribution: "" },
   },
   layers: (positronLayers as unknown as LayerSpecification[]).map(quietLayer),
 };

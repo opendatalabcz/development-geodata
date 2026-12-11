@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import BuildingDetail from "./BuildingDetail";
-import BuildingsMap from "./BuildingsMap";
+import BuildingsMap, { type Focus } from "./BuildingsMap";
 import { classesKey, type Attribute, type Classes, type Coloring } from "./coloring";
 import { encodeFilters, isActive, type Filter, type FilterState } from "./filters";
 import MapLegend from "./MapLegend";
 import type { Styling } from "./mapStyle";
 import SidePanel, { type Counts, type View } from "./SidePanel";
+import SearchBox, { areaName, type Area } from "./SearchBox";
 import TimeSlider from "./TimeSlider";
 import { buildTimeline, positionOf, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
+
+const CUZK_CONDITIONS =
+  "https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx";
 
 export default function App() {
   const [range, setRange] = useState<DatasetRange | null>(null);
@@ -21,6 +25,8 @@ export default function App() {
   const [hidden, setHidden] = useState<string[]>([]);
   const [filters, setFilters] = useState<Filter[]>([]);
   const [hiddenStates, setHiddenStates] = useState<FilterState[]>([]);
+  const [area, setArea] = useState<Area | null>(null);
+  const [focus, setFocus] = useState<Focus | null>(null);
 
   useEffect(() => {
     fetch("/api/dataset")
@@ -53,6 +59,8 @@ export default function App() {
   if (attribute) query.set("attribute", attribute);
   const encoded = encodeFilters(filters, numeric);
   if (encoded) query.set("filters", encoded);
+  const areaParam = area ? `${area.kind}:${area.code}` : null;
+  if (areaParam) query.set("area", areaParam);
   const counts = useJson<Counts>(view && month !== undefined ? `/api/map/counts?${query}` : null);
   // the counts and the classes load separately, so for a moment they can belong to different classes
   const classCounts = coloring && counts.loaded && classesKey(counts.loaded.url) === coloring.key ? counts.loaded.data.classes : null;
@@ -66,12 +74,26 @@ export default function App() {
   const goToMonth = (m: Month) => select(positionOf(m, range));
   return (
     <div className="app">
+      <header className="topbar">
+        <h1>Vývoj zástavby</h1>
+        <SearchBox
+          area={area}
+          onArea={(chosen) => {
+            setArea(chosen);
+            if (chosen) setFocus({ bbox: chosen.bbox });
+          }}
+          onBuilding={(building) => {
+            setBuildingCode(building.code);
+            if (building.center) setFocus({ center: building.center });
+          }}
+        />
+      </header>
       <div className="content">
         <BuildingsMap
           month={month}
-          dataYear={Math.floor(range.last_snapshot_month / 12)}
           styling={styling}
           selectedCode={buildingCode}
+          focus={focus}
           onView={setView}
           onSelect={setBuildingCode}
         >
@@ -81,6 +103,7 @@ export default function App() {
               coloring={coloring}
               classCounts={classCounts}
               filtered={filtered}
+              totalLabel={area ? (area.kind === "municipality" ? "obec" : "část obce") : "celkem"}
               states={counts.loaded?.data.states ?? null}
               hiddenStates={hiddenStates}
               onToggleClass={(label) => setHidden((labels) => toggle(labels, label))}
@@ -107,6 +130,7 @@ export default function App() {
             attribute={attribute}
             coloring={coloring}
             filters={filters}
+            area={area}
             failed={attributes.failed || counts.failed || classes.failed}
             onFilters={setFilters}
             onAttribute={(name) => {
@@ -117,6 +141,29 @@ export default function App() {
         )}
       </div>
       <TimeSlider timeline={timeline} range={range} position={dragged ?? last} onDrag={setDragged} onSelect={select} />
+      <footer className="footer">
+        {/* CC BY 4.0 of ČÚZK asks for the source with the year the data is current to, the conditions and a note of changes */}
+        Data: RÚIAN, ©{" "}
+        <a href={CUZK_CONDITIONS} target="_blank" rel="noopener">
+          ČÚZK, {Math.floor(range.last_snapshot_month / 12)}
+        </a>
+        ,{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener">
+          CC BY 4.0
+        </a>{" "}
+        (upraveno) · podkladová mapa:{" "}
+        <a href="https://openfreemap.org" target="_blank" rel="noopener">
+          OpenFreeMap
+        </a>
+        , ©{" "}
+        <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">
+          OpenMapTiles
+        </a>
+        , data ©{" "}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+          OpenStreetMap
+        </a>
+      </footer>
     </div>
   );
 }

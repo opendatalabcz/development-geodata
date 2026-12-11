@@ -13,9 +13,6 @@ setWorkerUrl(workerUrl);
 // buildings are only requested from this zoom; tiles of smaller zooms are too large
 const BUILDINGS_MIN_ZOOM = 13;
 const BRNO: [number, number] = [16.608, 49.195];
-// Required by CC BY 4.0: source with the year the data is current to, the conditions, and a note of changes.
-const cuzkAttribution = (year: number) =>
-  `<a href="https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx" target="_blank" rel="noopener">ČÚZK, ${year}</a> (upraveno)`;
 
 /** A version is shown in month m when start_month <= m and (it has no end_month or m < end_month). */
 function validIn(m: Month): ExpressionSpecification {
@@ -42,18 +39,24 @@ function selectionFilter(geometry: "Polygon" | "Point", m: Month, code: number |
 const SELECTION_COLOR = "#d6006e"; // not used by any colouring
 const BUILDING_LAYERS = ["buildings-fill", "buildings-point"];
 
+/** Where the map should move: the extent of an area, or a building. A new object moves it again. */
+export type Focus = { bbox: [number, number, number, number] } | { center: [number, number] };
+
+// close enough to tell a building from its neighbours
+const BUILDING_ZOOM = 17;
+
 interface Props {
   month: Month;
-  dataYear: number;
   styling: Styling;
   selectedCode: number | null;
+  focus: Focus | null;
   onView: (view: View) => void;
   onSelect: (code: number) => void;
   /** Laid over the map, such as its legend. */
   children?: ReactNode;
 }
 
-export default function BuildingsMap({ month, dataYear, styling, selectedCode, onView, onSelect, children }: Props) {
+export default function BuildingsMap({ month, styling, selectedCode, focus, onView, onSelect, children }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
   const monthRef = useRef(month);
@@ -71,6 +74,8 @@ export default function BuildingsMap({ month, dataYear, styling, selectedCode, o
       style: BASEMAP_STYLE,
       center: BRNO,
       zoom: 14,
+      // all credits are in the footer of the page
+      attributionControl: false,
       // counts in the map view are for a rectangle with north up
       dragRotate: false,
       pitchWithRotate: false,
@@ -89,7 +94,6 @@ export default function BuildingsMap({ month, dataYear, styling, selectedCode, o
         tiles: [`${window.location.origin}/api/tiles/{z}/{x}/{y}.mvt`],
         minzoom: BUILDINGS_MIN_ZOOM,
         maxzoom: 16,
-        attribution: cuzkAttribution(dataYear),
       });
       instance.addLayer({
         id: "buildings-fill",
@@ -188,6 +192,16 @@ export default function BuildingsMap({ month, dataYear, styling, selectedCode, o
     instance.setFilter("selected-outline", selectionFilter("Polygon", month, selectedCode));
     instance.setFilter("selected-point", selectionFilter("Point", month, selectedCode));
   }, [month, selectedCode]);
+
+  useEffect(() => {
+    const instance = map.current;
+    if (!instance || !focus) return;
+    if ("bbox" in focus) {
+      // a large area would be shown whole only below the zoom where buildings appear
+      const camera = instance.cameraForBounds(focus.bbox, { padding: 40, maxZoom: BUILDING_ZOOM });
+      if (camera) instance.flyTo({ ...camera, zoom: Math.max(camera.zoom ?? 0, BUILDINGS_MIN_ZOOM) });
+    } else instance.flyTo({ center: focus.center, zoom: Math.max(instance.getZoom(), BUILDING_ZOOM) });
+  }, [focus]);
 
   return (
     <div className="map" ref={container}>

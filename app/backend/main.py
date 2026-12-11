@@ -13,6 +13,7 @@ from psycopg_pool import ConnectionPool
 from building_detail import building_detail
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
+from search import find_area, search
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -138,6 +139,7 @@ def counts(
     north: float,
     attribute: str | None = None,
     filters: str | None = None,
+    area: str | None = None,
 ) -> dict:
     # a zoomed out map can reach beyond the edges of the world, which cannot be projected
     bbox = (max(west, -179.9), max(south, -85.0), min(east, 179.9), min(north, 85.0))
@@ -150,13 +152,31 @@ def counts(
     state_params: dict = {}
     state = state_sql(parsed, state_params)
     with pool.connection() as conn:
+        chosen = parse_area(conn, area)
         attribute_classes = map_classes(conn, attribute) if attribute else None
-        return class_counts(conn, month, bbox, attribute, attribute_classes, state, state_params)
+        return class_counts(conn, month, bbox, attribute, attribute_classes, state, state_params, chosen)
 
 
 @app.get("/api/filters/options")
-def options(attribute: str, month: int) -> dict:
+def options(attribute: str, month: int, area: str | None = None) -> dict:
     """Values a filter of `attribute` offers, with counts of buildings valid in `month`."""
     check_attribute(attribute)
     with pool.connection() as conn:
-        return filter_options(conn, attribute, month)
+        return filter_options(conn, attribute, month, parse_area(conn, area))
+
+
+def parse_area(conn, area: str | None) -> tuple[str, int] | None:
+    """An area as the search returns it, written "kind:code", e.g. "municipality:582786"."""
+    if area is None:
+        return None
+    kind, _, code = area.partition(":")
+    if not code.isdigit() or find_area(conn, kind, int(code)) is None:
+        raise HTTPException(status_code=404, detail="unknown area")
+    return kind, int(code)
+
+
+@app.get("/api/search")
+def search_endpoint(q: str) -> dict:
+    """Areas and buildings matching the text, for the search bar."""
+    with pool.connection() as conn:
+        return search(conn, q[:100])

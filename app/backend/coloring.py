@@ -44,6 +44,15 @@ TOP_VALUES = 6  # more colours cannot be told apart on a map by people with colo
 UNDETERMINED = ("Nezjištěno", "Nedefinováno")
 
 VALID = "start_month <= %(month)s AND (end_month IS NULL OR %(month)s < end_month)"
+AREA_COLUMNS = {"municipality": "municipality_code", "district": "district_code"}
+
+
+def in_area(area: tuple[str, int] | None, params: dict) -> str:
+    """SQL condition that a version lies in `area` (kind, code), true without an area."""
+    if area is None:
+        return "true"
+    params["area_code"] = area[1]
+    return f"{AREA_COLUMNS[area[0]]} = %(area_code)s"
 
 
 def interval_label(low: int | None, next_low: int | None) -> str:
@@ -98,9 +107,10 @@ def class_counts(
     classes: dict | None,
     state: str = "0",
     state_params: dict | None = None,
+    area: tuple[str, int] | None = None,
 ) -> dict:
     """Buildings valid in `month`, in all data and in the map view (`bbox`: west, south, east, north
-    in degrees). `state` is an SQL expression of the filter state (0 = match, 1 = cannot be
+    in degrees), only in `area` if given. `state` is an SQL expression of the filter state (0 = match, 1 = cannot be
     determined, 2 = no match); with filters there are counts in each state, and the counts in the
     classes of an attribute are only of the matching buildings."""
     params = {"month": month, "west": bbox[0], "south": bbox[1], "east": bbox[2], "north": bbox[3], **(state_params or {})}
@@ -122,7 +132,7 @@ def class_counts(
                    count(*) FILTER (WHERE geom_3857 IS NULL),
                    {state} AS state
             FROM building_version, view
-            WHERE {VALID}
+            WHERE {VALID} AND {in_area(area, params)}
             GROUP BY 1, 5""",
         params,
     ).fetchall()
