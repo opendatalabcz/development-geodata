@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from psycopg_pool import ConnectionPool
 
 from building_detail import building_detail
+from changes import change_list, timeline
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
 from search import find_area, search
@@ -227,3 +228,19 @@ def stats_relation(month: int, x: str, y: str, area: str | None = None) -> dict:
         raise HTTPException(status_code=400, detail="the attributes must differ")
     with pool.connection() as conn:
         return relation(conn, month, parse_area(conn, area), x, y)
+
+
+@app.get("/api/changes/timeline")
+def changes_timeline(area: str | None = None) -> dict:
+    """New, removed and changed buildings in `area` in every month of the registry's snapshots."""
+    with pool.connection() as conn:
+        return timeline(conn, parse_area(conn, area))
+
+
+@app.get("/api/changes/list")
+def changes_list(start: int, end: int, area: str | None = None, offset: int = 0) -> dict:
+    """Counts of changes in `area` in the months `start` to `end`, and one page of them from the newest."""
+    if start > end:
+        raise HTTPException(status_code=400, detail="the period ends before it starts")
+    with pool.connection() as conn:
+        return change_list(conn, start, end, parse_area(conn, area), max(offset, 0))

@@ -12,6 +12,7 @@ import { buildTimeline, positionOf, type DatasetRange, type Month } from "./time
 import { useJson } from "./useJson";
 import AboutPage from "./AboutPage";
 import AnalysisPage from "./AnalysisPage";
+import ChangesPage, { defaultPeriod, type ChangeItem, type Period } from "./ChangesPage";
 import { PAGES, sameArea, useAddress } from "./pages";
 
 const CUZK_CONDITIONS =
@@ -34,6 +35,7 @@ export default function App() {
   const [focus, setFocus] = useState<Focus | null>(null);
   const [showRemoved, setShowRemoved] = useState(false);
   const [showUnknownStart, setShowUnknownStart] = useState(true);
+  const [period, setPeriod] = useState<Period | null>(null);
 
   // the area in the address; one chosen in the search is already known, one from a link or a
   // back button is looked up (and taken out of the address when it does not exist)
@@ -105,6 +107,16 @@ export default function App() {
     setSelected(position);
   };
   const goToMonth = (m: Month) => select(positionOf(m, range));
+  const showBuilding = (code: number, center: [number, number] | null) => {
+    setBuildingCode(code);
+    if (center) setFocus({ center });
+    goTo("map");
+  };
+  const showChange = (item: ChangeItem) => {
+    // a removed building is shown in its last month
+    goToMonth(item.kind === "removed" ? item.month - 1 : item.month);
+    showBuilding(item.code, item.center);
+  };
   return (
     <div className="app">
       <header className="topbar">
@@ -132,19 +144,24 @@ export default function App() {
             if (chosen) setFocus({ bbox: chosen.bbox });
             navigate({
               area: chosen && { kind: chosen.kind, code: chosen.code },
-              // the analysis page shows the chosen area itself
-              ...(chosen && page !== "analysis" ? { page: "map" as const } : {}),
+              // the analysis and changes pages show the chosen area themselves
+              ...(chosen && page !== "analysis" && page !== "changes" ? { page: "map" as const } : {}),
             });
           }}
-          onBuilding={(building) => {
-            setBuildingCode(building.code);
-            if (building.center) setFocus({ center: building.center });
-            goTo("map");
-          }}
+          onBuilding={(building) => showBuilding(building.code, building.center)}
         />
       </header>
       {page === "analysis" && month !== undefined && <AnalysisPage month={month} range={range} area={area} areaLoading={areaRef !== null && area === null} />}
-      {page === "changes" && <Placeholder title="Změny" text="Co a kde se ve zvoleném období změnilo. Připravuje se." />}
+      {page === "changes" && (
+        <ChangesPage
+          range={range}
+          area={area}
+          areaLoading={areaRef !== null && area === null}
+          period={period ?? defaultPeriod(range)}
+          onPeriod={setPeriod}
+          onItem={showChange}
+        />
+      )}
       {page === "about" && <AboutPage range={range} />}
       {/* the map stays mounted on other pages, so it keeps its view, date, colouring and filters */}
       <div className="content" hidden={page !== "map"}>
@@ -240,13 +257,4 @@ export default function App() {
 
 function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
-}
-
-function Placeholder({ title, text }: { title: string; text: string }) {
-  return (
-    <main className="page">
-      <h2>{title}</h2>
-      <p className="muted">{text}</p>
-    </main>
-  );
 }

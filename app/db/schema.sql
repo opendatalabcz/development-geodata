@@ -67,6 +67,9 @@ CREATE TABLE building_version (
     -- first version without completion_date: the real start is unknown, so before start_month
     -- it is only shown when the user asks for it
     start_unknown     boolean NOT NULL DEFAULT false,
+    -- attributes shown in the building detail, and 'geometry', that differ from the previous version;
+    -- NULL for the first version, empty when nothing shown changed. Filled by the import.
+    changed           text[],
 
     completion_date        date,
     building_type_code     smallint,

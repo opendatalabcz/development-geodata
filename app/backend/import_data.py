@@ -13,6 +13,9 @@ from pathlib import Path
 import pandas as pd
 import psycopg
 
+from building_detail import ATTRIBUTES
+from month_counts import to_month
+
 ROOT = Path(__file__).resolve().parents[2]
 CODELIST_DIR = ROOT / "src" / "ruian_history" / "cleaning" / "codelists"
 DEFAULT_FILES = [ROOT / "data" / "clean_output" / "brno_area_history_clean.parquet"]
@@ -60,11 +63,6 @@ STAGING_COLUMNS = {
 }
 BINARY_COLUMNS = ("geometry", "reference_point")
 ARRAY_COLUMNS = ("house_numbers", "parcel_ids")
-
-
-def to_month(expr: str) -> str:
-    """SQL for the month number of a date: year * 12 + month - 1."""
-    return f"(EXTRACT(YEAR FROM {expr})::integer * 12 + EXTRACT(MONTH FROM {expr})::integer - 1)"
 
 
 def read_parquet(files: list[Path]) -> pd.DataFrame:
@@ -151,6 +149,30 @@ def load_buildings_and_versions(cur: psycopg.Cursor, df: pd.DataFrame) -> None:
     )
 
 
+def sorted_array(column: str) -> str:
+    """SQL for the sorted values of an array column; an empty array becomes NULL, as in the detail."""
+    return f"(SELECT array_agg(x ORDER BY x) FROM unnest({column}) x)"
+
+
+def fill_changed(cur: psycopg.Cursor) -> None:
+    """For every version but the first, the shown attributes and the geometry that differ from the
+    previous version."""
+    compared = [(a, sorted_array(a) if a in ARRAY_COLUMNS else a) for a in ATTRIBUTES]
+    compared.append(("geometry", "ST_AsBinary(geom_3857)"))
+    differences = ",\n".join(
+        f"CASE WHEN {sql} IS DISTINCT FROM lag({sql}) OVER versions THEN '{name}' END" for name, sql in compared
+    )
+    cur.execute(
+        f"""UPDATE building_version bv SET changed = c.changed
+            FROM (SELECT id,
+                         CASE WHEN row_number() OVER versions > 1
+                              THEN array_remove(ARRAY[{differences}], NULL) END AS changed
+                  FROM building_version
+                  WINDOW versions AS (PARTITION BY code ORDER BY valid_from)) c
+            WHERE bv.id = c.id AND c.changed IS NOT NULL"""
+    )
+
+
 def has_data() -> bool:
     with psycopg.connect(DATABASE_URL) as conn:
         return conn.execute("SELECT EXISTS (SELECT FROM dataset_info)").fetchone()[0]
@@ -176,6 +198,7 @@ def main() -> None:
         load_codelists(cur)
         load_municipalities_and_districts(cur, df)
         load_buildings_and_versions(cur, df)
+        fill_changed(cur)
         cur.execute(
             "INSERT INTO dataset_info (first_snapshot, last_snapshot) "
             "SELECT min(valid_from), max(valid_from) FROM building_version"

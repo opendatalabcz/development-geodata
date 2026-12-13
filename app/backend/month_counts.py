@@ -8,6 +8,11 @@ def month_number(year: int, month: int) -> int:
     return year * 12 + month - 1
 
 
+def to_month(expr: str) -> str:
+    """SQL for the month number of a date: year * 12 + month - 1."""
+    return f"(EXTRACT(YEAR FROM {expr})::integer * 12 + EXTRACT(MONTH FROM {expr})::integer - 1)"
+
+
 def count_valid(conn: psycopg.Connection, month: int, municipality_code: int) -> int:
     """Versions shown in `month` in one municipality; a building has at most one per month."""
     return conn.execute(

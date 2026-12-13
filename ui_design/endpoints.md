@@ -73,17 +73,24 @@ počítá z tříd a `missing` v `/api/stats/distributions`.
 
 ## Změny (S5)
 
+Změny se datují podle snapshotů registru, ne podle dokončení: nová stavba v měsíci, kdy se poprvé objeví
+v registru, zaniklá v měsíci prvního snapshotu bez ní, změněná v měsíci verze, ve které se změnil
+některý zobrazený údaj nebo geometrie (sloupec `changed`, viz [`database.md`](database.md#verze-v-historii-budovy)).
+
 ### `GET /api/changes/map?from={date}&to={date}`
 
 Vrátí nové, zaniklé a změněné stavby ve zvoleném období pro zobrazení v mapě.
 
-### `GET /api/changes/list?from={date}&to={date}`
+### `GET /api/changes/list?start={month}&end={month}&area={kind}:{code}&offset={n}`
 
-Vrátí seznam změn ve zvoleném období a jejich souhrnné počty.
+Vrátí počty změn v měsících `start` až `end` (včetně) a jednu stránku (100) vypsaných změn od nejnovější:
+nové a zaniklé stavby a změny využití nebo počtu podlaží z jedné hodnoty na jinou. Doplnění chybějící
+hodnoty se v seznamu neukazuje, počítá se jen mezi budovami se změněnými údaji (`counts.changed`).
+Období se zkrátí na měsíce od prvního snapshotu + 1 do posledního.
 
-### `GET /api/changes/timeline`
+### `GET /api/changes/timeline?area={kind}:{code}`
 
-Vrátí počty nových a zaniklých staveb po měsících.
+Vrátí počty nových, zaniklých a změněných staveb po měsících od měsíce po prvním snapshotu.
 
 ### `GET /api/changes/usage?from={date}&to={date}`
 

@@ -86,6 +86,9 @@ verze se rovná `end_month` té předchozí.
 - U každé verze se ukáže, které zobrazené atributy nebo jaká geometrie se oproti předchozí změnily.
   Verze, u které se nezměnilo nic z toho (jen ISKN id, kód části obce, nebo nic viditelného), má
   u řádku poznámku „beze změny zobrazených údajů“.
+- Které údaje se změnily, ukládá import do `building_version.changed` (pole názvů atributů a `geometry`;
+  `NULL` u první verze, prázdné, když se nic zobrazeného nezměnilo). Detail budovy i stránka Změny (S5)
+  vycházejí z tohoto sloupce.
 
 ## Souřadnice
 

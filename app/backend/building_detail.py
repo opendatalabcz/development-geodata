@@ -23,17 +23,11 @@ ATTRIBUTES = (
     "parcel_ids",
 )
 
-# geometry_changed is NULL for the first version
+# `changed` is filled by the import from the same attributes, in this order
 VERSIONS_QUERY = f"""
-SELECT
-    valid_from, valid_to, end_reason, start_month, end_month, geom_kind,
-    {", ".join(ATTRIBUTES)},
-    CASE WHEN row_number() OVER versions > 1 THEN
-        ST_AsBinary(geom_3857) IS DISTINCT FROM lag(ST_AsBinary(geom_3857)) OVER versions
-    END AS geometry_changed
+SELECT valid_from, valid_to, end_reason, start_month, end_month, geom_kind, changed, {", ".join(ATTRIBUTES)}
 FROM building_version
 WHERE code = %s
-WINDOW versions AS (ORDER BY valid_from)
 ORDER BY valid_from
 """
 
@@ -57,15 +51,9 @@ def building_detail(conn: psycopg.Connection, code: int) -> dict | None:
         }
 
     versions = []
-    previous = None
     for row in rows:
         for attribute in ("house_numbers", "parcel_ids"):
             row[attribute] = sorted(row[attribute] or []) or None
-        changed = []
-        if previous is not None:
-            changed = [a for a in ATTRIBUTES if row[a] != previous[a]]
-            if row["geometry_changed"]:
-                changed.append("geometry")
         attributes = {a: row[a] for a in ATTRIBUTES}
         for a in CODED_ATTRIBUTES:
             if row[a] is not None:
@@ -78,7 +66,6 @@ def building_detail(conn: psycopg.Connection, code: int) -> dict | None:
             "end_month": row["end_month"],
             "geom_kind": row["geom_kind"],
             "attributes": attributes,
-            "changed": changed,
+            "changed": row["changed"] or [],
         })
-        previous = row
     return {**building, "versions": versions}
