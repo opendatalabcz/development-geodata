@@ -9,6 +9,7 @@ const MIN_TICK_GAP = 0.08;
 const MONTH_NAMES = ["led", "úno", "bře", "dub", "kvě", "čvn", "čvc", "srp", "zář", "říj", "lis", "pro"];
 
 interface Props {
+  hidden?: boolean;
   timeline: Month[];
   range: DatasetRange;
   /** Position of the thumb. */
@@ -51,7 +52,7 @@ function ticks(timeline: Month[], range: DatasetRange, at: (i: number) => number
   return chosen.map((i) => ({ i, at: at(i), label: i === yearly || i === timeline.length - 1 ? formatMonth(timeline[i], range) : String(Math.floor(timeline[i] / 12)) }));
 }
 
-export default function TimeSlider({ timeline, range, position, onDrag, onSelect }: Props) {
+export default function TimeSlider({ hidden, timeline, range, position, onDrag, onSelect }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLDivElement>(null);
   const last = timeline.length - 1;
@@ -73,7 +74,7 @@ export default function TimeSlider({ timeline, range, position, onDrag, onSelect
   };
 
   return (
-    <div className="timebar">
+    <div className="timebar" hidden={hidden}>
       <DatePicker timeline={timeline} range={range} position={position} onSelect={onSelect} />
       <button
         className="step"
@@ -144,7 +145,7 @@ export default function TimeSlider({ timeline, range, position, onDrag, onSelect
 }
 
 /** The shown date as a button that opens a choice of year and month. */
-function DatePicker({ timeline, range, position, onSelect }: Omit<Props, "onDrag">) {
+function DatePicker({ timeline, range, position, onSelect }: Omit<Props, "onDrag" | "hidden">) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const month = timeline[position];

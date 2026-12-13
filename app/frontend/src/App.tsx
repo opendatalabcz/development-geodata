@@ -10,11 +10,14 @@ import SearchBox, { areaName, type Area } from "./SearchBox";
 import TimeSlider from "./TimeSlider";
 import { buildTimeline, positionOf, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
+import AboutPage from "./AboutPage";
+import { PAGES, usePage } from "./pages";
 
 const CUZK_CONDITIONS =
   "https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx";
 
 export default function App() {
+  const [page, goTo] = usePage();
   const [range, setRange] = useState<DatasetRange | null>(null);
   // the thumb moves through many months while dragging; the map only gets the one it is released on
   const [dragged, setDragged] = useState<number | null>(null);
@@ -81,19 +84,40 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1>Vývoj zástavby</h1>
+        <nav className="tabs" aria-label="Části aplikace">
+          {PAGES.map((p) => (
+            <a
+              key={p.id}
+              href={p.path}
+              aria-current={p.id === page ? "page" : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                goTo(p.id);
+              }}
+            >
+              {p.label}
+            </a>
+          ))}
+        </nav>
         <SearchBox
           area={area}
           onArea={(chosen) => {
             setArea(chosen);
             if (chosen) setFocus({ bbox: chosen.bbox });
+            if (chosen) goTo("map");
           }}
           onBuilding={(building) => {
             setBuildingCode(building.code);
             if (building.center) setFocus({ center: building.center });
+            goTo("map");
           }}
         />
       </header>
-      <div className="content">
+      {page === "analysis" && <Placeholder title="Analýza oblasti" text="Souhrn, grafy a porovnání vybrané oblasti. Připravuje se." />}
+      {page === "changes" && <Placeholder title="Změny" text="Co a kde se ve zvoleném období změnilo. Připravuje se." />}
+      {page === "about" && <AboutPage range={range} />}
+      {/* the map stays mounted on other pages, so it keeps its view, date, colouring and filters */}
+      <div className="content" hidden={page !== "map"}>
         <BuildingsMap
           month={month}
           styling={styling}
@@ -150,6 +174,7 @@ export default function App() {
         )}
       </div>
       <TimeSlider
+        hidden={page !== "map"}
         timeline={timeline}
         range={range}
         position={dragged ?? last}
@@ -185,4 +210,13 @@ export default function App() {
 
 function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
+}
+
+function Placeholder({ title, text }: { title: string; text: string }) {
+  return (
+    <main className="page">
+      <h2>{title}</h2>
+      <p className="muted">{text}</p>
+    </main>
+  );
 }

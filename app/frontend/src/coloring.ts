@@ -30,7 +30,7 @@ export function classesKey(url: string): string {
   return new URLSearchParams(url.split("?")[1]).get("attribute") ?? "";
 }
 
-const PLAIN = { fill: "#9488b8", outline: "#665a8c" };
+const PLAIN_COLORS = { fill: "#9488b8", outline: "#665a8c" };
 // light to dark in even steps; the lightest is still bluer than the greys of missing values and other buildings
 const SEQUENTIAL = ["#bcd7f7", "#8ebbf0", "#5f9de6", "#3a7fd6", "#2464bd", "#184b98", "#0e3170"];
 // Every pair, the greys included, can be told apart with red-green colour blindness.
@@ -66,7 +66,7 @@ function classIndex({ attribute, breaks, classes }: Coloring): ExpressionSpecifi
 }
 
 export function colorExpression(coloring: Coloring | null, withFilters = false): string | ExpressionSpecification {
-  if (!coloring) return PLAIN.fill;
+  if (!coloring) return PLAIN_COLORS.fill;
   const colors = classColors(coloring.classes, withFilters);
   return [
     "match",
@@ -77,7 +77,7 @@ export function colorExpression(coloring: Coloring | null, withFilters = false):
 }
 
 export function outlineColor(coloring: Coloring | null): string {
-  return coloring ? "rgba(31, 41, 51, 0.5)" : PLAIN.outline;
+  return coloring ? "rgba(31, 41, 51, 0.5)" : PLAIN_COLORS.outline;
 }
 
 /** True for buildings whose class is not hidden in the legend. */
