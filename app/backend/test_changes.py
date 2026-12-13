@@ -1,5 +1,9 @@
 """Changes between snapshots for the Změny page."""
 
+import math
+
+import mapbox_vector_tile
+
 from month_counts import month_number
 
 KURIM = "municipality:583251"
@@ -64,3 +68,21 @@ def test_period_must_not_end_before_it_starts(client):
 
 def test_unknown_area_is_404(client):
     assert client.get("/api/changes/timeline", params={"area": "municipality:1"}).status_code == 404
+
+
+def test_tiles_date_the_changes_of_a_building(client):
+    # Kuřim 1146: in the registry from the first snapshot, usage and floors changed in 12/2020
+    items = get(client, "/api/changes/list", start=month_number(2020, 12), end=month_number(2020, 12), area=KURIM)["items"]
+    lng, lat = next(item["center"] for item in items if item["code"] == KURIM_1146)
+    z = 16
+    n = 2**z
+    x = int((lng + 180) / 360 * n)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    features = mapbox_vector_tile.decode(client.get(f"/api/tiles/{z}/{x}/{y}.mvt").content)["buildings"]["features"]
+    versions = sorted(
+        (f["properties"] for f in features if f["properties"]["code"] == KURIM_1146), key=lambda p: p["start_month"]
+    )
+    assert versions
+    assert {v["registered"] for v in versions} == {FIRST_SNAPSHOT}
+    assert "last_change" not in versions[0]
+    assert versions[-1]["last_change"] >= month_number(2020, 12)

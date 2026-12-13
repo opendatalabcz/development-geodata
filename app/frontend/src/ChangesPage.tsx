@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import type { ECharts } from "echarts/core";
-import Chart, { SERIES_COLORS, TEXT, type ChartOption } from "./Chart";
+import { useEffect, useMemo, useState } from "react";
+import BuildingDetail from "./BuildingDetail";
+import type { Focus } from "./BuildingsMap";
+import Chart, { TEXT, type ChartOption } from "./Chart";
+import ChangesMap, { CLASS_COLORS, type ChangeClass } from "./ChangesMap";
 import { areaName, type Area } from "./SearchBox";
 import { formatMonth, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
@@ -11,8 +13,7 @@ export interface Period {
   end: Month;
 }
 
-/** Colours of the kinds of change, the same in every view of the page. */
-export const CHANGE_COLORS = { new: SERIES_COLORS[0], removed: SERIES_COLORS[1], changed: SERIES_COLORS[2] };
+const CHANGE_COLORS = { new: CLASS_COLORS.new.fill, removed: CLASS_COLORS.removed.fill, changed: CLASS_COLORS.changed.fill };
 
 interface Timeline {
   first_month: Month;
@@ -69,10 +70,9 @@ interface Props {
   areaLoading: boolean;
   period: Period;
   onPeriod: (period: Period) => void;
-  onItem: (item: ChangeItem) => void;
 }
 
-export default function ChangesPage({ range, area, areaLoading, period, onPeriod, onItem }: Props) {
+export default function ChangesPage({ range, area, areaLoading, period, onPeriod }: Props) {
   const areaQuery = area ? `area=${area.kind}:${area.code}` : "";
   const timeline = useJson<Timeline>(areaLoading ? null : `/api/changes/timeline?${areaQuery}`);
   const query = new URLSearchParams({ start: String(period.start), end: String(period.end) });
@@ -84,85 +84,183 @@ export default function ChangesPage({ range, area, areaLoading, period, onPeriod
   const last = range.last_snapshot_month;
   const inBrno = !area || area.name === "Brno" || area.municipality === "Brno";
 
-  return (
-    <main className="page changes">
-      <h2>Změny</h2>
-      <p className="area-line">
-        <strong>{area ? areaName(area) : "Všechny obce v datech"}</strong>
-        {area && <span className="muted"> · {area.kind === "municipality" ? "obec" : "část obce"}</span>}
-      </p>
-      <p className="muted">
-        Co se v registru změnilo mezi dvěma daty: nové a zaniklé stavby a změny využití nebo počtu podlaží. Oblast
-        změníte vyhledáním v horní liště.
-      </p>
+  const [hidden, setHidden] = useState<ChangeClass[]>([]);
+  // the building whose detail is open, and the month its detail shows
+  const [selected, setSelected] = useState<{ code: number; month: Month } | null>(null);
+  const [focus, setFocus] = useState<Focus | null>(null);
+  useEffect(() => {
+    if (area) setFocus({ bbox: area.bbox });
+  }, [area?.kind, area?.code]);
 
-      <div className="period" role="group" aria-label="Období">
-        <label>
-          Od{" "}
-          <input
-            type="month"
-            min={toInput(first)}
-            max={toInput(period.end)}
-            value={toInput(period.start)}
-            onChange={(event) => {
-              const m = fromInput(event.target.value);
-              if (m !== null && m >= first && m <= period.end) onPeriod({ ...period, start: m });
-            }}
-          />
-        </label>
-        <label>
-          do{" "}
-          <input
-            type="month"
-            min={toInput(period.start)}
-            max={toInput(last)}
-            value={toInput(period.end)}
-            onChange={(event) => {
-              const m = fromInput(event.target.value);
-              if (m !== null && m >= period.start && m <= last) onPeriod({ ...period, end: m });
-            }}
-          />
-        </label>
-        <span className="presets">
-          <button onClick={() => onPeriod(defaultPeriod(range))}>posledních 12 měsíců</button>
-          <button onClick={() => onPeriod({ start: first, end: last })}>celé období</button>
+  const select = (code: number, month: Month, center?: [number, number] | null) => {
+    setSelected({ code, month });
+    if (center) setFocus({ center });
+  };
+
+  return (
+    <main className="changes-view">
+      <div className="changes-toolbar">
+        <h2>Změny</h2>
+        <span className="area-line">
+          <strong>{area ? areaName(area) : "Všechny obce v datech"}</strong>
+          {area && <span className="muted"> · {area.kind === "municipality" ? "obec" : "část obce"}</span>}
         </span>
+        <div className="period" role="group" aria-label="Období">
+          <label>
+            Od{" "}
+            <input
+              type="month"
+              min={toInput(first)}
+              max={toInput(period.end)}
+              value={toInput(period.start)}
+              onChange={(event) => {
+                const m = fromInput(event.target.value);
+                if (m !== null && m >= first && m <= period.end) onPeriod({ ...period, start: m });
+              }}
+            />
+          </label>
+          <label>
+            do{" "}
+            <input
+              type="month"
+              min={toInput(period.start)}
+              max={toInput(last)}
+              value={toInput(period.end)}
+              onChange={(event) => {
+                const m = fromInput(event.target.value);
+                if (m !== null && m >= period.start && m <= last) onPeriod({ ...period, end: m });
+              }}
+            />
+          </label>
+          <span className="presets">
+            <button onClick={() => onPeriod(defaultPeriod(range))}>posledních 12 měsíců</button>
+            <button onClick={() => onPeriod({ start: first, end: last })}>celé období</button>
+          </span>
+        </div>
       </div>
 
-      <section>
-        <h3>Nové a zaniklé stavby po měsících</h3>
-        {timeline.failed && <p className="error">Časovou osu se nepodařilo načíst.</p>}
-        {timelineCurrent ? (
-          <ChangesTimeline data={timelineCurrent} range={range} period={period} onPeriod={onPeriod} />
-        ) : (
-          !timeline.failed && <p className="muted">Načítání…</p>
-        )}
-        <p className="chart-note muted">
-          Tažením v grafu vyberete období. Změny se počítají mezi měsíčními snímky registru od{" "}
-          {formatMonth(range.first_snapshot_month, range)}, takže první měsíc se změnami je {formatMonth(first, range)}.
-          Vysoké sloupce bývají hromadné aktualizace registru, ne skutečná výstavba nebo demolice.
-          {inBrno && " Brno nemá snímek z 05/2016, jeho květnové změny jsou až v 06/2016."}
-        </p>
-      </section>
+      <div className="changes-body">
+        <div className="changes-main">
+          <ChangesMap
+            period={period}
+            hidden={hidden}
+            selectedCode={selected?.code ?? null}
+            focus={focus}
+            onSelect={(code, month) => select(code, month)}
+          >
+            <ChangesLegend
+              counts={current?.counts ?? null}
+              area={area}
+              hidden={hidden}
+              onToggle={(c) => setHidden((h) => (h.includes(c) ? h.filter((x) => x !== c) : [...h, c]))}
+            />
+          </ChangesMap>
+          <section className="changes-timeline" aria-label="Nové a zaniklé stavby po měsících">
+            <h3>Nové a zaniklé stavby po měsících</h3>
+            {timeline.failed && <p className="error">Časovou osu se nepodařilo načíst.</p>}
+            {timelineCurrent ? (
+              <ChangesTimeline data={timelineCurrent} range={range} period={period} />
+            ) : (
+              !timeline.failed && <p className="muted">Načítání…</p>
+            )}
+            <p className="chart-note muted">
+              Zvýrazněné je zvolené období. Změny se počítají mezi měsíčními snímky registru, první měsíc se změnami
+              je {formatMonth(first, range)}. Vysoké sloupce bývají hromadné aktualizace registru, ne skutečná výstavba
+              nebo demolice.
+              {inBrno && " Brno nemá snímek z 05/2016, jeho květnové změny jsou až v 06/2016."}
+            </p>
+          </section>
+        </div>
 
-      <section>
-        <h3>
-          Seznam změn{" "}
-          <span className="muted period-label">
-            {formatMonth(period.start, range)} – {formatMonth(period.end, range)}
-          </span>
-        </h3>
-        {list.failed && <p className="error">Seznam změn se nepodařilo načíst.</p>}
-        {current ? (
-          <>
-            <Totals list={current} />
-            <ChangeRows key={list.loaded!.url} first={current} url={list.loaded!.url} range={range} onItem={onItem} />
-          </>
-        ) : (
-          !list.failed && <p className="muted">Načítání…</p>
+        {selected && (
+          <BuildingDetail
+            key={selected.code}
+            code={selected.code}
+            month={selected.month}
+            range={range}
+            onGoToMonth={(month) => setSelected({ ...selected, month })}
+            onClose={() => setSelected(null)}
+          />
         )}
-      </section>
+        {/* hidden rather than unmounted, so the loaded pages and the scroll stay */}
+        <aside className="panel changes-panel" hidden={selected !== null} aria-label="Seznam změn">
+          <h3>
+            Seznam změn{" "}
+            <span className="muted period-label">
+              {formatMonth(period.start, range)} – {formatMonth(period.end, range)}
+            </span>
+          </h3>
+          {list.failed && <p className="error">Seznam změn se nepodařilo načíst.</p>}
+          {current ? (
+            <>
+              <Totals list={current} />
+              <ChangeRows
+                key={list.loaded!.url}
+                first={current}
+                url={list.loaded!.url}
+                range={range}
+                onItem={(item) => select(item.code, item.kind === "removed" ? item.month - 1 : item.month, item.center)}
+              />
+            </>
+          ) : (
+            !list.failed && <p className="muted">Načítání…</p>
+          )}
+        </aside>
+      </div>
     </main>
+  );
+}
+
+const CLASS_LABELS: Record<ChangeClass, string> = {
+  new: "nové v registru",
+  removed: "zaniklé stavby",
+  changed: "změněné stavby",
+  unchanged: "beze změny",
+};
+
+function ChangesLegend({
+  counts,
+  area,
+  hidden,
+  onToggle,
+}: {
+  counts: ChangeList["counts"] | null;
+  area: Area | null;
+  hidden: ChangeClass[];
+  onToggle: (c: ChangeClass) => void;
+}) {
+  return (
+    <div className="map-legend changes-legend">
+      <table className="legend">
+        <thead>
+          <tr>
+            <th>Změna v období</th>
+            <th>{area ? (area.kind === "municipality" ? "obec" : "část obce") : "celkem"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(Object.keys(CLASS_LABELS) as ChangeClass[]).map((c) => {
+            const off = hidden.includes(c);
+            const count = c === "unchanged" ? null : counts?.[c];
+            return (
+              <tr key={c} className={off ? "hidden" : undefined}>
+                <td>
+                  <button aria-pressed={!off} onClick={() => onToggle(c)}>
+                    <span
+                      className="swatch"
+                      style={{ background: off ? "transparent" : CLASS_COLORS[c].fill, borderColor: CLASS_COLORS[c].outline }}
+                    />
+                    {CLASS_LABELS[c]}
+                  </button>
+                </td>
+                <td>{count === undefined ? "…" : count === null ? "" : number(count)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="muted">Klik na řádek skryje nebo ukáže budovy. Budova se ukazuje v podobě na konci období.</p>
+    </div>
   );
 }
 
@@ -226,7 +324,7 @@ function ChangeRows({
       <ul className="change-list">
         {items.map((item) => (
           <li key={`${item.kind}-${item.code}-${item.month}`}>
-            <button onClick={() => onItem(item)} disabled={!item.center} title={item.center ? "Ukázat na mapě" : "Budova nemá polohu"}>
+            <button onClick={() => onItem(item)}>
               <Swatch color={CHANGE_COLORS[item.kind === "new" || item.kind === "removed" ? item.kind : "changed"]} />
               <span className="change-text">
                 <span className="change-title">{title(item)}</span>
@@ -272,59 +370,21 @@ function title(item: ChangeItem): string {
   }
 }
 
-/** Monthly bars of new buildings above the axis and removed ones below it; dragging over the chart
- * chooses the period. */
+/** Monthly bars of new buildings above the axis and removed ones below it, with the chosen period
+ * highlighted. */
 function ChangesTimeline({
   data,
   range,
   period,
-  onPeriod,
 }: {
   data: Timeline;
   range: DatasetRange;
   period: Period;
-  onPeriod: (period: Period) => void;
 }) {
-  const [drag, setDrag] = useState<[number, number] | null>(null);
   const months = data.new.map((_, i) => data.first_month + i);
   const labels = months.map((m) => formatMonth(m, range));
-  const [low, high] = drag
-    ? [Math.min(...drag), Math.max(...drag)]
-    : [period.start - data.first_month, period.end - data.first_month];
-
-  // the chart's mouse handlers are set once, so they read the latest values from refs
-  const latest = useRef({ onPeriod, first: data.first_month, count: months.length });
-  latest.current = { onPeriod, first: data.first_month, count: months.length };
-
-  const onInit = useCallback((chart: ECharts) => {
-    const zr = chart.getZr();
-    const indexAt = (x: number, y: number) => {
-      // in the grid's coordinates x is the index of the month
-      const [i] = chart.convertFromPixel({ gridIndex: 0 }, [x, y]) as number[];
-      return Math.min(Math.max(Math.round(i) || 0, 0), latest.current.count - 1);
-    };
-    let anchor: number | null = null;
-    let current = 0;
-    zr.on("mousedown", (event) => {
-      if (!chart.containPixel("grid", [event.offsetX, event.offsetY])) return;
-      anchor = current = indexAt(event.offsetX, event.offsetY);
-      setDrag([anchor, current]);
-    });
-    zr.on("mousemove", (event) => {
-      if (anchor === null) return;
-      current = indexAt(event.offsetX, event.offsetY);
-      setDrag([anchor, current]);
-    });
-    const finish = () => {
-      if (anchor === null) return;
-      const { first, onPeriod } = latest.current;
-      onPeriod({ start: first + Math.min(anchor, current), end: first + Math.max(anchor, current) });
-      anchor = null;
-      setDrag(null);
-    };
-    zr.on("mouseup", finish);
-    zr.on("globalout", finish);
-  }, []);
+  const low = period.start - data.first_month;
+  const high = period.end - data.first_month;
 
   const option = useMemo<ChartOption>(() => {
     const inPeriod = (i: number) => i >= low && i <= high;
@@ -400,47 +460,5 @@ function ChangesTimeline({
     };
   }, [data, low, high, range]);
 
-  return (
-    <div className="changes-timeline">
-      <Chart option={option} height={220} onInit={onInit} />
-      <TimelineTable data={data} />
-    </div>
-  );
-}
-
-function TimelineTable({ data }: { data: Timeline }) {
-  const years = new Map<number, [number, number, number]>();
-  data.new.forEach((_, i) => {
-    const year = Math.floor((data.first_month + i) / 12);
-    const row = years.get(year) ?? [0, 0, 0];
-    row[0] += data.new[i];
-    row[1] += data.removed[i];
-    row[2] += data.changed[i];
-    years.set(year, row);
-  });
-  return (
-    <details className="chart-table">
-      <summary>Tabulka po letech</summary>
-      <table>
-        <thead>
-          <tr>
-            <th>Rok</th>
-            <th>Nové v registru</th>
-            <th>Zaniklé</th>
-            <th>Změněné údaje</th>
-          </tr>
-        </thead>
-        <tbody>
-          {[...years].map(([year, [n, r, c]]) => (
-            <tr key={year}>
-              <th scope="row">{year}</th>
-              <td>{number(n)}</td>
-              <td>{number(r)}</td>
-              <td>{number(c)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
-  );
+  return <Chart option={option} height={150} />;
 }

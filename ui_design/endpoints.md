@@ -77,9 +77,9 @@ Změny se datují podle snapshotů registru, ne podle dokončení: nová stavba 
 v registru, zaniklá v měsíci prvního snapshotu bez ní, změněná v měsíci verze, ve které se změnil
 některý zobrazený údaj nebo geometrie (sloupec `changed`, viz [`database.md`](database.md#verze-v-historii-budovy)).
 
-### `GET /api/changes/map?from={date}&to={date}`
-
-Vrátí nové, zaniklé a změněné stavby ve zvoleném období pro zobrazení v mapě.
+Mapa změn vlastní endpoint nemá: dlaždice (`/api/tiles`) mají u každé verze `registered` (měsíc,
+kdy se budova objevila v registru) a `last_change` (měsíc poslední změny zobrazených údajů nebo
+geometrie do této verze) a třídu podle zvoleného období určí prohlížeč.
 
 ### `GET /api/changes/list?start={month}&end={month}&area={kind}:{code}&offset={n}`
 
@@ -91,10 +91,6 @@ Období se zkrátí na měsíce od prvního snapshotu + 1 do posledního.
 ### `GET /api/changes/timeline?area={kind}:{code}`
 
 Vrátí počty nových, zaniklých a změněných staveb po měsících od měsíce po prvním snapshotu.
-
-### `GET /api/changes/usage?from={date}&to={date}`
-
-Vrátí nejčastější změny využití ve zvoleném období.
 
 ### `GET /api/changes/hotspots?from={date}&to={date}`
 

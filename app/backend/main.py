@@ -14,6 +14,7 @@ from building_detail import building_detail
 from changes import change_list, timeline
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
+from month_counts import to_month
 from search import find_area, search
 from stats import construction, distributions, relation, summary
 
@@ -25,7 +26,8 @@ TILE_CACHE_SIZE = 4096  # gzipped tiles in memory; Brno and its surroundings hav
 # Every version of every building in the tile is sent. The browser decides what is shown in the
 # chosen month from start_month and end_month (end_month is missing for an open version); `removed`
 # marks the last version of a removed building, which can be shown after its end
-# (it is null, so left out, for open versions).
+# (it is null, so left out, for open versions); `registered` and `last_change` date the changes of
+# the building for the map of changes.
 TILE_ATTRIBUTES = ",\n        ".join(f"{sql} AS {name}" for name, sql in SQL_VALUES.items())
 TILE_QUERY = f"""
 WITH env AS (SELECT ST_TileEnvelope(%(z)s, %(x)s, %(y)s) AS box)
@@ -38,6 +40,11 @@ FROM (
         bv.end_month,
         bv.start_unknown,
         bv.end_reason = 'removed' AS removed,
+        -- for the map of changes: the month the building entered the registry, and the month of the
+        -- latest change of shown attributes or geometry up to this version (missing without one)
+        (SELECT {to_month("min(p.valid_from)")} FROM building_version p WHERE p.code = bv.code) AS registered,
+        (SELECT max(p.start_month) FROM building_version p
+         WHERE p.code = bv.code AND p.valid_from <= bv.valid_from AND p.changed <> '{{}}') AS last_change,
         bv.geom_kind,
         {TILE_ATTRIBUTES},
         ST_AsMVTGeom(bv.geom_3857, env.box, {TILE_EXTENT}, {TILE_BUFFER}, true) AS geom

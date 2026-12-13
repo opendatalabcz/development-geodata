@@ -201,25 +201,34 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .chart-table th[scope="row"], .chart-table thead th:first-child { text-align: left; font-weight: normal; }
 .chart-table thead th { font-weight: 600; }
 .chart-table { overflow-x: auto; }
-.page.changes { padding-left: max(1.5rem, calc((100% - 60rem) / 2)); padding-right: max(1.5rem, calc((100% - 60rem) / 2)); }
-.changes .area-line { margin: 0 0 0.25rem; font-size: 1.05rem; }
-.changes .error { padding: 0.5rem 0.75rem; background: #fee2e2; border-radius: 4px; }
-.changes .empty { padding: 1.5rem; border: 1px dashed #cbd2d9; border-radius: 6px; color: #52606d; text-align: center; }
-.period { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 1rem 0 0; font-size: 0.9rem; }
+.changes-view { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; color: #1f2933; }
+.changes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.6rem 1rem; border-bottom: 1px solid #ccc; }
+.changes-toolbar h2 { margin: 0; font-size: 1.1rem; }
+.changes-toolbar .area-line { font-size: 0.95rem; }
+.changes-view .muted { color: #66727f; }
+.changes-view .error { padding: 0.5rem 0.75rem; background: #fee2e2; border-radius: 4px; }
+.changes-view .empty { padding: 1.5rem; border: 1px dashed #cbd2d9; border-radius: 6px; color: #52606d; text-align: center; }
+.changes-body { flex: 1; min-height: 0; display: flex; }
+.changes-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.changes-panel { width: min(24rem, 45%); }
+.changes-panel[hidden] { display: none; }
+.changes-panel h3 { margin: 0 0 0.4rem; font-size: 0.95rem; }
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font-size: 0.875rem; }
 .period input { padding: 0.2rem 0.35rem; border: 1px solid #c9d0d8; border-radius: 4px; font: inherit; }
 .period .presets { display: flex; gap: 0.4rem; }
-.period button, .changes .more { padding: 0.25rem 0.6rem; border: 1px solid #c9d0d8; border-radius: 4px; background: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; }
-.changes-timeline { cursor: crosshair; user-select: none; }
-.changes-timeline .chart-table { cursor: auto; user-select: text; }
-.changes .period-label { font-weight: normal; font-size: 0.9rem; }
-.changes .totals { margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
-.changes .swatch { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.period button, .changes-view .more { padding: 0.25rem 0.6rem; border: 1px solid #c9d0d8; border-radius: 4px; background: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.changes-timeline { flex: none; padding: 0.5rem 1rem 0.4rem; border-top: 1px solid #ccc; }
+.changes-timeline h3 { margin: 0; font-size: 0.85rem; }
+.changes-view .chart-note { margin: 0.3rem 0 0; font-size: 0.78rem; }
+.changes-view .period-label { font-weight: normal; font-size: 0.85rem; }
+.changes-view .totals { margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
+.changes-view .swatch { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
+.changes-legend .swatch { width: 0.9rem; height: 0.9rem; margin-top: 0.1rem; box-sizing: border-box; border: 1px solid; }
 .change-list { margin: 0.75rem 0 0; padding: 0; list-style: none; border-top: 1px solid #eef1f4; }
 .change-list li { border-bottom: 1px solid #eef1f4; }
 .change-list button { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.45rem 0.25rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.change-list button:hover:not(:disabled) { background: #f1f5f9; }
-.change-list button:disabled { cursor: default; }
+.change-list button:hover { background: #f1f5f9; }
 .change-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.change-title { font-size: 0.92rem; }
-.change-text .muted { font-size: 0.8rem; }
+.change-title { font-size: 0.875rem; }
+.change-text .muted { font-size: 0.78rem; }
 .change-list .chevron { color: #66727f; font-size: 1.1rem; }

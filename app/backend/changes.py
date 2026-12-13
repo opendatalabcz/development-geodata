@@ -61,7 +61,9 @@ def change_list(
 ) -> dict:
     """Counts of changes in the months `start` to `end`, and one page of the listed ones from the
     newest: new and removed buildings, and changes of usage and of the number of floors from one
-    value to another (a value filled in where there was none only counts among changed buildings)."""
+    value to another (a value filled in where there was none only counts among changed buildings).
+    `counts.changed` are the buildings the map shows as changed: with a change of shown attributes or
+    geometry, and neither new nor removed in the period."""
     start, end = period(conn, start, end)
     params: dict = {"start": start, "end": end, "offset": offset, "limit": LIST_LIMIT}
     where_area = in_area(area, params)
@@ -85,9 +87,13 @@ def change_list(
         counts = {kind: 0 for kind in KINDS}
         for row in cur.execute(f"WITH {events} SELECT kind, count(*) FROM events GROUP BY kind", params):
             counts[row["kind"]] = row["count"]
+        # as on the map, a building new or removed in the period is not counted as changed
         counts["changed"] = cur.execute(
-            f"""SELECT count(DISTINCT code) FROM building_version
-                WHERE {where_area} AND changed <> '{{}}' AND start_month {in_period}""",
+            f"""SELECT count(DISTINCT code) FROM building_version v
+                WHERE {where_area} AND changed <> '{{}}' AND start_month {in_period}
+                  AND NOT EXISTS (SELECT FROM building_version p WHERE p.code = v.code AND (
+                      p.changed IS NULL AND {to_month("p.valid_from")} {in_period}
+                      OR p.end_reason = 'removed' AND p.end_month {in_period}))""",
             params,
         ).fetchone()["count"]
         rows = cur.execute(

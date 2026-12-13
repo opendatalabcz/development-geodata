@@ -12,7 +12,7 @@ import { buildTimeline, positionOf, type DatasetRange, type Month } from "./time
 import { useJson } from "./useJson";
 import AboutPage from "./AboutPage";
 import AnalysisPage from "./AnalysisPage";
-import ChangesPage, { defaultPeriod, type ChangeItem, type Period } from "./ChangesPage";
+import ChangesPage, { defaultPeriod, type Period } from "./ChangesPage";
 import { PAGES, sameArea, useAddress } from "./pages";
 
 const CUZK_CONDITIONS =
@@ -112,11 +112,6 @@ export default function App() {
     if (center) setFocus({ center });
     goTo("map");
   };
-  const showChange = (item: ChangeItem) => {
-    // a removed building is shown in its last month
-    goToMonth(item.kind === "removed" ? item.month - 1 : item.month);
-    showBuilding(item.code, item.center);
-  };
   return (
     <div className="app">
       <header className="topbar">
@@ -159,7 +154,6 @@ export default function App() {
           areaLoading={areaRef !== null && area === null}
           period={period ?? defaultPeriod(range)}
           onPeriod={setPeriod}
-          onItem={showChange}
         />
       )}
       {page === "about" && <AboutPage range={range} />}
