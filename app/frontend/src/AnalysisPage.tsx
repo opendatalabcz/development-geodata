@@ -1,4 +1,5 @@
 import ConstructionCharts, { type Construction } from "./ConstructionCharts";
+import Relations from "./Relations";
 import { areaName, type Area } from "./SearchBox";
 import { formatMonth, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
@@ -82,6 +83,7 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
         { id: "vystavba-tempo", label: "Tempo výstavby" },
       ],
     },
+    { id: "vztahy", label: "Vztahy mezi atributy" },
     { id: "uplnost", label: "Úplnost dat" },
   ];
 
@@ -141,6 +143,15 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
               <div className="charts single">
                 <ConstructionCharts data={construction.loaded.data} />
               </div>
+            ) : (
+              <p className="muted">Načítání…</p>
+            )}
+          </section>
+
+          <section id="vztahy">
+            <h3>Vztahy mezi atributy</h3>
+            {charts.loaded ? (
+              <Relations query={query} attributes={charts.loaded.data} />
             ) : (
               <p className="muted">Načítání…</p>
             )}

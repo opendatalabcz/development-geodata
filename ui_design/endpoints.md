@@ -60,9 +60,11 @@ Vrátí rozdělení všech atributů ve třídách, podle kterých se obarvuje m
 
 Vrátí data pro grafy výstavby v čase.
 
-### `GET /api/stats/relation?x={attribute}&y={attribute}`
+### `GET /api/stats/relation?month={month}&area={kind}:{code}&x={attribute}&y={attribute}`
 
-Vrátí data pro graf vztahu dvou atributů a míru jejich souvislosti.
+Vrátí počty budov v kombinacích tříd dvou atributů (třídy jako při obarvení mapy, bez „nezjištěno“,
+nevyplněných a prázdných tříd) a míru jejich souvislosti: Cramérovo V, korelační poměr η nebo
+Spearmanův ρ podle typů atributů; při méně než 30 budovách `null`.
 
 ### Úplnost dat
 

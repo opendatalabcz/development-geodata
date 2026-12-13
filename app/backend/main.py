@@ -14,7 +14,7 @@ from building_detail import building_detail
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
 from search import find_area, search
-from stats import construction, distributions, summary
+from stats import construction, distributions, relation, summary
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -215,3 +215,15 @@ def stats_distributions(month: int, area: str | None = None) -> list[dict]:
     """Distribution of every attribute among buildings valid in `month` in `area`."""
     with pool.connection() as conn:
         return distributions(conn, month, parse_area(conn, area))
+
+
+@app.get("/api/stats/relation")
+def stats_relation(month: int, x: str, y: str, area: str | None = None) -> dict:
+    """Buildings valid in `month` in `area` in the classes of two attributes, and how strongly
+    the attributes go together."""
+    check_attribute(x)
+    check_attribute(y)
+    if x == y:
+        raise HTTPException(status_code=400, detail="the attributes must differ")
+    with pool.connection() as conn:
+        return relation(conn, month, parse_area(conn, area), x, y)

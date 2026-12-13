@@ -134,7 +134,7 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .analysis .area-line { margin: 0 0 0.25rem; font-size: 1.05rem; }
 .analysis section { scroll-margin-top: 1rem; }
 .analysis .error { padding: 0.5rem 0.75rem; background: #fee2e2; border-radius: 4px; }
-.analysis-body.loading { opacity: 0.55; transition: opacity 0.2s 0.15s; }
+.analysis-body.loading, .relation .loading { opacity: 0.55; transition: opacity 0.2s 0.15s; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
 .card { padding: 0.75rem 0.9rem; border: 1px solid #e2e6ea; border-radius: 6px; background: #f8fafc; }
 .card-label { color: #52606d; font-size: 0.8rem; }
@@ -159,6 +159,27 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .chart-legend li { display: flex; align-items: center; gap: 0.35rem; }
 .chart-legend .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; }
 .completeness { max-width: 52rem; }
+.relation-controls { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; align-items: center; margin: 0.5rem 0 0.75rem; font-size: 0.85rem; }
+.relation-controls button { padding: 0.25rem 0.6rem; border: 1px solid #c9d0d8; border-radius: 4px; background: #fff; font: inherit; cursor: pointer; }
+.relation-controls button[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.relation-controls .examples { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.relation-controls .axes { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.relation-controls label { display: flex; gap: 0.4rem; align-items: center; }
+.relation-controls select { padding: 0.25rem; font: inherit; }
+.heatmap-scroll { overflow-x: auto; }
+.heatmap { border-collapse: separate; border-spacing: 2px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.heatmap thead th { max-width: 9rem; padding: 0.25rem; font-weight: 600; vertical-align: bottom; text-align: center; }
+.heatmap thead .axis-label { padding-bottom: 0.1rem; color: #66727f; font-weight: normal; }
+.heatmap thead .corner { padding-left: 0; text-align: left; }
+.heatmap thead td { padding: 0; }
+.heatmap tbody th { padding: 0 0.6rem 0 0; font-weight: normal; text-align: left; }
+.heatmap tbody th .muted { display: block; font-size: 0.75rem; }
+.heatmap td { min-width: 4.5rem; padding: 0.35rem 0.4rem; border-radius: 2px; text-align: center; }
+.heatmap td b { display: block; font-weight: 600; }
+.heatmap td span { font-size: 0.72rem; opacity: 0.8; }
+.measure { display: flex; flex-wrap: wrap; gap: 0.4rem 0.75rem; align-items: center; margin-top: 0.75rem; font-size: 0.85rem; }
+.measure-bar { width: 10rem; height: 0.6rem; border-radius: 2px; background: #e2e6ea; overflow: hidden; }
+.measure-bar span { display: block; height: 100%; background: #257de0; }
 .bars .bar-value { width: 7.5rem; padding-left: 0.5rem; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .page .chart-note { margin: 0.4rem 0 0; font-size: 0.8rem; }
 .toc { position: sticky; top: 0; flex: none; width: 12rem; margin-left: auto; padding-left: 1rem; border-left: 1px solid #e2e6ea; font-size: 0.85rem; }

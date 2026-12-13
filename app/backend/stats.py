@@ -4,9 +4,11 @@ Everything is about buildings valid in the chosen month, as on the map; building
 completion year are not counted before they appear in the registry.
 """
 
+import math
+
 import psycopg
 
-from coloring import LABELS, NUMERIC, VALID, bucket_sql, class_positions, in_area, map_classes
+from coloring import LABELS, NUMERIC, SQL_VALUES, VALID, bucket_sql, class_positions, in_area, map_classes
 
 # order of the distribution charts: the attributes people ask about first
 DISTRIBUTION_ORDER = [
@@ -214,3 +216,118 @@ def construction(conn: psycopg.Connection, month: int, area: tuple[str, int] | N
         ],
         "years": [{"year": y, "count": per_year.get(y, 0)} for y in range(FIRST_EXACT_YEAR, last_year + 1)],
     }
+
+
+# fewer buildings than this give no measure of the relation: it would mostly be chance
+MIN_RELATION_SAMPLE = 30
+
+
+def relation(conn: psycopg.Connection, month: int, area: tuple[str, int] | None, x: str, y: str) -> dict:
+    """Buildings valid in `month` that have both attributes, counted in the classes of `x` × `y`
+    as the map colours by them, with a measure of how strongly the attributes go together.
+    Values recorded as not determined are left out with the missing ones; classes nobody is in too."""
+    params: dict = {"month": month}
+    classes = {a: map_classes(conn, a) for a in (x, y)}
+    # the classes kept are those with a value: not "nevyplněno", not "nezjištěno"
+    kept = {a: [i for i, c in enumerate(classes[a]["classes"]) if c["role"] not in ("missing", "undetermined")]
+            for a in (x, y)}
+    rows = conn.execute(
+        f"""SELECT {bucket_sql(x, classes[x], params)}, {bucket_sql(y, classes[y], params)}, count(*)
+            FROM building_version WHERE {VALID} AND {in_area(area, params)} GROUP BY 1, 2""",
+        params,
+    ).fetchall()
+    total = sum(count for *_, count in rows)
+    position = {a: class_positions(classes[a]) for a in (x, y)}
+    grid = [[0] * len(classes[y]["classes"]) for _ in classes[x]["classes"]]
+    for bx, by, count in rows:
+        grid[position[x][bx]][position[y][by]] += count
+    counts = [[grid[i][j] for j in kept[y]] for i in kept[x]]
+    rows_used = [i for i, row in enumerate(counts) if sum(row)]
+    columns_used = [j for j in range(len(kept[y])) if any(row[j] for row in counts)]
+    counts = [[counts[i][j] for j in columns_used] for i in rows_used]
+    used = sum(map(sum, counts))
+
+    measure = None
+    if used >= MIN_RELATION_SAMPLE and len(rows_used) > 1 and len(columns_used) > 1:
+        if x in NUMERIC and y in NUMERIC:
+            measure = {"name": "spearman", "value": spearman(conn, month, area, x, y)}
+        elif x in NUMERIC or y in NUMERIC:
+            numeric, categorical = (x, y) if x in NUMERIC else (y, x)
+            measure = {"name": "eta", "value": correlation_ratio(conn, month, area, numeric, categorical,
+                                                                  classes[categorical], kept[categorical])}
+        else:
+            measure = {"name": "cramer_v", "value": cramers_v(counts)}
+
+    def axis(a: str, used_classes: list[int]) -> dict:
+        labels = [classes[a]["classes"][kept[a][i]]["label"] for i in used_classes]
+        return {"attribute": a, "label": LABELS[a], "numeric": a in NUMERIC, "classes": labels}
+
+    return {
+        "x": axis(x, rows_used),
+        "y": axis(y, columns_used),
+        "counts": counts,  # one row per class of x, one column per class of y
+        "total": total,
+        "used": used,
+        "measure": measure,
+        "min_sample": MIN_RELATION_SAMPLE,
+    }
+
+
+def cramers_v(counts: list[list[int]]) -> float:
+    """Cramér's V of a contingency table with no empty row or column."""
+    n = sum(map(sum, counts))
+    row_sums = [sum(row) for row in counts]
+    column_sums = [sum(column) for column in zip(*counts)]
+    chi2 = sum(
+        (counts[i][j] - row_sums[i] * column_sums[j] / n) ** 2 / (row_sums[i] * column_sums[j] / n)
+        for i in range(len(row_sums)) for j in range(len(column_sums))
+    )
+    return math.sqrt(chi2 / n / (min(len(row_sums), len(column_sums)) - 1))
+
+
+def correlation_ratio(conn: psycopg.Connection, month: int, area: tuple[str, int] | None, numeric: str,
+                      categorical: str, classes: dict, kept: list[int]) -> float:
+    """η: the share of the variance of the numeric attribute's values that lies between the classes
+    of the categorical one, square-rooted; 0 when the values do not vary."""
+    params: dict = {"month": month}
+    value = SQL_VALUES[numeric]
+    rows = conn.execute(
+        f"""SELECT {bucket_sql(categorical, classes, params)}, count(*), avg({value})::float8,
+                   coalesce(var_pop({value}), 0)::float8
+            FROM building_version WHERE {VALID} AND {in_area(area, params)} AND {value} IS NOT NULL
+            GROUP BY 1""",
+        params,
+    ).fetchall()
+    position = class_positions(classes)
+    # the rows are per code: several codes make up "ostatní"
+    codes = [(position[bucket], n, mean, variance) for bucket, n, mean, variance in rows if position[bucket] in kept]
+    n = sum(c[1] for c in codes)
+    mean = sum(c[1] * c[2] for c in codes) / n
+    total = sum(c[1] * (c[3] + (c[2] - mean) ** 2) for c in codes)
+    in_class: dict[int, list[float]] = {}
+    for i, count, code_mean, _ in codes:
+        in_class.setdefault(i, [0, 0.0])
+        in_class[i][0] += count
+        in_class[i][1] += count * code_mean
+    between = sum((sum_ / count - mean) ** 2 * count for count, sum_ in in_class.values())
+    return math.sqrt(between / total) if total else 0.0
+
+
+def spearman(conn: psycopg.Connection, month: int, area: tuple[str, int] | None, x: str, y: str) -> float:
+    """Spearman's ρ: the correlation of the ranks of the values, tied values sharing the mean of
+    their ranks; 0 when either attribute does not vary."""
+    params: dict = {"month": month}
+    vx, vy = SQL_VALUES[x], SQL_VALUES[y]
+    rho = conn.execute(
+        f"""WITH v AS (
+                SELECT {vx} AS vx, {vy} AS vy FROM building_version
+                WHERE {VALID} AND {in_area(area, params)} AND {vx} IS NOT NULL AND {vy} IS NOT NULL
+            )
+            SELECT corr(rx, ry) FROM (
+                SELECT rank() OVER (ORDER BY vx) + (count(*) OVER (PARTITION BY vx) - 1) / 2.0 AS rx,
+                       rank() OVER (ORDER BY vy) + (count(*) OVER (PARTITION BY vy) - 1) / 2.0 AS ry
+                FROM v
+            ) ranks""",
+        params,
+    ).fetchone()[0]
+    return float(rho or 0.0)
