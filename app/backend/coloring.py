@@ -6,6 +6,8 @@ in time. Categorical attributes have the most frequent values and
 that are not filled in.
 """
 
+from datetime import datetime
+
 import psycopg
 
 # attribute -> label; the keys are also the names of the attributes in map tiles
@@ -72,8 +74,21 @@ def numeric_classes(attribute: str) -> dict:
     return {"breaks": bounds[1:], "classes": [*classes, {"role": "missing", "label": "nevyplněno"}]}
 
 
+_categorical: dict[tuple[datetime, str], dict] = {}
+
+
 def categorical_classes(conn: psycopg.Connection, attribute: str) -> dict:
-    """The most frequent values are chosen from all versions, so colours do not change with time."""
+    """The most frequent values are chosen from all versions, so colours do not change with time.
+    Kept until the next import."""
+    imported_at = conn.execute("SELECT imported_at FROM dataset_info").fetchone()[0]
+    if (imported_at, attribute) not in _categorical:
+        if any(key[0] != imported_at for key in _categorical):
+            _categorical.clear()
+        _categorical[(imported_at, attribute)] = ranked_classes(conn, attribute)
+    return _categorical[(imported_at, attribute)]
+
+
+def ranked_classes(conn: psycopg.Connection, attribute: str) -> dict:
     values = conn.execute(
         f"""SELECT c.code, c.name
             FROM building_version v JOIN codelist_value c ON c.attribute = %s AND c.code = v.{attribute}
@@ -99,6 +114,25 @@ def map_classes(conn: psycopg.Connection, attribute: str) -> dict:
     return categorical_classes(conn, attribute)
 
 
+def bucket_sql(attribute: str, classes: dict, params: dict) -> str:
+    """SQL expression that class_positions() turns into the class of a version: the interval of a
+    numeric value, the code of a categorical one, NULL when the value is not filled in."""
+    if classes["breaks"]:
+        params[f"{attribute}_breaks"] = classes["breaks"]
+        return f"width_bucket({SQL_VALUES[attribute]}, %({attribute}_breaks)s::integer[])"
+    if classes["breaks"] is not None:  # a single interval
+        return f"CASE WHEN {SQL_VALUES[attribute]} IS NOT NULL THEN 0 END"
+    return SQL_VALUES[attribute]
+
+
+def class_positions(classes: dict) -> dict:
+    """Index in `classes` of each value of bucket_sql()."""
+    position = {None: len(classes["classes"]) - 1}
+    for i, c in enumerate(classes["classes"][:-1]):
+        position.update({code: i for code in c.get("codes", [i])})
+    return position
+
+
 def class_counts(
     conn: psycopg.Connection,
     month: int,
@@ -114,15 +148,7 @@ def class_counts(
     determined, 2 = no match); with filters there are counts in each state, and the counts in the
     classes of an attribute are only of the matching buildings."""
     params = {"month": month, "west": bbox[0], "south": bbox[1], "east": bbox[2], "north": bbox[3], **(state_params or {})}
-    if attribute is None:
-        bucket = "NULL::integer"
-    elif classes["breaks"]:
-        bucket = f"width_bucket({SQL_VALUES[attribute]}, %(breaks)s::integer[])"
-        params["breaks"] = classes["breaks"]
-    elif classes["breaks"] is not None:  # a single interval
-        bucket = f"CASE WHEN {SQL_VALUES[attribute]} IS NOT NULL THEN 0 END"
-    else:
-        bucket = SQL_VALUES[attribute]
+    bucket = "NULL::integer" if attribute is None else bucket_sql(attribute, classes, params)
     rows = conn.execute(
         f"""WITH view AS (
                 SELECT ST_Transform(ST_MakeEnvelope(%(west)s, %(south)s, %(east)s, %(north)s, 4326), 3857) AS box
@@ -150,9 +176,7 @@ def class_counts(
             states[row_state]["in_view"] += in_view
         result["states"] = states
     if attribute is not None:
-        position = {None: len(classes["classes"]) - 1}
-        for i, c in enumerate(classes["classes"][:-1]):
-            position.update({code: i for code in c.get("codes", [i])})
+        position = class_positions(classes)
         counts = [{"total": 0, "in_view": 0} for _ in classes["classes"]]
         for bucket_value, total, in_view, _, row_state in rows:
             if row_state != 0:

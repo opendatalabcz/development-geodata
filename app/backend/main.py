@@ -14,6 +14,7 @@ from building_detail import building_detail
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
 from search import find_area, search
+from stats import distributions, summary
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -183,3 +184,17 @@ def search_endpoint(q: str) -> dict:
     """Areas and buildings matching the text, for the search bar."""
     with pool.connection() as conn:
         return search(conn, q[:100])
+
+
+@app.get("/api/stats/summary")
+def stats_summary(month: int, area: str | None = None) -> dict:
+    """Summary cards of the analysis page: buildings valid in `month` in `area` (all data without one)."""
+    with pool.connection() as conn:
+        return summary(conn, month, parse_area(conn, area))
+
+
+@app.get("/api/stats/distributions")
+def stats_distributions(month: int, area: str | None = None) -> list[dict]:
+    """Distribution of every attribute among buildings valid in `month` in `area`."""
+    with pool.connection() as conn:
+        return distributions(conn, month, parse_area(conn, area))

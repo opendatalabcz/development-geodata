@@ -11,6 +11,7 @@ import TimeSlider from "./TimeSlider";
 import { buildTimeline, positionOf, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
 import AboutPage from "./AboutPage";
+import AnalysisPage from "./AnalysisPage";
 import { PAGES, usePage } from "./pages";
 
 const CUZK_CONDITIONS =
@@ -104,7 +105,8 @@ export default function App() {
           onArea={(chosen) => {
             setArea(chosen);
             if (chosen) setFocus({ bbox: chosen.bbox });
-            if (chosen) goTo("map");
+            // the analysis page shows the chosen area itself
+            if (chosen && page !== "analysis") goTo("map");
           }}
           onBuilding={(building) => {
             setBuildingCode(building.code);
@@ -113,7 +115,7 @@ export default function App() {
           }}
         />
       </header>
-      {page === "analysis" && <Placeholder title="Analýza oblasti" text="Souhrn, grafy a porovnání vybrané oblasti. Připravuje se." />}
+      {page === "analysis" && month !== undefined && <AnalysisPage month={month} range={range} area={area} />}
       {page === "changes" && <Placeholder title="Změny" text="Co a kde se ve zvoleném období změnilo. Připravuje se." />}
       {page === "about" && <AboutPage range={range} />}
       {/* the map stays mounted on other pages, so it keeps its view, date, colouring and filters */}
@@ -174,7 +176,7 @@ export default function App() {
         )}
       </div>
       <TimeSlider
-        hidden={page !== "map"}
+        hidden={page !== "map" && !(page === "analysis" && area)}
         timeline={timeline}
         range={range}
         position={dragged ?? last}

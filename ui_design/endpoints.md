@@ -47,13 +47,14 @@ Vrátí vše pro detail budovy: všechny verze, jejich atributy, změny mezi nim
 
 ## Analýza oblasti (S3)
 
-### `GET /api/stats/summary`
+### `GET /api/stats/summary?month={month}&area={kind}:{code}`
 
-Vrátí hodnoty pro souhrnné karty.
+Vrátí hodnoty pro souhrnné karty k danému měsíci a pro stejný měsíc o rok dříve. Bez `area` je to
+celá datová sada.
 
-### `GET /api/stats/distribution?attribute={attribute}`
+### `GET /api/stats/distributions?month={month}&area={kind}:{code}`
 
-Vrátí rozdělení jednoho atributu, volitelně i pro porovnávanou oblast.
+Vrátí rozdělení všech atributů ve třídách, podle kterých se obarvuje mapa, a počet budov bez hodnoty.
 
 ### `GET /api/stats/construction`
 
