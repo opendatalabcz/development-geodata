@@ -105,15 +105,15 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
   return (
     <main className="page analysis">
       <div className="analysis-main">
-        <h2>Analýza oblasti</h2>
         <p className="area-line">
           <strong>{areaName(area)}</strong>
           <span className="muted"> · {area.kind === "municipality" ? "obec" : "část obce"}</span>
           <span className="muted"> · k datu {formatMonth(month, range)}</span>
         </p>
         <p className="muted">
-          Oblast změníte vyhledáním v horní liště, datum posuvníkem dole. Počítají se budovy platné k vybranému
-          datu.
+          Analyzovanou oblast lze vybrat vyhledáním v horní liště, datum posuvníkem dole.
+          <br />
+          Počítají se budovy platné k vybranému datu.
         </p>
         {failed && <p className="error">Statistiky se nepodařilo načíst.</p>}
 
