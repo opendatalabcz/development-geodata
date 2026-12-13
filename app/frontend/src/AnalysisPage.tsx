@@ -82,6 +82,7 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
         { id: "vystavba-tempo", label: "Tempo výstavby" },
       ],
     },
+    { id: "uplnost", label: "Úplnost dat" },
   ];
 
   if (!area) {
@@ -143,6 +144,11 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
             ) : (
               <p className="muted">Načítání…</p>
             )}
+          </section>
+
+          <section id="uplnost">
+            <h3>Úplnost dat</h3>
+            {charts.loaded ? <CompletenessChart charts={charts.loaded.data} /> : <p className="muted">Načítání…</p>}
           </section>
         </div>
       </div>
@@ -307,6 +313,93 @@ function DistributionChart({ chart }: { chart: Distribution }) {
       <p className="muted chart-note">
         Vyplněno: {number(known)} z {number(total)} budov ({percent(known, total)}), {number(chart.missing)} nevyplněno.
       </p>
+    </figure>
+  );
+}
+
+const COMPLETENESS_PARTS = [
+  { key: "known", label: "vyplněno", className: "part-known" },
+  { key: "undetermined", label: "uvedeno jako nezjištěno", className: "part-undetermined" },
+  { key: "missing", label: "nevyplněno", className: "part-missing" },
+] as const;
+
+/** For every attribute, how many buildings have a value, how many have one saying it is not known
+ * (such as "nezjištěno") and how many have none; the best filled attributes first. */
+function CompletenessChart({ charts }: { charts: Distribution[] }) {
+  const rows = charts
+    .map((chart) => {
+      const undetermined = chart.classes.filter((c) => c.role === "undetermined").reduce((sum, c) => sum + c.count, 0);
+      const known = chart.classes.reduce((sum, c) => sum + c.count, 0) - undetermined;
+      return { attribute: chart.attribute, label: chart.label, known, undetermined, missing: chart.missing, total: known + undetermined + chart.missing };
+    })
+    .sort((a, b) => b.known / (b.total || 1) - a.known / (a.total || 1));
+  const parts = COMPLETENESS_PARTS.filter((part) => part.key !== "undetermined" || rows.some((r) => r.undetermined > 0));
+  return (
+    <figure className="chart completeness" id="uplnost-graf">
+      <figcaption>Vyplněnost atributů</figcaption>
+      <ul className="chart-legend">
+        {parts.map((part) => (
+          <li key={part.key}>
+            <span className={`swatch ${part.className}`} />
+            {part.label}
+          </li>
+        ))}
+      </ul>
+      <table className="bars">
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.attribute}>
+              <th scope="row">{row.label}</th>
+              <td className="bar-cell">
+                <span className="stacked-bar">
+                  {parts.map(
+                    (part) =>
+                      row[part.key] > 0 && (
+                        <span
+                          key={part.key}
+                          className={part.className}
+                          // grows by its count, so the 2px gaps do not push the bar past its cell
+                          style={{ flex: `${row[part.key]} 1 0` }}
+                          title={`${row.label} – ${part.label}: ${percent(row[part.key], row.total)} (${number(row[part.key])})`}
+                        />
+                      ),
+                  )}
+                </span>
+              </td>
+              <td className="bar-value">
+                {percent(row.known, row.total)} <span className="muted">({number(row.known)})</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <details className="chart-table">
+        <summary>Tabulka</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Atribut</th>
+              {parts.map((part) => (
+                <th key={part.key} scope="col">
+                  {part.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.attribute}>
+                <th scope="row">{row.label}</th>
+                {parts.map((part) => (
+                  <td key={part.key}>
+                    {percent(row[part.key], row.total)} ({number(row[part.key])})
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </figure>
   );
 }

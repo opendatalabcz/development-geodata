@@ -64,9 +64,10 @@ Vrátí data pro grafy výstavby v čase.
 
 Vrátí data pro graf vztahu dvou atributů a míru jejich souvislosti.
 
-### `GET /api/stats/completeness`
+### Úplnost dat
 
-Vrátí podíl známých hodnot pro každý atribut.
+Vlastní endpoint nemá: podíl vyplněných, nezjištěných a nevyplněných hodnot každého atributu se
+počítá z tříd a `missing` v `/api/stats/distributions`.
 
 ## Změny (S5)
 

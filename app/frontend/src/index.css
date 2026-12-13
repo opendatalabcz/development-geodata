@@ -150,6 +150,15 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .bars .bar-cell { padding: 0.15rem 0; }
 .bars .bar { display: block; height: 0.85rem; min-width: 1px; border-radius: 2px; background: #60a5fa; }
 .bars .bar-rest { background: #b8c0c8; }
+.stacked-bar { display: flex; gap: 2px; height: 0.85rem; }
+.stacked-bar > span { min-width: 2px; border-radius: 2px; }
+.part-known { background: #257de0; }
+.part-undetermined { background: #f47230; }
+.part-missing { background: #b8c0c8; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.5rem 0; padding: 0; list-style: none; font-size: 0.8rem; }
+.chart-legend li { display: flex; align-items: center; gap: 0.35rem; }
+.chart-legend .swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 2px; }
+.completeness { max-width: 52rem; }
 .bars .bar-value { width: 7.5rem; padding-left: 0.5rem; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 .page .chart-note { margin: 0.4rem 0 0; font-size: 0.8rem; }
 .toc { position: sticky; top: 0; flex: none; width: 12rem; margin-left: auto; padding-left: 1rem; border-left: 1px solid #e2e6ea; font-size: 0.85rem; }
@@ -168,7 +177,8 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .chart-table { margin-top: 0.5rem; font-size: 0.8rem; }
 .chart-table summary { color: #1d4ed8; cursor: pointer; }
 .chart-table table { margin-top: 0.4rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.chart-table th, .chart-table td { padding: 0.15rem 0.6rem 0.15rem 0; border-bottom: 1px solid #eef1f4; text-align: right; white-space: nowrap; }
+/* wide gaps so neighbouring numbers do not run together */
+.chart-table th, .chart-table td { padding: 0.25rem 1.5rem 0.25rem 0; border-bottom: 1px solid #eef1f4; text-align: right; white-space: nowrap; }
 .chart-table th[scope="row"], .chart-table thead th:first-child { text-align: left; font-weight: normal; }
 .chart-table thead th { font-weight: 600; }
 .chart-table { overflow-x: auto; }
