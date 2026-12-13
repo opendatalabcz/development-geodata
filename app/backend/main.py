@@ -14,7 +14,7 @@ from building_detail import building_detail
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
 from search import find_area, search
-from stats import distributions, summary
+from stats import construction, distributions, summary
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://ruian:ruian@127.0.0.1:5433/ruian")
 TILE_EXTENT = 4096
@@ -177,6 +177,13 @@ def parse_area(conn, area: str | None) -> tuple[str, int] | None:
     if not code.isdigit() or find_area(conn, kind, int(code)) is None:
         raise HTTPException(status_code=404, detail="unknown area")
     return kind, int(code)
+
+
+@app.get("/api/stats/construction")
+def stats_construction(month: int, area: str | None = None) -> dict:
+    """Buildings valid in `month` in `area` by year and period of completion."""
+    with pool.connection() as conn:
+        return construction(conn, month, parse_area(conn, area))
 
 
 @app.get("/api/areas/{kind}/{code}")

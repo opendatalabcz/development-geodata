@@ -64,3 +64,11 @@ def test_interval_labels():
 
 def test_unknown_attribute_is_404(client):
     assert client.get("/api/map/classes", params={"attribute": "code"}).status_code == 404
+
+
+def test_completion_years_end_with_the_registry_periods(client):
+    # dates of 31 Dec 1945, 1960, 1980 and 2000 stand for periods ending with that year
+    classes = client.get("/api/map/classes", params={"attribute": "completion_year"}).json()
+    assert [c["label"] for c in classes["classes"]] == [
+        "do 1945", "1946–1960", "1961–1980", "1981–2000", "2001–2010", "2011–2020", "2021+", "nevyplněno",
+    ]

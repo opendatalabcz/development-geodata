@@ -161,3 +161,14 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .toc a:hover { text-decoration: underline; }
 @media (max-width: 1000px) { .toc { display: none; } }
 .analysis .empty { margin-top: 2rem; padding: 2rem; border: 1px dashed #cbd2d9; border-radius: 6px; color: #52606d; text-align: center; }
+.charts.single { grid-template-columns: 1fr; }
+/* a chart has a fixed pixel width until it is resized; without this its box could not get narrower */
+.chart { min-width: 0; }
+.chart .chart-note { margin: 0 0 0.5rem; }
+.chart-table { margin-top: 0.5rem; font-size: 0.8rem; }
+.chart-table summary { color: #1d4ed8; cursor: pointer; }
+.chart-table table { margin-top: 0.4rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { padding: 0.15rem 0.6rem 0.15rem 0; border-bottom: 1px solid #eef1f4; text-align: right; white-space: nowrap; }
+.chart-table th[scope="row"], .chart-table thead th:first-child { text-align: left; font-weight: normal; }
+.chart-table thead th { font-weight: 600; }
+.chart-table { overflow-x: auto; }

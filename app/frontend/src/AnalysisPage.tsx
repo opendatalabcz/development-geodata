@@ -1,3 +1,4 @@
+import ConstructionCharts, { type Construction } from "./ConstructionCharts";
 import { areaName, type Area } from "./SearchBox";
 import { formatMonth, type DatasetRange, type Month } from "./timeline";
 import { useJson } from "./useJson";
@@ -60,8 +61,10 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
   // nothing is computed until an area is chosen
   const summary = useJson<Summary>(area && `/api/stats/summary?${query}`);
   const charts = useJson<Distribution[]>(area && `/api/stats/distributions?${query}`);
+  const construction = useJson<Construction>(area && `/api/stats/construction?${query}`);
   const current = `?${query}`;
-  const loading = !summary.loaded?.url.endsWith(current) || !charts.loaded?.url.endsWith(current);
+  const loading = [summary, charts, construction].some((r) => !r.loaded?.url.endsWith(current));
+  const failed = summary.failed || charts.failed || construction.failed;
 
   const sections = [
     { id: "souhrn", label: "Souhrn" },
@@ -69,6 +72,15 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
       id: "rozdeleni",
       label: "Rozdělení atributů",
       children: (charts.loaded?.data ?? []).map((c) => ({ id: `rozdeleni-${c.attribute}`, label: c.label })),
+    },
+    {
+      id: "vystavba",
+      label: "Výstavba v čase",
+      children: [
+        { id: "vystavba-vyuziti", label: "Vývoj způsobů využití" },
+        { id: "vystavba-konstrukce", label: "Konstrukce podle období" },
+        { id: "vystavba-tempo", label: "Tempo výstavby" },
+      ],
     },
   ];
 
@@ -100,7 +112,7 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
           Oblast změníte vyhledáním v horní liště, datum posuvníkem dole. Počítají se budovy platné k vybranému
           datu.
         </p>
-        {(summary.failed || charts.failed) && <p className="error">Statistiky se nepodařilo načíst.</p>}
+        {failed && <p className="error">Statistiky se nepodařilo načíst.</p>}
 
         <div className={loading ? "analysis-body loading" : "analysis-body"} aria-busy={loading}>
           <section id="souhrn">
@@ -116,6 +128,17 @@ export default function AnalysisPage({ month, range, area, areaLoading }: Props)
                 {charts.loaded.data.map((chart) => (
                   <DistributionChart key={chart.attribute} chart={chart} />
                 ))}
+              </div>
+            ) : (
+              <p className="muted">Načítání…</p>
+            )}
+          </section>
+
+          <section id="vystavba">
+            <h3>Výstavba v čase</h3>
+            {construction.loaded ? (
+              <div className="charts single">
+                <ConstructionCharts data={construction.loaded.data} />
               </div>
             ) : (
               <p className="muted">Načítání…</p>

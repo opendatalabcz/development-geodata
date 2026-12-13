@@ -125,3 +125,92 @@ def distributions(conn: psycopg.Connection, month: int, area: tuple[str, int] | 
         }
         for attribute in DISTRIBUTION_ORDER
     ]
+
+
+# Completion dates on 31 December of these years stand for the registry's older periods of
+# completion ("do 1919", "1920–1945", …), not for the year. Single years are only known from 2001.
+FIRST_EXACT_YEAR = 2001
+PERIODS = [  # lower bound, label; buildings dated 31 Dec 1945 belong to 1920–1945, and so on
+    (None, "do 1919"),
+    (1920, "1920–45"),
+    (1946, "1946–60"),
+    (1961, "1961–70"),
+    (1971, "1971–80"),
+    (1981, "1981–90"),
+    (1991, "1991–2000"),
+    (2001, "2001–10"),
+    (2011, "2011–20"),
+    (2021, "od 2021"),
+]
+USAGE_GROUPS = {  # codes of usage_type_code, the most frequent ones; the rest is "ostatní"
+    "rodinný dům": [7],
+    "bytový dům": [6],
+    "garáž": [18],
+    "rodinná rekreace": [8],
+    "výroba a sklad": [12],
+}
+MATERIAL_GROUPS = {  # codes of construction_type_code
+    "zdivo (cihly, kámen)": [1, 2, 3, 5, 10],
+    "stěnové panely": [4, 41, 42, 43],
+    "dřevo": [6, 61, 62, 63, 64, 65, 66],
+    "monolit": [11],
+    "jiné": [7],
+    "nezjištěno": [8, 9],
+}
+
+
+def group_sql(column: str, groups: dict[str, list[int]], rest: int) -> str:
+    """SQL expression giving the index of the group of `column`'s code; `rest` is the index for
+    every other code and for no code."""
+    cases = " ".join(f"WHEN {column} = ANY(ARRAY{codes}) THEN {i}" for i, codes in enumerate(groups.values()))
+    return f"CASE {cases} ELSE {rest} END"
+
+
+def construction(conn: psycopg.Connection, month: int, area: tuple[str, int] | None) -> dict:
+    """Buildings valid in `month` by their period of completion, split by usage and by the material
+    of construction, and their number per year of completion from 2001."""
+    params: dict = {"month": month, "first_year": FIRST_EXACT_YEAR,
+                    "period_bounds": [low for low, _ in PERIODS[1:]]}
+    where = f"{VALID} AND {in_area(area, params)}"
+    year = "EXTRACT(YEAR FROM completion_date)::integer"
+    period = f"width_bucket({year}, %(period_bounds)s::integer[])"
+    total, with_year = conn.execute(
+        f"SELECT count(*), count(completion_date) FROM building_version WHERE {where}", params
+    ).fetchone()
+
+    def by_period(column: str, groups: dict[str, list[int]], rest: int, condition: str) -> list[list[int]]:
+        rows = conn.execute(
+            f"""SELECT {period}, {group_sql(column, groups, rest)}, count(*) FROM building_version
+                WHERE {where} AND completion_date IS NOT NULL {condition} GROUP BY 1, 2""",
+            params,
+        ).fetchall()
+        counts = [[0] * max(len(groups), rest + 1) for _ in PERIODS]
+        for i, group, count in rows:
+            counts[i][group] += count
+        return counts
+
+    usage_labels = [*USAGE_GROUPS, "ostatní"]
+    usage = by_period("usage_type_code", USAGE_GROUPS, len(USAGE_GROUPS), "")
+    material = by_period("construction_type_code", MATERIAL_GROUPS, list(MATERIAL_GROUPS).index("jiné"),
+                         "AND construction_type_code IS NOT NULL")
+
+    last_year = month // 12
+    per_year = dict(conn.execute(
+        f"""SELECT {year}, count(*) FROM building_version
+            WHERE {where} AND {year} >= %(first_year)s GROUP BY 1""",
+        params,
+    ).fetchall())
+
+    return {
+        "total": total,
+        "with_year": with_year,
+        # "ostatní" also has the buildings whose usage is not filled in
+        "usage_groups": usage_labels,
+        "material_groups": list(MATERIAL_GROUPS),
+        # periods that start after the chosen month are left out
+        "periods": [
+            {"label": label, "usage": usage[i], "material": material[i]}
+            for i, (low, label) in enumerate(PERIODS) if low is None or low <= last_year
+        ],
+        "years": [{"year": y, "count": per_year.get(y, 0)} for y in range(FIRST_EXACT_YEAR, last_year + 1)],
+    }

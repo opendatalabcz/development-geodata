@@ -40,7 +40,9 @@ FIXED_BOUNDS = {
     "floor_count": [0, 2, 3, 4, 5, 7, 10],
     "unit_count": [0, 1, 2, 3, 6, 21, 51],
     "built_up_area": [0, 20, 50, 100, 150, 300, 1000],
-    "completion_year": [None, 1945, 1960, 1980, 2000, 2010, 2020],
+    # ends of the registry's older periods of completion: their buildings are dated 31 December of
+    # 1919, 1945, 1960, 1970, 1980, 1990 or 2000, so each of those years must end a class
+    "completion_year": [None, 1946, 1961, 1981, 2001, 2011, 2021],
 }
 TOP_VALUES = 6  # more colours cannot be told apart on a map by people with colour blindness
 UNDETERMINED = ("Nezjištěno", "Nedefinováno")

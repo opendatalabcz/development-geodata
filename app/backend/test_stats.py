@@ -61,3 +61,31 @@ def test_distributions_add_up_to_the_count(client, area):
 
 def test_unknown_area_is_404(client):
     assert client.get("/api/stats/summary", params={"month": LAST, "area": "municipality:1"}).status_code == 404
+
+
+def test_construction_years_start_with_the_first_exact_year(client):
+    result = get(client, "/api/stats/construction", month=LAST, area=KURIM)
+    assert [y["year"] for y in result["years"]] == list(range(2001, 2027))
+    early = get(client, "/api/stats/construction", month=month_number(2010, 5), area=KURIM)
+    assert early["years"][-1]["year"] == 2010
+
+
+def test_construction_periods_count_buildings_with_a_year(client):
+    result = get(client, "/api/stats/construction", month=LAST, area=KURIM)
+    periods = result["periods"]
+    assert [p["label"] for p in periods][-3:] == ["2001–10", "2011–20", "od 2021"]
+    # usage counts every building with a year, material only those with a construction code too
+    assert sum(sum(p["usage"]) for p in periods) == result["with_year"] <= result["total"] == 3668
+    assert 0 < sum(sum(p["material"]) for p in periods) <= result["with_year"]
+    assert periods[1]["label"] == "1920–45" and sum(periods[1]["usage"]) > 100
+    assert len(result["usage_groups"]) == 6 and result["usage_groups"][-1] == "ostatní"
+    assert all(len(p["usage"]) == 6 and len(p["material"]) == len(result["material_groups"]) for p in periods)
+    # the period 2001–10 holds the same buildings as its single years
+    in_years = sum(y["count"] for y in result["years"] if y["year"] <= 2010)
+    assert sum(periods[-3]["usage"]) == in_years
+
+
+def test_construction_leaves_out_periods_after_the_month(client):
+    early = get(client, "/api/stats/construction", month=month_number(1975, 6), area=KURIM)
+    assert early["periods"][-1]["label"] == "1971–80"
+    assert early["years"] == []
