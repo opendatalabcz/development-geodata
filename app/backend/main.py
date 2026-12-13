@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from psycopg_pool import ConnectionPool
 
 from building_detail import building_detail
-from changes import change_list, timeline
+from changes import CLASSES, change_list, timeline
 from coloring import LABELS, NUMERIC, SQL_VALUES, class_counts, map_classes
 from filters import FilterError, filter_options, parse_filters, state_sql
 from month_counts import to_month
@@ -245,9 +245,13 @@ def changes_timeline(area: str | None = None) -> dict:
 
 
 @app.get("/api/changes/list")
-def changes_list(start: int, end: int, area: str | None = None, offset: int = 0) -> dict:
-    """Counts of changes in `area` in the months `start` to `end`, and one page of them from the newest."""
+def changes_list(start: int, end: int, area: str | None = None, classes: str | None = None, offset: int = 0) -> dict:
+    """Counts of changes in `area` in the months `start` to `end`, and one page of them from the newest;
+    `classes` of the map (comma separated, all without it) chooses which are listed."""
     if start > end:
         raise HTTPException(status_code=400, detail="the period ends before it starts")
+    chosen = None if classes is None else [c for c in classes.split(",") if c]
+    if chosen is not None and not set(chosen) <= set(CLASSES):
+        raise HTTPException(status_code=422, detail="unknown class of change")
     with pool.connection() as conn:
-        return change_list(conn, start, end, parse_area(conn, area), max(offset, 0))
+        return change_list(conn, start, end, parse_area(conn, area), chosen, max(offset, 0))

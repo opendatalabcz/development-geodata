@@ -9,13 +9,32 @@ The first snapshot has nothing to compare with, so changes start in the month af
 import psycopg
 from psycopg.rows import dict_row
 
+from building_detail import ATTRIBUTES, CODED_ATTRIBUTES
 from coloring import in_area
 from month_counts import to_month
 
 REGISTERED = to_month("valid_from")
 LIST_LIMIT = 100
-# what the list shows, in this order within a month
-KINDS = ("new", "removed", "usage", "floors")
+ARRAY_ATTRIBUTES = ("house_numbers", "parcel_ids")
+# what the list shows, in this order within a month: new and removed buildings, then a change of one
+# attribute or of the geometry (named as in `changed`)
+KINDS = ("new", "removed", *ATTRIBUTES, "geometry")
+# classes of the map that have rows in the list
+CLASSES = ("new", "removed", "changed")
+
+
+def as_text(version: str, attribute: str) -> str:
+    """SQL for the value of an attribute of a version as text; lists sorted and joined."""
+    if attribute in ARRAY_ATTRIBUTES:
+        return f"(SELECT string_agg(x, ', ' ORDER BY x) FROM unnest({version}.{attribute}) x)"
+    return f"{version}.{attribute}::text"
+
+
+# before and after of every attribute and of the kind of geometry
+COMPARED = ",\n".join(
+    [f"('{a}', {as_text('p', a)}, {as_text('v', a)})" for a in ATTRIBUTES]
+    + ["('geometry', p.geom_kind, v.geom_kind)"]
+)
 
 
 def snapshot_months(conn: psycopg.Connection) -> tuple[int, int]:
@@ -57,43 +76,49 @@ def period(conn: psycopg.Connection, start: int, end: int) -> tuple[int, int]:
 
 
 def change_list(
-    conn: psycopg.Connection, start: int, end: int, area: tuple[str, int] | None, offset: int = 0
+    conn: psycopg.Connection,
+    start: int,
+    end: int,
+    area: tuple[str, int] | None,
+    classes: list[str] | None = None,
+    offset: int = 0,
 ) -> dict:
-    """Counts of changes in the months `start` to `end`, and one page of the listed ones from the
-    newest: new and removed buildings, and changes of usage and of the number of floors from one
-    value to another (a value filled in where there was none only counts among changed buildings).
-    `counts.changed` are the buildings the map shows as changed: with a change of shown attributes or
-    geometry, and neither new nor removed in the period."""
+    """Changes in the months `start` to `end` in the classes of the map, and one page of those in
+    `classes` (all without it) from the newest. A new or removed building is one row; a changed
+    building has a row for each attribute in which one value replaced another, and one for a change of
+    its geometry. As on the map, a building new or removed in the period is not changed in it, and a
+    value filled in where there was none, or taken away, makes a building changed but is not listed.
+    `counts` has the rows of each class and `changed` the buildings the map shows as changed."""
     start, end = period(conn, start, end)
-    params: dict = {"start": start, "end": end, "offset": offset, "limit": LIST_LIMIT}
+    params: dict = {"start": start, "end": end, "offset": offset, "limit": LIST_LIMIT, "order": list(KINDS)}
+    params["classes"] = list(classes) if classes is not None else list(CLASSES)
     where_area = in_area(area, params)
     in_period = "BETWEEN %(start)s AND %(end)s"
-    # one row per listed change; a version that changes usage and floors gives two rows
+    # buildings the map shows as changed, not new or removed
+    only_changed = f"""NOT EXISTS (SELECT FROM building_version o WHERE o.code = v.code AND (
+        o.changed IS NULL AND {to_month("o.valid_from")} {in_period}
+        OR o.end_reason = 'removed' AND o.end_month {in_period}))"""
+    # one row per listed change; a version that changes two attributes gives two rows
     events = f"""events AS (
-        SELECT 'new' AS kind, {REGISTERED} AS month, id, NULL::integer AS before, NULL::integer AS after
+        SELECT 'new' AS class, 'new' AS kind, {REGISTERED} AS month, id, NULL AS before, NULL AS after
         FROM building_version WHERE {where_area} AND changed IS NULL AND {REGISTERED} {in_period}
         UNION ALL
-        SELECT 'removed', end_month, id, NULL, NULL
+        SELECT 'removed', 'removed', end_month, id, NULL, NULL
         FROM building_version WHERE {where_area} AND end_reason = 'removed' AND end_month {in_period}
         UNION ALL
-        SELECT c.kind, v.start_month, v.id, c.before, c.after
-        FROM (SELECT * FROM building_version
-              WHERE {where_area} AND changed <> '{{}}' AND start_month {in_period}) v
+        SELECT 'changed', c.kind, v.start_month, v.id, c.before, c.after
+        FROM (SELECT * FROM building_version v
+              WHERE {where_area} AND changed <> '{{}}' AND start_month {in_period} AND {only_changed}) v
         JOIN building_version p ON p.code = v.code AND p.valid_to = v.valid_from,
-        LATERAL (VALUES ('usage', p.usage_type_code::integer, v.usage_type_code::integer),
-                        ('floors', p.floor_count, v.floor_count)) c (kind, before, after)
-        WHERE c.before <> c.after)"""
+        LATERAL (VALUES {COMPARED}) c (kind, before, after)
+        WHERE c.kind = ANY (v.changed) AND c.before IS NOT NULL AND c.after IS NOT NULL)"""
     with conn.cursor(row_factory=dict_row) as cur:
-        counts = {kind: 0 for kind in KINDS}
-        for row in cur.execute(f"WITH {events} SELECT kind, count(*) FROM events GROUP BY kind", params):
-            counts[row["kind"]] = row["count"]
-        # as on the map, a building new or removed in the period is not counted as changed
-        counts["changed"] = cur.execute(
+        counts = {c: 0 for c in CLASSES}
+        for row in cur.execute(f"WITH {events} SELECT class, count(*) FROM events GROUP BY class", params):
+            counts[row["class"]] = row["count"]
+        changed = cur.execute(
             f"""SELECT count(DISTINCT code) FROM building_version v
-                WHERE {where_area} AND changed <> '{{}}' AND start_month {in_period}
-                  AND NOT EXISTS (SELECT FROM building_version p WHERE p.code = v.code AND (
-                      p.changed IS NULL AND {to_month("p.valid_from")} {in_period}
-                      OR p.end_reason = 'removed' AND p.end_month {in_period}))""",
+                WHERE {where_area} AND changed <> '{{}}' AND start_month {in_period} AND {only_changed}""",
             params,
         ).fetchone()["count"]
         rows = cur.execute(
@@ -103,16 +128,27 @@ def change_list(
                 FROM events e
                 JOIN building_version v ON v.id = e.id
                 LEFT JOIN LATERAL ST_Transform(ST_PointOnSurface(v.geom_3857), 4326) c ON true
-                ORDER BY e.month DESC, array_position(%(kinds)s, e.kind), v.code
+                WHERE e.class = ANY (%(classes)s)
+                ORDER BY e.month DESC, array_position(%(order)s, e.kind), v.code
                 OFFSET %(offset)s LIMIT %(limit)s""",
-            {**params, "kinds": list(KINDS)},
+            params,
         ).fetchall()
         names = {
-            row["code"]: row["name"]
-            for row in cur.execute("SELECT code, name FROM codelist_value WHERE attribute = 'usage_type_code'")
+            (row["attribute"], row["code"]): row["name"]
+            for row in cur.execute("SELECT attribute, code, name FROM codelist_value")
         }
 
-    usage_name = lambda code: None if code is None else names.get(code, f"kód {code}")
+    def value(attribute: str, text: str | None):
+        if text is None:
+            return None
+        if attribute in CODED_ATTRIBUTES:
+            return names.get((attribute, int(text)), f"kód {text}")
+        if attribute in ("floor_count", "unit_count"):
+            return int(text)
+        if attribute == "built_up_area":
+            return float(text)
+        return text
+
     items = []
     for row in rows:
         item = {
@@ -120,13 +156,11 @@ def change_list(
             "month": row["month"],
             "code": row["code"],
             "house_numbers": sorted(row["house_numbers"] or []),
-            "usage": usage_name(row["usage"]),
+            "usage": value("usage_type_code", None if row["usage"] is None else str(row["usage"])),
             "center": [row["lng"], row["lat"]] if row["lng"] is not None else None,
         }
-        if row["kind"] == "usage":
-            item["before"], item["after"] = usage_name(row["before"]), usage_name(row["after"])
-        elif row["kind"] == "floors":
-            item["before"], item["after"] = row["before"], row["after"]
+        if row["kind"] not in ("new", "removed"):
+            item["before"], item["after"] = value(row["kind"], row["before"]), value(row["kind"], row["after"])
         items.append(item)
-    listed = sum(counts[kind] for kind in KINDS)
-    return {"from": start, "to": end, "counts": counts, "listed": listed, "offset": offset, "items": items}
+    listed = sum(counts[c] for c in params["classes"])
+    return {"from": start, "to": end, "counts": counts, "changed": changed, "listed": listed, "offset": offset, "items": items}

@@ -203,7 +203,6 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .chart-table { overflow-x: auto; }
 .changes-view { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; color: #1f2933; }
 .changes-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.6rem 1rem; border-bottom: 1px solid #ccc; }
-.changes-toolbar h2 { margin: 0; font-size: 1.1rem; }
 .changes-toolbar .area-line { font-size: 0.95rem; }
 .changes-view .muted { color: #66727f; }
 .changes-view .error { padding: 0.5rem 0.75rem; background: #fee2e2; border-radius: 4px; }
@@ -214,14 +213,13 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .changes-panel[hidden] { display: none; }
 .changes-panel h3 { margin: 0 0 0.4rem; font-size: 0.95rem; }
 .period { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; font-size: 0.875rem; }
-.period input { padding: 0.2rem 0.35rem; border: 1px solid #c9d0d8; border-radius: 4px; font: inherit; }
-.period .presets { display: flex; gap: 0.4rem; }
-.period button, .changes-view .more { padding: 0.25rem 0.6rem; border: 1px solid #c9d0d8; border-radius: 4px; background: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.month-choice { display: flex; align-items: center; gap: 0.35rem; }
+.month-choice select { padding: 0.2rem 0.3rem; border: 1px solid #c9d0d8; border-radius: 4px; background: #fff; font: inherit; }
+.changes-view .more { padding: 0.25rem 0.6rem; border: 1px solid #c9d0d8; border-radius: 4px; background: #fff; font: inherit; font-size: 0.85rem; cursor: pointer; }
 .changes-timeline { flex: none; padding: 0.5rem 1rem 0.4rem; border-top: 1px solid #ccc; }
 .changes-timeline h3 { margin: 0; font-size: 0.85rem; }
 .changes-view .chart-note { margin: 0.3rem 0 0; font-size: 0.78rem; }
 .changes-view .period-label { font-weight: normal; font-size: 0.85rem; }
-.changes-view .totals { margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
 .changes-view .swatch { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 2px; }
 .changes-legend .swatch { width: 0.9rem; height: 0.9rem; margin-top: 0.1rem; box-sizing: border-box; border: 1px solid; }
 .change-list { margin: 0.75rem 0 0; padding: 0; list-style: none; border-top: 1px solid #eef1f4; }

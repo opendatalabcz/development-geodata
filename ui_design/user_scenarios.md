@@ -226,7 +226,8 @@ Různé pohledy na změny mezi dvěma daty ve vybrané oblasti. Změny v registr
 jen od 2015-09.
 
 Pohledy **Rozdíl v mapě** a **Ohniska růstu** se přepínají nad mapou. Vedle
-přepínače je výběr období (**od – do**) ve dvou polích pro měsíc; vyhledaná oblast je v horní liště.
+přepínače je výběr období (**od – do**), u každého měsíc a rok; výchozí je poslední měsíc dat. Vyhledaná
+oblast je v horní liště.
 
 U každého pohledu je uvedeno, z kolika budov a změn vychází; u pohledů na konkrétní atribut
 i počet budov, kde není známý.
@@ -236,7 +237,8 @@ i počet budov, kde není známý.
   je v mapě jednou, v podobě na konci období (zaniklá v poslední podobě); zaniklá má přednost před
   novou a nová před změněnou. Třídy jde v legendě skrýt. Klik na budovu v mapě nebo v seznamu ji
   přiblíží a otevře její detail (S4) v postranním panelu místo seznamu.
-- **Seznam změn**: nové, zaniklé, změněné využití/podlaží, řazené podle data; klik → přiblížení
+- **Seznam změn**: nové, zaniklé a změny jednotlivých údajů nebo geometrie, řazené podle data. Řídí
+  se legendou mapy: třída skrytá v legendě (např. změněné stavby) se nevypíše ani v seznamu; klik → přiblížení
   na budovu a její detail (S4). K tomu souhrn (N nových, N zaniklých, N překlasifikovaných).
   Užitečné pro plánovače a novináře.
 - **Časová osa pod mapou**: nové a zaniklé stavby po měsících s vyznačeným zvoleným obdobím. Není

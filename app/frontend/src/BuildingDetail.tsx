@@ -20,7 +20,7 @@ interface Building {
   versions: Version[];
 }
 
-const LABELS: Record<string, string> = {
+export const LABELS: Record<string, string> = {
   building_type_code: "Typ objektu",
   usage_type_code: "Způsob využití",
   construction_type_code: "Druh konstrukce",
@@ -43,7 +43,7 @@ function monthOf(date: string): Month {
   return year * 12 + month - 1;
 }
 
-function formatValue(attribute: string, value: Value): string {
+export function formatValue(attribute: string, value: Value): string {
   if (value === null) return "nevyplněno";
   if (Array.isArray(value)) return value.join(", ");
   if (attribute === "built_up_area") return `${value.toLocaleString("cs")} m²`;
@@ -58,7 +58,7 @@ function title(building: Building): string {
   return `Budova ${prefix} ${house_numbers.join(", ")}, ${building.municipality}`;
 }
 
-const GEOMETRY_NAMES = { polygon: "obrys", point: "jen bod" };
+export const GEOMETRY_NAMES = { polygon: "obrys", point: "jen bod" };
 
 function GeometryChange({ from, to }: { from: Version["geom_kind"]; to: Version["geom_kind"] }) {
   if (from === to) return to === "point" ? "Poloha bodu" : "Tvar nebo poloha obrysu";

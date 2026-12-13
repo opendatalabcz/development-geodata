@@ -81,12 +81,15 @@ Mapa změn vlastní endpoint nemá: dlaždice (`/api/tiles`) mají u každé ver
 kdy se budova objevila v registru) a `last_change` (měsíc poslední změny zobrazených údajů nebo
 geometrie do této verze) a třídu podle zvoleného období určí prohlížeč.
 
-### `GET /api/changes/list?start={month}&end={month}&area={kind}:{code}&offset={n}`
+### `GET /api/changes/list?start={month}&end={month}&area={kind}:{code}&classes={classes}&offset={n}`
 
-Vrátí počty změn v měsících `start` až `end` (včetně) a jednu stránku (100) vypsaných změn od nejnovější:
-nové a zaniklé stavby a změny využití nebo počtu podlaží z jedné hodnoty na jinou. Doplnění chybějící
-hodnoty se v seznamu neukazuje, počítá se jen mezi budovami se změněnými údaji (`counts.changed`).
-Období se zkrátí na měsíce od prvního snapshotu + 1 do posledního.
+Vrátí počty řádků seznamu v každé třídě mapy (`new`, `removed`, `changed`) v měsících `start` až `end`
+(včetně), počet budov, které mapa ukazuje jako změněné (`changed`), a jednu stránku (100) řádků tříd
+`classes` od nejnovějšího. `classes` je čárkami oddělený seznam, bez něj se vypíšou všechny.
+Nová a zaniklá budova má jeden řádek; změněná má řádek za každý údaj, ve kterém jednu hodnotu
+nahradila jiná (i z „Nezjištěno“), a za změnu geometrie. Stejně jako na mapě není budova nová nebo
+zaniklá v období zároveň změněná a doplnění chybějící hodnoty (nebo její smazání) budovu změní, ale
+nevypíše se. Období se zkrátí na měsíce od prvního snapshotu + 1 do posledního.
 
 ### `GET /api/changes/timeline?area={kind}:{code}`
 

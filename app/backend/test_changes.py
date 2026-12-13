@@ -28,10 +28,9 @@ def test_counts_of_the_wireframe(client):
     # ui_design/wireframes/s5_zmeny.svg: Kuřim, 01/2018 to 12/2020
     result = get(client, "/api/changes/list", start=month_number(2018, 1), end=month_number(2020, 12), area=KURIM)
     counts = result["counts"]
-    assert (counts["new"], counts["removed"], counts["usage"]) == (77, 60, 23)
-    assert result["listed"] == sum(counts[kind] for kind in ("new", "removed", "usage", "floors"))
-    # filled in values are changes of the building, but not listed
-    assert counts["changed"] > counts["usage"] + counts["floors"]
+    assert (counts["new"], counts["removed"]) == (77, 60)
+    assert result["listed"] == sum(counts.values())
+    assert counts["changed"] >= result["changed"]  # a building can have several changed attributes
 
 
 def test_timeline_adds_up_to_the_list(client):
@@ -43,13 +42,39 @@ def test_timeline_adds_up_to_the_list(client):
     assert sum(timeline["removed"][i:j]) == counts["removed"]
 
 
+def test_only_the_classes_shown_on_the_map_are_listed(client):
+    params = {"start": month_number(2018, 1), "end": month_number(2020, 12), "area": KURIM}
+    everything = get(client, "/api/changes/list", **params)
+    removed = get(client, "/api/changes/list", classes="removed", **params)
+    assert {item["kind"] for item in removed["items"]} == {"removed"}
+    assert removed["listed"] == everything["counts"]["removed"]
+    assert removed["counts"] == everything["counts"]
+    assert get(client, "/api/changes/list", classes="", **params)["items"] == []
+    assert client.get("/api/changes/list", params={**params, "classes": "unchanged"}).status_code == 422
+
+
+def test_changes_of_new_or_removed_buildings_are_not_listed(client):
+    # as on the map, a building new or removed in the period is not changed in it
+    params = {"start": FIRST_SNAPSHOT, "end": LAST, "area": KURIM, "classes": "new,removed"}
+    new_or_removed = set()
+    offset = 0
+    while True:
+        page = get(client, "/api/changes/list", offset=offset, **params)
+        new_or_removed |= {item["code"] for item in page["items"]}
+        offset += len(page["items"])
+        if not page["items"]:
+            break
+    changed = get(client, "/api/changes/list", start=FIRST_SNAPSHOT, end=LAST, area=KURIM, classes="changed")
+    assert not {item["code"] for item in changed["items"]} & new_or_removed
+
+
 def test_a_version_changing_usage_and_floors_gives_two_rows(client):
     items = get(client, "/api/changes/list", start=month_number(2020, 12), end=month_number(2020, 12), area=KURIM)["items"]
     rows = {item["kind"]: item for item in items if item["code"] == KURIM_1146}
-    assert (rows["usage"]["before"], rows["usage"]["after"]) == ("objekt k bydlení", "rodinný dům")
-    assert (rows["floors"]["before"], rows["floors"]["after"]) == (1, 2)
-    assert rows["usage"]["house_numbers"] == ["1146"]
-    assert rows["usage"]["center"] is not None
+    assert (rows["usage_type_code"]["before"], rows["usage_type_code"]["after"]) == ("objekt k bydlení", "rodinný dům")
+    assert (rows["floor_count"]["before"], rows["floor_count"]["after"]) == (1, 2)
+    assert rows["usage_type_code"]["house_numbers"] == ["1146"]
+    assert rows["usage_type_code"]["center"] is not None
 
 
 def test_list_goes_from_the_newest_in_pages(client):
