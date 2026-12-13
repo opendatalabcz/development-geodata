@@ -44,3 +44,11 @@ def test_tile_outside_the_grid_is_404(client):
 def test_dataset_range(client):
     data = client.get("/api/dataset").json()
     assert data["first_month"] < data["first_snapshot_month"] < data["last_snapshot_month"]
+
+
+def test_tile_marks_last_versions_of_removed_buildings(client):
+    z, x, y = BRNO_TILE
+    features = mapbox_vector_tile.decode(client.get(f"/api/tiles/{z}/{x}/{y}.mvt").content)["buildings"]["features"]
+    removed = [f["properties"] for f in features if f["properties"].get("removed")]
+    assert removed
+    assert all("end_month" in p for p in removed)  # a removed version is closed

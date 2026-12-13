@@ -21,7 +21,9 @@ TILE_BUFFER = 64   # pixels around the tile, so outlines are not cut at the edge
 TILE_CACHE_SIZE = 4096  # gzipped tiles in memory; Brno and its surroundings have about 2,700 (20 MB)
 
 # Every version of every building in the tile is sent. The browser decides what is shown in the
-# chosen month from start_month and end_month (end_month is missing for an open version).
+# chosen month from start_month and end_month (end_month is missing for an open version); `removed`
+# marks the last version of a removed building, which can be shown after its end
+# (it is null, so left out, for open versions).
 TILE_ATTRIBUTES = ",\n        ".join(f"{sql} AS {name}" for name, sql in SQL_VALUES.items())
 TILE_QUERY = f"""
 WITH env AS (SELECT ST_TileEnvelope(%(z)s, %(x)s, %(y)s) AS box)
@@ -33,6 +35,7 @@ FROM (
         bv.start_month,
         bv.end_month,
         bv.start_unknown,
+        bv.end_reason = 'removed' AS removed,
         bv.geom_kind,
         {TILE_ATTRIBUTES},
         ST_AsMVTGeom(bv.geom_3857, env.box, {TILE_EXTENT}, {TILE_BUFFER}, true) AS geom

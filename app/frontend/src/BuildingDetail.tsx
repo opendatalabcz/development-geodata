@@ -153,7 +153,14 @@ export default function BuildingDetail({ code, month, range, onGoToMonth, onClos
               </dl>
             </>
           ) : (
-            <p className="muted">Ve vybraném období budova na mapě není. Vyberte některou z verzí níže.</p>
+            <p className="muted">
+              {lastVersion.end_reason === "removed" && month >= lastVersion.end_month!
+                ? "K tomuto datu už budova zanikla."
+                : month < building.versions[0].start_month
+                  ? "K tomuto datu budova ještě není v registru."
+                  : "Ve vybraném období budova na mapě není."}{" "}
+              Vyberte některou z verzí níže.
+            </p>
           )}
 
           <h3>Historie verzí ({building.versions.length})</h3>

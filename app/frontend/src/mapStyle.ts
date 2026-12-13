@@ -1,5 +1,6 @@
 import type { ExpressionSpecification } from "maplibre-gl";
 import { colorExpression, notHidden, outlineColor, type Coloring } from "./coloring";
+import type { Month } from "./timeline";
 import { isActive, MATCH, stateExpression, UNDETERMINED, type Filter, type FilterState } from "./filters";
 
 /** What decides how buildings look: the colouring, the filters and the legend rows switched off. */
@@ -8,6 +9,34 @@ export interface Styling {
   filters: Filter[];
   numeric: (attribute: string) => boolean;
   hiddenStates: FilterState[];
+  /** Removed buildings stay on the map in their last known shape. */
+  showRemoved: boolean;
+  /** Buildings without a completion year are shown grey before they appeared in the registry. */
+  showUnknownStart: boolean;
+}
+
+export const REMOVED_COLORS = { fill: "#f6b3ab", outline: "#d4675a" };
+// buildings without a completion year, before they appeared in the registry
+export const UNKNOWN_START_COLORS = { fill: "#c4c9cf", outline: "#8c949c" };
+
+/** A version is shown in month m when start_month <= m and (it has no end_month or m < end_month). */
+export function validIn(m: Month): ExpressionSpecification {
+  return [
+    "all",
+    ["<=", ["get", "start_month"], m],
+    ["any", ["!", ["has", "end_month"]], ["<", m, ["get", "end_month"]]],
+  ];
+}
+
+/** First versions without a completion date in a month before they appeared in the registry: nobody
+ * knows whether the building stood then. */
+export function beforeUnknownStart(m: Month): ExpressionSpecification {
+  return ["all", ["==", ["get", "start_unknown"], true], ["<", m, ["get", "start_month"]]];
+}
+
+/** The last version of a building removed by month m. */
+export function removedBy(m: Month): ExpressionSpecification {
+  return ["all", ["==", ["get", "removed"], true], ["<=", ["get", "end_month"], m]];
 }
 
 export const FILTER_COLORS = [

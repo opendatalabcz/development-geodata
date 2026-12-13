@@ -56,6 +56,9 @@ export default function TimeSlider({ timeline, range, position, onDrag, onSelect
   const thumb = useRef<HTMLDivElement>(null);
   const last = timeline.length - 1;
   const { split, at, positionAt } = scale(timeline, range);
+  const yearly = yearlyCount(range);
+  // a step is a year before the first snapshot and a month after it
+  const stepLabel = (target: number) => (target < yearly ? "rok" : "měsíc");
 
   const positionUnder = (event: PointerEvent) => {
     const box = track.current!.getBoundingClientRect();
@@ -72,6 +75,15 @@ export default function TimeSlider({ timeline, range, position, onDrag, onSelect
   return (
     <div className="timebar">
       <DatePicker timeline={timeline} range={range} position={position} onSelect={onSelect} />
+      <button
+        className="step"
+        disabled={position <= 0}
+        aria-label={`O ${stepLabel(position - 1)} zpět`}
+        title={`O ${stepLabel(position - 1)} zpět`}
+        onClick={() => onSelect(position - 1)}
+      >
+        ‹
+      </button>
       <div className="slider">
         <div className="parts">
           {split > 0 && <span style={{ width: `${split * 100}%` }}>rekonstrukce z historie (po letech)</span>}
@@ -118,6 +130,15 @@ export default function TimeSlider({ timeline, range, position, onDrag, onSelect
           ))}
         </div>
       </div>
+      <button
+        className="step"
+        disabled={position >= last}
+        aria-label={`O ${stepLabel(position + 1)} vpřed`}
+        title={`O ${stepLabel(position + 1)} vpřed`}
+        onClick={() => onSelect(position + 1)}
+      >
+        ›
+      </button>
     </div>
   );
 }

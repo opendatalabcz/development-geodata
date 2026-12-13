@@ -3,7 +3,20 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BASEMAP_STYLE } from "./basemap";
-import { fillColor, matchOutlined, MATCH_OUTLINE, pointStrokeWidth, strokeColor, visible, type Styling } from "./mapStyle";
+import {
+  beforeUnknownStart,
+  fillColor,
+  matchOutlined,
+  MATCH_OUTLINE,
+  pointStrokeWidth,
+  removedBy,
+  REMOVED_COLORS,
+  strokeColor,
+  UNKNOWN_START_COLORS,
+  validIn,
+  visible,
+  type Styling,
+} from "./mapStyle";
 import type { View } from "./SidePanel";
 import type { Month } from "./timeline";
 
@@ -14,15 +27,6 @@ setWorkerUrl(workerUrl);
 const BUILDINGS_MIN_ZOOM = 13;
 const BRNO: [number, number] = [16.608, 49.195];
 
-/** A version is shown in month m when start_month <= m and (it has no end_month or m < end_month). */
-function validIn(m: Month): ExpressionSpecification {
-  return [
-    "all",
-    ["<=", ["get", "start_month"], m],
-    ["any", ["!", ["has", "end_month"]], ["<", m, ["get", "end_month"]]],
-  ];
-}
-
 function layerFilter(geometry: "Polygon" | "Point", m: Month, styling: Styling): FilterSpecification {
   return ["all", ["==", ["geometry-type"], geometry], validIn(m), visible(styling)];
 }
@@ -31,13 +35,29 @@ function outlineFilter(m: Month, styling: Styling): FilterSpecification {
   return ["all", ["==", ["geometry-type"], "Polygon"], validIn(m), matchOutlined(styling)];
 }
 
-/** Outline of the selected building in the version valid in month m; nothing without a selection. */
-function selectionFilter(geometry: "Polygon" | "Point", m: Month, code: number | null): FilterSpecification {
-  return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "code"], code ?? -1], validIn(m)];
+function removedFilter(geometry: "Polygon" | "Point", m: Month): FilterSpecification {
+  return ["all", ["==", ["geometry-type"], geometry], removedBy(m)];
 }
 
+function unknownStartFilter(geometry: "Polygon" | "Point", m: Month): FilterSpecification {
+  return ["all", ["==", ["geometry-type"], geometry], beforeUnknownStart(m)];
+}
+
+/** Outline of the selected building in the version shown in month m; nothing without a selection. */
+function selectionFilter(geometry: "Polygon" | "Point", m: Month, code: number | null, styling: Styling): FilterSpecification {
+  const shown: ExpressionSpecification = [
+    "any",
+    validIn(m),
+    styling.showUnknownStart ? beforeUnknownStart(m) : false,
+    styling.showRemoved ? removedBy(m) : false,
+  ];
+  return ["all", ["==", ["geometry-type"], geometry], ["==", ["get", "code"], code ?? -1], shown];
+}
+
+const visibility = (shown: boolean) => (shown ? "visible" : "none");
+
 const SELECTION_COLOR = "#d6006e"; // not used by any colouring
-const BUILDING_LAYERS = ["buildings-fill", "buildings-point"];
+const BUILDING_LAYERS = ["buildings-fill", "buildings-point", "removed-fill", "removed-point", "unknown-start-fill", "unknown-start-point"];
 
 /** Where the map should move: the extent of an area, or a building. A new object moves it again. */
 export type Focus = { bbox: [number, number, number, number] } | { center: [number, number] };
@@ -95,6 +115,47 @@ export default function BuildingsMap({ month, styling, selectedCode, focus, onVi
         minzoom: BUILDINGS_MIN_ZOOM,
         maxzoom: 16,
       });
+      // removed buildings lie under the valid ones, which may stand in their place
+      instance.addLayer({
+        id: "removed-fill",
+        type: "fill",
+        source: "buildings",
+        "source-layer": "buildings",
+        minzoom: BUILDINGS_MIN_ZOOM,
+        layout: { visibility: visibility(stylingRef.current.showRemoved) },
+        filter: removedFilter("Polygon", monthRef.current),
+        paint: { "fill-color": REMOVED_COLORS.fill, "fill-opacity": 0.85, "fill-outline-color": REMOVED_COLORS.outline },
+      }, firstLabel);
+      instance.addLayer({
+        id: "removed-point",
+        type: "circle",
+        source: "buildings",
+        "source-layer": "buildings",
+        minzoom: BUILDINGS_MIN_ZOOM,
+        layout: { visibility: visibility(stylingRef.current.showRemoved) },
+        filter: removedFilter("Point", monthRef.current),
+        paint: { "circle-color": REMOVED_COLORS.fill, "circle-radius": 3, "circle-stroke-color": REMOVED_COLORS.outline, "circle-stroke-width": 0.5 },
+      }, firstLabel);
+      instance.addLayer({
+        id: "unknown-start-fill",
+        type: "fill",
+        source: "buildings",
+        "source-layer": "buildings",
+        minzoom: BUILDINGS_MIN_ZOOM,
+        layout: { visibility: visibility(stylingRef.current.showUnknownStart) },
+        filter: unknownStartFilter("Polygon", monthRef.current),
+        paint: { "fill-color": UNKNOWN_START_COLORS.fill, "fill-opacity": 0.85, "fill-outline-color": UNKNOWN_START_COLORS.outline },
+      }, firstLabel);
+      instance.addLayer({
+        id: "unknown-start-point",
+        type: "circle",
+        source: "buildings",
+        "source-layer": "buildings",
+        minzoom: BUILDINGS_MIN_ZOOM,
+        layout: { visibility: visibility(stylingRef.current.showUnknownStart) },
+        filter: unknownStartFilter("Point", monthRef.current),
+        paint: { "circle-color": UNKNOWN_START_COLORS.fill, "circle-radius": 3, "circle-stroke-color": UNKNOWN_START_COLORS.outline, "circle-stroke-width": 0.5 },
+      }, firstLabel);
       instance.addLayer({
         id: "buildings-fill",
         type: "fill",
@@ -133,7 +194,7 @@ export default function BuildingsMap({ month, styling, selectedCode, focus, onVi
         source: "buildings",
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
-        filter: selectionFilter("Polygon", monthRef.current, selectedRef.current),
+        filter: selectionFilter("Polygon", monthRef.current, selectedRef.current, stylingRef.current),
         paint: { "line-color": SELECTION_COLOR, "line-width": 3 },
       }, firstLabel);
       instance.addLayer({
@@ -142,7 +203,7 @@ export default function BuildingsMap({ month, styling, selectedCode, focus, onVi
         source: "buildings",
         "source-layer": "buildings",
         minzoom: BUILDINGS_MIN_ZOOM,
-        filter: selectionFilter("Point", monthRef.current, selectedRef.current),
+        filter: selectionFilter("Point", monthRef.current, selectedRef.current, stylingRef.current),
         paint: { "circle-color": "#fff", "circle-radius": 5, "circle-stroke-color": SELECTION_COLOR, "circle-stroke-width": 3 },
       }, firstLabel);
     });
@@ -184,14 +245,22 @@ export default function BuildingsMap({ month, styling, selectedCode, focus, onVi
     instance.setPaintProperty("buildings-point", "circle-color", fillColor(styling));
     instance.setPaintProperty("buildings-point", "circle-stroke-color", strokeColor(styling));
     instance.setPaintProperty("buildings-point", "circle-stroke-width", pointStrokeWidth(styling));
+    for (const [layer, geometry] of [["removed-fill", "Polygon"], ["removed-point", "Point"]] as const) {
+      instance.setLayoutProperty(layer, "visibility", visibility(styling.showRemoved));
+      instance.setFilter(layer, removedFilter(geometry, month));
+    }
+    for (const [layer, geometry] of [["unknown-start-fill", "Polygon"], ["unknown-start-point", "Point"]] as const) {
+      instance.setLayoutProperty(layer, "visibility", visibility(styling.showUnknownStart));
+      instance.setFilter(layer, unknownStartFilter(geometry, month));
+    }
   }, [month, styling]);
 
   useEffect(() => {
     const instance = map.current;
     if (!instance?.getLayer("selected-outline")) return;
-    instance.setFilter("selected-outline", selectionFilter("Polygon", month, selectedCode));
-    instance.setFilter("selected-point", selectionFilter("Point", month, selectedCode));
-  }, [month, selectedCode]);
+    instance.setFilter("selected-outline", selectionFilter("Polygon", month, selectedCode, styling));
+    instance.setFilter("selected-point", selectionFilter("Point", month, selectedCode, styling));
+  }, [month, selectedCode, styling]);
 
   useEffect(() => {
     const instance = map.current;

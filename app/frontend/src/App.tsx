@@ -27,6 +27,8 @@ export default function App() {
   const [hiddenStates, setHiddenStates] = useState<FilterState[]>([]);
   const [area, setArea] = useState<Area | null>(null);
   const [focus, setFocus] = useState<Focus | null>(null);
+  const [showRemoved, setShowRemoved] = useState(false);
+  const [showUnknownStart, setShowUnknownStart] = useState(true);
 
   useEffect(() => {
     fetch("/api/dataset")
@@ -51,8 +53,11 @@ export default function App() {
     const names = new Set(attributes.loaded?.data.filter((a) => a.numeric).map((a) => a.name));
     return (name: string) => names.has(name);
   }, [attributes.loaded]);
-  const styling = useMemo<Styling>(() => ({ coloring, filters, numeric, hiddenStates }), [coloring, filters, numeric, hiddenStates]);
   const filtered = filters.some(isActive);
+  const styling = useMemo<Styling>(
+    () => ({ coloring, filters, numeric, hiddenStates, showRemoved, showUnknownStart }),
+    [coloring, filters, numeric, hiddenStates, showRemoved, showUnknownStart],
+  );
 
   const query = new URLSearchParams({ month: String(month) });
   if (view) for (const [side, degrees] of Object.entries(view)) query.set(side, String(degrees));
@@ -132,6 +137,10 @@ export default function App() {
             filters={filters}
             area={area}
             failed={attributes.failed || counts.failed || classes.failed}
+            showRemoved={showRemoved}
+            showUnknownStart={showUnknownStart}
+            onShowUnknownStart={setShowUnknownStart}
+            onShowRemoved={setShowRemoved}
             onFilters={setFilters}
             onAttribute={(name) => {
               setAttribute(name);
@@ -140,7 +149,13 @@ export default function App() {
           />
         )}
       </div>
-      <TimeSlider timeline={timeline} range={range} position={dragged ?? last} onDrag={setDragged} onSelect={select} />
+      <TimeSlider
+        timeline={timeline}
+        range={range}
+        position={dragged ?? last}
+        onDrag={setDragged}
+        onSelect={select}
+      />
       <footer className="footer">
         {/* CC BY 4.0 of ČÚZK asks for the source with the year the data is current to, the conditions and a note of changes */}
         Data: RÚIAN, ©{" "}
