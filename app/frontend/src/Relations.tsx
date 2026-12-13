@@ -24,13 +24,6 @@ export interface Attribute {
   label: string;
 }
 
-const EXAMPLES = [
-  { label: "Konstrukce × využití", x: "construction_type_code", y: "usage_type_code" },
-  { label: "Výtah podle podlaží", x: "floor_count", y: "elevator_code" },
-  { label: "Podlaží podle využití", x: "usage_type_code", y: "floor_count" },
-  { label: "Plocha × podlaží", x: "built_up_area", y: "floor_count" },
-];
-
 const MEASURES = {
   cramer_v: { name: "Cramérovo V", about: "pro dva kategoriální atributy, od 0 do 1" },
   eta: { name: "korelační poměr η", about: "pro číselný a kategoriální atribut, od 0 do 1" },
@@ -73,7 +66,7 @@ interface Props {
 }
 
 export default function Relations({ query, attributes }: Props) {
-  const [pair, setPair] = useState({ x: EXAMPLES[0].x, y: EXAMPLES[0].y });
+  const [pair, setPair] = useState({ x: "construction_type_code", y: "usage_type_code" });
   const params = new URLSearchParams(query);
   params.set("x", pair.x);
   params.set("y", pair.y);
@@ -94,19 +87,6 @@ export default function Relations({ query, attributes }: Props) {
         {label(pair.x)} × {label(pair.y)}
       </figcaption>
       <div className="relation-controls">
-        <div className="examples" role="group" aria-label="Příklady">
-          <span className="muted">Příklady</span>
-          {EXAMPLES.map((e) => (
-            <button
-              key={e.label}
-              type="button"
-              aria-pressed={pair.x === e.x && pair.y === e.y}
-              onClick={() => setPair({ x: e.x, y: e.y })}
-            >
-              {e.label}
-            </button>
-          ))}
-        </div>
         <div className="axes">
           <label>
             Řádky
