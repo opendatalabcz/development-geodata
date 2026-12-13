@@ -57,3 +57,10 @@ def test_counts_in_area(client):
 def test_unknown_area_is_404(client):
     params = {"month": MONTH, **EVERYWHERE, "area": "municipality:1"}
     assert client.get("/api/map/counts", params=params).status_code == 404
+
+
+def test_area_by_kind_and_code(client):
+    area = client.get("/api/areas/municipality/583251").json()
+    assert area["name"] == "Kuřim" and area["kind"] == "municipality" and len(area["bbox"]) == 4
+    assert client.get("/api/areas/municipality/1").status_code == 404
+    assert client.get("/api/areas/street/583251").status_code == 404

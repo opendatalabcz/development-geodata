@@ -50,9 +50,11 @@ interface Props {
   month: Month;
   range: DatasetRange;
   area: Area | null;
+  /** The address names an area that is still being looked up. */
+  areaLoading: boolean;
 }
 
-export default function AnalysisPage({ month, range, area }: Props) {
+export default function AnalysisPage({ month, range, area, areaLoading }: Props) {
   const query = new URLSearchParams({ month: String(month) });
   if (area) query.set("area", `${area.kind}:${area.code}`);
   // nothing is computed until an area is chosen
@@ -75,7 +77,11 @@ export default function AnalysisPage({ month, range, area }: Props) {
       <main className="page analysis">
         <div className="analysis-main">
           <h2>Analýza oblasti</h2>
-          <p className="empty">Vyberte oblast: vyhledejte obec nebo část obce v horní liště.</p>
+          {areaLoading ? (
+            <p className="muted">Načítání…</p>
+          ) : (
+            <p className="empty">Vyberte oblast: vyhledejte obec nebo část obce v horní liště.</p>
+          )}
         </div>
       </main>
     );

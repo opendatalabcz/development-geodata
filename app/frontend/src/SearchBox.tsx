@@ -43,6 +43,9 @@ export default function SearchBox({ area, onArea, onBuilding }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
+  // the area can also change from outside: a link, the back button
+  useEffect(() => setText(area ? areaName(area) : ""), [area]);
+
   useEffect(() => {
     const timer = setTimeout(() => setQuery(text.trim()), TYPING_PAUSE_MS);
     return () => clearTimeout(timer);

@@ -179,6 +179,16 @@ def parse_area(conn, area: str | None) -> tuple[str, int] | None:
     return kind, int(code)
 
 
+@app.get("/api/areas/{kind}/{code}")
+def area_endpoint(kind: str, code: int) -> dict:
+    """One area as the search returns it, for an area named in the page's address."""
+    with pool.connection() as conn:
+        found = find_area(conn, kind, code)
+    if found is None:
+        raise HTTPException(status_code=404, detail="unknown area")
+    return found
+
+
 @app.get("/api/search")
 def search_endpoint(q: str) -> dict:
     """Areas and buildings matching the text, for the search bar."""

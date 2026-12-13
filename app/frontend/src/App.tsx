@@ -12,13 +12,14 @@ import { buildTimeline, positionOf, type DatasetRange, type Month } from "./time
 import { useJson } from "./useJson";
 import AboutPage from "./AboutPage";
 import AnalysisPage from "./AnalysisPage";
-import { PAGES, usePage } from "./pages";
+import { PAGES, sameArea, useAddress } from "./pages";
 
 const CUZK_CONDITIONS =
   "https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx";
 
 export default function App() {
-  const [page, goTo] = usePage();
+  const { page, area: areaRef, navigate } = useAddress();
+  const goTo = (target: typeof page) => navigate({ page: target });
   const [range, setRange] = useState<DatasetRange | null>(null);
   // the thumb moves through many months while dragging; the map only gets the one it is released on
   const [dragged, setDragged] = useState<number | null>(null);
@@ -33,6 +34,29 @@ export default function App() {
   const [focus, setFocus] = useState<Focus | null>(null);
   const [showRemoved, setShowRemoved] = useState(false);
   const [showUnknownStart, setShowUnknownStart] = useState(true);
+
+  // the area in the address; one chosen in the search is already known, one from a link or a
+  // back button is looked up (and taken out of the address when it does not exist)
+  useEffect(() => {
+    if (!areaRef) {
+      setArea(null);
+      return;
+    }
+    if (area && sameArea(area, areaRef)) return;
+    const request = new AbortController();
+    fetch(`/api/areas/${areaRef.kind}/${areaRef.code}`, { signal: request.signal })
+      .then((response) => {
+        if (response.status === 404) navigate({ area: null }, true);
+        return response.ok ? (response.json() as Promise<Area>) : null;
+      })
+      .then((found) => {
+        if (!found) return;
+        setArea(found);
+        setFocus({ bbox: found.bbox });
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, [areaRef?.kind, areaRef?.code]);
 
   useEffect(() => {
     fetch("/api/dataset")
@@ -89,7 +113,8 @@ export default function App() {
           {PAGES.map((p) => (
             <a
               key={p.id}
-              href={p.path}
+              // with the area, so a tab opened in a new window keeps it
+              href={p.path + window.location.search}
               aria-current={p.id === page ? "page" : undefined}
               onClick={(event) => {
                 event.preventDefault();
@@ -105,8 +130,11 @@ export default function App() {
           onArea={(chosen) => {
             setArea(chosen);
             if (chosen) setFocus({ bbox: chosen.bbox });
-            // the analysis page shows the chosen area itself
-            if (chosen && page !== "analysis") goTo("map");
+            navigate({
+              area: chosen && { kind: chosen.kind, code: chosen.code },
+              // the analysis page shows the chosen area itself
+              ...(chosen && page !== "analysis" ? { page: "map" as const } : {}),
+            });
           }}
           onBuilding={(building) => {
             setBuildingCode(building.code);
@@ -115,7 +143,7 @@ export default function App() {
           }}
         />
       </header>
-      {page === "analysis" && month !== undefined && <AnalysisPage month={month} range={range} area={area} />}
+      {page === "analysis" && month !== undefined && <AnalysisPage month={month} range={range} area={area} areaLoading={areaRef !== null && area === null} />}
       {page === "changes" && <Placeholder title="Změny" text="Co a kde se ve zvoleném období změnilo. Připravuje se." />}
       {page === "about" && <AboutPage range={range} />}
       {/* the map stays mounted on other pages, so it keeps its view, date, colouring and filters */}
